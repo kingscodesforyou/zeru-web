@@ -1,0 +1,19 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建与临时产物
+dist/
+.tmp-preview/
+*.log
+
+# 本地环境变量（仅本地保留，不要提交）
+.env
+.env.*
+!.env.example
+
+# 编辑器与系统
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
