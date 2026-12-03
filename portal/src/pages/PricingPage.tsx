@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   getAccountMe,
   getCheckoutConfig,
@@ -43,26 +44,33 @@ const FALLBACK_PLANS: Record<string, CheckoutPlan> = {
 };
 
 export function PricingPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [account, setAccount] = useState<AccountProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [config, setConfig] = useState<CheckoutConfigResponse | null>(null);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [checkoutPlan, setCheckoutPlan] = useState<CheckoutPlan | null>(null);
+  // 只有等到配置与账号都落定（成功或失败）后才消费深链参数，避免先用兜底价再跳价。
+  const [initialLoadDone, setInitialLoadDone] = useState(false);
 
   const loadData = useCallback(async () => {
-    const [cfgRes, meRes] = await Promise.allSettled([
-      getCheckoutConfig(),
-      getAccountMe(),
-    ]);
-    if (cfgRes.status === 'fulfilled') {
-      setConfig(cfgRes.value);
-    }
-    if (meRes.status === 'fulfilled') {
-      setAccount(meRes.value.account);
-      setIsAdmin(Boolean(meRes.value.is_admin));
-    } else {
-      setAccount(null);
-      setIsAdmin(false);
+    try {
+      const [cfgRes, meRes] = await Promise.allSettled([
+        getCheckoutConfig(),
+        getAccountMe(),
+      ]);
+      if (cfgRes.status === 'fulfilled') {
+        setConfig(cfgRes.value);
+      }
+      if (meRes.status === 'fulfilled') {
+        setAccount(meRes.value.account);
+        setIsAdmin(Boolean(meRes.value.is_admin));
+      } else {
+        setAccount(null);
+        setIsAdmin(false);
+      }
+    } finally {
+      setInitialLoadDone(true);
     }
   }, []);
 
@@ -90,6 +98,26 @@ export function PricingPage() {
     billingCycle === 'monthly'
       ? plansByCode.cloud_monthly
       : plansByCode.cloud_yearly;
+
+  // 官网首页与桌面端的「购买买断授权 / 开通云同步订阅 / 续费」按钮会带上
+  // ?plan=<plan_code>：直接弹出「确认订单与支付」，省掉在定价页上再点一次 CTA。
+  // 参数消费后即从地址栏移除，关闭弹窗或刷新页面不会重复弹出。
+  useEffect(() => {
+    if (!initialLoadDone) return;
+    const requestedPlanCode = (searchParams.get('plan') ?? '').trim();
+    if (!requestedPlanCode) return;
+
+    const next = new URLSearchParams(searchParams);
+    next.delete('plan');
+    setSearchParams(next, { replace: true });
+
+    const requestedPlan = plansByCode[requestedPlanCode];
+    if (!requestedPlan) return;
+    if (requestedPlan.kind === 'cloud_subscription') {
+      setBillingCycle(requestedPlan.plan_code === 'cloud_monthly' ? 'monthly' : 'yearly');
+    }
+    setCheckoutPlan(requestedPlan);
+  }, [initialLoadDone, plansByCode, searchParams, setSearchParams]);
 
   const cloudQuotaText = activeCloudPlan.quota_bytes
     ? formatBytes(activeCloudPlan.quota_bytes)

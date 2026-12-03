@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { AppRoutes } from '../App';
 import { zh } from '../i18n/zh';
 
@@ -17,6 +17,11 @@ function jsonResponse(data: unknown, status = 200) {
       headers: { 'Content-Type': 'application/json' },
     }),
   );
+}
+
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location-probe">{`${location.pathname}${location.search}`}</div>;
 }
 
 describe('Portal pages', () => {
@@ -466,5 +471,88 @@ describe('Portal pages', () => {
     expect(
       screen.queryByRole('button', { name: zh.account.refundModal.confirmCta }),
     ).not.toBeInTheDocument();
+  });
+
+  it('PricingPage deep link ?plan=cloud_monthly opens checkout directly, keeps the plan through login, and consumes the param', async () => {
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url === '/api/v1/account/me') {
+        return jsonResponse({ error: 'unauthorized' }, 401);
+      }
+      if (url === '/api/v1/checkout/config') {
+        return jsonResponse({
+          product_id: 'zeru',
+          product_title: 'Zeru Pro',
+          edition: 'pro',
+          currency: 'CNY',
+          providers: ['alipay'],
+          wechat_login_enabled: true,
+          plans: [
+            {
+              plan_code: 'cloud_monthly',
+              kind: 'cloud_subscription',
+              title: '泽录云同步订阅（月付）',
+              amount_minor: 1800,
+              currency: 'CNY',
+              period_days: 31,
+              quota_bytes: 1073741824,
+              max_sync_devices: 10,
+            },
+          ],
+        });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/pricing?plan=cloud_monthly']}>
+        <AppRoutes />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+
+    // 不用再点一次 CTA，直接就是「确认订单与支付」
+    await waitFor(() => {
+      expect(screen.getByText(zh.pricing.checkout.loginRequiredTitle)).toBeInTheDocument();
+    });
+    expect(screen.getByText('泽录云同步订阅（月付）')).toBeInTheDocument();
+
+    // 未登录时去登录，登录完成后仍回到同一方案的订单弹窗
+    const loginLink = screen.getByRole('link', { name: zh.pricing.checkout.goToLogin });
+    expect(loginLink.getAttribute('href')).toContain(
+      encodeURIComponent('/app/pricing?plan=cloud_monthly'),
+    );
+
+    // 深链参数只消费一次，地址栏回到干净的 /pricing
+    expect(screen.getByTestId('location-probe').textContent).toBe('/pricing');
+  });
+
+  it('PricingPage deep link ?plan=pro_perpetual opens guest checkout with the email field', async () => {
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url === '/api/v1/account/me') {
+        return jsonResponse({ error: 'unauthorized' }, 401);
+      }
+      if (url === '/api/v1/checkout/config') {
+        return jsonResponse({
+          product_id: 'zeru',
+          product_title: 'Zeru Pro',
+          edition: 'pro',
+          currency: 'CNY',
+          providers: ['alipay'],
+          wechat_login_enabled: true,
+        });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/pricing?plan=pro_perpetual']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(zh.pricing.checkout.emailLabel)).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: zh.pricing.checkout.submitOrder })).toBeEnabled();
   });
 });

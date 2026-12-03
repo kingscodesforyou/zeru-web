@@ -185,7 +185,7 @@ export function CheckoutModal({
             </div>
             <Link
               className="btn btn-primary btn-block"
-              to={`/login?next=${encodeURIComponent('/app/pricing')}`}
+              to={`/login?next=${encodeURIComponent(`/app/pricing?plan=${plan.plan_code}`)}`}
             >
               {zh.pricing.checkout.goToLogin}
             </Link>
