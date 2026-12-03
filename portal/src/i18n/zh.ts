@@ -156,7 +156,7 @@ export const zh = {
       goToLogin: '前往登录 / 注册',
       emailLabel: '接收授权码邮箱',
       emailOptionalHint: '可选；若已绑定账号邮箱，授权码同时归集至您的泽录账号',
-      emailRequiredHint: '请输入邮箱，支付成功后买断授权码将自动发送至该邮箱',
+      emailRequiredHint: '买断授权无需登录泽录账号；请填写邮箱，支付成功后授权码会自动发送到该邮箱',
       submitOrder: '立即下单支付',
       creatingOrder: '正在创建订单…',
       orderCreated: '订单已创建，请完成支付',

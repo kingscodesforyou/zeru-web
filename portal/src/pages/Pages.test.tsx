@@ -554,5 +554,10 @@ describe('Portal pages', () => {
       expect(screen.getByLabelText(zh.pricing.checkout.emailLabel)).toBeInTheDocument();
     });
     expect(screen.getByRole('button', { name: zh.pricing.checkout.submitOrder })).toBeEnabled();
+    // 买断授权不强制登录：不得出现订阅专用的登录提示，而是明说无需登录
+    expect(screen.queryByText(zh.pricing.checkout.loginRequiredTitle)).toBeNull();
+    expect(screen.queryByRole('link', { name: zh.pricing.checkout.goToLogin })).toBeNull();
+    expect(screen.getByText(zh.pricing.checkout.emailRequiredHint)).toBeInTheDocument();
+    expect(zh.pricing.checkout.emailRequiredHint).toContain('无需登录');
   });
 });
