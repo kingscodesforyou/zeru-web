@@ -28,7 +28,7 @@ const FALLBACK_PLANS: Record<string, CheckoutPlan> = {
     amount_minor: 1800,
     currency: 'CNY',
     period_days: 31,
-    quota_bytes: 1073741824,
+    quota_bytes: 5368709120,
     max_sync_devices: 10,
   },
   cloud_yearly: {
@@ -38,7 +38,7 @@ const FALLBACK_PLANS: Record<string, CheckoutPlan> = {
     amount_minor: 16800,
     currency: 'CNY',
     period_days: 366,
-    quota_bytes: 1073741824,
+    quota_bytes: 5368709120,
     max_sync_devices: 10,
   },
 };
@@ -121,7 +121,7 @@ export function PricingPage() {
 
   const cloudQuotaText = activeCloudPlan.quota_bytes
     ? formatBytes(activeCloudPlan.quota_bytes)
-    : '1 GB';
+    : '5 GB';
   const cloudDevicesText = activeCloudPlan.max_sync_devices ?? 10;
 
   return (
