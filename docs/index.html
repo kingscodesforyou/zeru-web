@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>帮助文档 — 泽录 Zeru 使用指南</title>
+  <meta name="description" content="泽录 Zeru 使用指南：安装与快速上手、桌面便签、Markdown 编辑器、树状管理、全文搜索、提醒、数据安全与备份、AI Agent 集成、多端同步与快捷键速查。">
+  <link rel="canonical" href="https://zeru.app/docs/">
+  <link rel="alternate" hreflang="zh-CN" href="https://zeru.app/docs/">
+  <link rel="alternate" hreflang="en" href="https://zeru.app/en/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="帮助文档 — 泽录 Zeru 使用指南">
+  <meta property="og:description" content="从安装到进阶，一份文档讲清泽录的全部功能。">
+  <meta property="og:url" content="https://zeru.app/docs/">
+  <meta property="og:image" content="https://zeru.app/assets/img/zeru-og.png">
+  <meta property="og:site_name" content="泽录 Zeru">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f7f4ee">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/zeru-icon.svg">
+  <link rel="alternate icon" href="../assets/img/zeru-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+  <!-- ========== 顶栏 ========== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../">
+        <img src="../assets/img/zeru-icon.svg" alt="泽录 Zeru logo">
+        泽录<span class="brand-en">ZERU</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links">
+        <a href="../#features">功能</a>
+        <a href="../#ai">AI 集成</a>
+        <a href="../#pricing">定价</a>
+        <a href="../#faq">FAQ</a>
+        <a href="./" aria-current="page" style="color:var(--ink);background:rgba(42,39,34,.05)">文档</a>
+        <a class="lang-switch" href="../en/" lang="en" hreflang="en">English</a>
+      </nav>
+      <a class="btn btn-primary btn-sm header-cta" href="../#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        下载
+      </a>
+    </div>
+  </header>
+
+  <!-- ========== 文档页头 ========== -->
+  <section class="docs-hero">
+    <div class="wrap">
+      <p class="kicker">Documentation · 使用指南</p>
+      <h1>把碎念安放好，这份文档就够了</h1>
+      <p class="lead">从安装第一步到 AI 托付、从树状整理到数据安全——按章节查阅，也可以照着「快速开始」三分钟上手。泽录始终本地优先，数据只归你。</p>
+      <div class="docs-meta">
+        <span><i class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--accent)"></i>适用版本 v0.1.0</span>
+        <span>Windows 10/11 · macOS · Linux</span>
+        <span>核心功能免费 · 无需注册</span>
+      </div>
+      <div class="docs-hero-cta">
+        <a class="btn btn-primary" href="#quickstart">从快速开始读起</a>
+        <a class="btn btn-ghost" href="../#download">下载泽录</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 文档主体 ========== -->
+  <div class="docs-shell">
+
+    <!-- 目录 -->
+    <aside class="docs-sidebar">
+      <nav class="docs-toc" aria-label="文档目录">
+        <p class="docs-toc-title">目录</p>
+        <ul>
+          <li><a href="#quickstart">快速开始</a></li>
+          <li><a href="#desktop">桌面便签</a></li>
+          <li><a href="#editor">编辑器</a></li>
+          <li><a href="#organize">组织与管理</a></li>
+          <li><a href="#search">全文搜索</a></li>
+          <li><a href="#reminder">提醒</a></li>
+          <li><a href="#security">数据安全与隐私</a></li>
+          <li><a href="#ai">AI Agent 集成</a></li>
+          <li><a href="#sync">同步与多端</a></li>
+          <li><a href="#shortcuts">快捷键速查</a></li>
+          <li><a href="#faq">常见问题</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- 正文 -->
+    <main class="docs-main">
+
+      <!-- 1. 快速开始 -->
+      <section class="doc-section" id="quickstart">
+        <h2><span class="sec-num">01 / GET STARTED</span>快速开始</h2>
+        <p class="sec-lead">三步就能用起来。泽录无需注册账号、断网照用，核心功能永久免费。</p>
+
+        <h3 id="qs-install">安装</h3>
+        <ol class="doc-step-list">
+          <li>前往官网「下载」区或项目的 GitHub / Gitee Releases 获取对应平台的安装包。</li>
+          <li>选择平台：<strong>Windows 10/11</strong>（完整能力）、<strong>macOS</strong>（Apple Silicon / Intel）或 <strong>Linux x64</strong>（AppImage / deb）。</li>
+          <li>安装后直接打开即可使用；已安装用户可通过应用内自动更新升级（Ed25519 签名校验）。</li>
+        </ol>
+        <div class="doc-callout tip">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>发布物同时包含 <code>zeru-cli</code>、<code>zeru-mcp</code>、<code>zeru-cloud</code> 工具归档，供 AI 接入与自建云端使用，按需取用即可。</p>
+        </div>
+
+        <h3 id="qs-first">创建第一条便签</h3>
+        <ul>
+          <li>按下全局快捷键 <kbd>Ctrl + Alt + N</kbd>（macOS 为 <kbd>Cmd + Alt + N</kbd>），或点击系统托盘图标创建。</li>
+          <li>便签会以独立浮动窗口在半秒内弹出，自动获得焦点，直接输入即可。</li>
+          <li>也可以打开管理器（<kbd>Ctrl + Alt + M</kbd>），在根目录或任意父便签下新建子便签。</li>
+        </ul>
+
+        <h3 id="qs-ui">认识两个界面</h3>
+        <div class="doc-term-grid">
+          <div class="doc-term"><b>桌面便签窗</b><span>每条便签一个独立小窗，随时可见、随时编辑，可置顶、贴边隐藏或嵌入桌面。</span></div>
+          <div class="doc-term"><b>主管理界面</b><span>左侧导航 + 中间列表 + 右侧预览，集中管理全部便签、标签、同步与设置。</span></div>
+        </div>
+      </section>
+
+      <!-- 2. 桌面便签 -->
+      <section class="doc-section" id="desktop">
+        <h2><span class="sec-num">02 / DESKTOP NOTES</span>桌面便签</h2>
+        <p class="sec-lead">这是泽录最重要的模块：轻快、不打断，让「记下来」这件事发生在手边。</p>
+
+        <h3>置顶、位置与多显示器</h3>
+        <ul>
+          <li>每条便签可单独<strong>置顶</strong>，用快捷键 <kbd>Ctrl + Alt + T</kbd> 或标题栏 / 右键菜单切换。</li>
+          <li>窗口的位置、尺寸、所属显示器与 DPI 都会被记忆；自由缩放后会自动保存最后的尺寸。</li>
+          <li>拔掉外接显示器或切换分辨率后，超出屏幕的便签会自动回到主显示器安全区域，不会「飞出屏幕」。</li>
+        </ul>
+
+        <h3>桌面嵌入态（壁纸模式）</h3>
+        <p>把便签嵌入桌面背景层——位于桌面图标之下、壁纸之上，鼠标点击穿透。嵌入态下便签纯展示、不可就地编辑，编辑请在管理界面预览中进行。</p>
+        <ul>
+          <li><strong>进入（最快）：</strong><strong>双击浮动便签顶部的空白拖拽区</strong>即可嵌入桌面——把鼠标放在标题栏空白处（避开按钮区）双击两下就好啦。也可点击标题栏「嵌入桌面」按钮，或在管理器中右键便签选「嵌入桌面」。</li>
+          <li><strong>退出：</strong>左键双击嵌入桌面的便签即可恢复为普通窗口（Windows / macOS 默认开启）；也可通过管理器右键菜单「退出嵌入」、托盘「退出全部嵌入」，或按 <kbd>Ctrl + Alt + E</kbd>（macOS <kbd>Cmd + Alt + E</kbd>，取光标位置命中可见嵌入便签）。</li>
+          <li>置顶与嵌入互斥：进入嵌入会自动取消置顶，反之亦然。若嵌入失败会优雅回退为普通窗口并提示，绝不丢数据。</li>
+        </ul>
+        <div class="doc-callout tip">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>双击交互可在设置中开关：「双击顶部嵌入」默认开启（私密便签除外，双击顶部不会触发）；「双击退出嵌入」默认开启，部分平台（如 Wayland 会话）不支持时，请用快捷键或管理器 / 托盘退出。</p>
+        </div>
+
+        <h3>隐私隐藏（老板键）</h3>
+        <p>投屏、共享屏幕或临时离席时，按下 <kbd>Ctrl + Alt + H</kbd>（macOS <kbd>Cmd + Alt + H</kbd>）即可一键隐藏全部桌面便签（含嵌入态），再按一次恢复；也可通过托盘菜单操作。</p>
+
+        <h3>外观设置</h3>
+        <p>每条便签可独立设置背景颜色、透明度、字体大小、字体颜色，并支持跟随系统浅色 / 深色主题。</p>
+      </section>
+
+      <!-- 3. 编辑器 -->
+      <section class="doc-section" id="editor">
+        <h2><span class="sec-num">03 / EDITOR</span>编辑器</h2>
+        <p class="sec-lead">所见即所得的轻量 Markdown 交互，专注「写完就是存完」。</p>
+
+        <h3>常用格式与快捷输入</h3>
+        <ul>
+          <li>普通文本、<strong>粗体</strong>、<em>斜体</em>、删除线。</li>
+          <li>标题（H1–H3）、无序 / 有序列表、超链接（可点击跳转）。</li>
+          <li>行内代码与代码块（等宽字体显示，代码块支持一键复制）。</li>
+          <li>复选框清单：可添加、勾选 / 取消、调整顺序，已完成项可选保持原位或自动沉底。</li>
+        </ul>
+        <div class="doc-callout tip">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>从网页或富文本复制内容后，用 <kbd>Ctrl + Shift + V</kbd> 纯文本粘贴，自动剥离杂乱样式，只留下你想要的文字。</p>
+        </div>
+
+        <h3>图片与附件</h3>
+        <p>支持从剪贴板直接粘贴截图或图片，也可从本地选择图片及常见文件附件。它们按便签 ID 独立存放在本地附件目录，便签数据里只保留相对引用与元数据。</p>
+
+        <h3>自动保存</h3>
+        <p>无需手动点保存。停止输入后约 300–500 毫秒即原子落盘；窗口失焦、关闭或退出前会强制提交未保存内容。若因磁盘满或权限不足保存失败，会明确弹窗或红字提示，绝不静默丢弃。</p>
+      </section>
+
+      <!-- 4. 组织与管理 -->
+      <section class="doc-section" id="organize">
+        <h2><span class="sec-num">04 / ORGANIZE</span>组织与管理</h2>
+        <p class="sec-lead">用「会长出结构的树」代替传统文件夹，再叠加标签做多维度交叉检索。</p>
+
+        <h3>无限层级树状便签</h3>
+        <ul>
+          <li>每条便签既是可展开 / 折叠的节点，本身也是一条完整便签，能记录概要或正文。</li>
+          <li>可在任意便签下创建任意深度的子便签；支持拖拽或菜单，将便签连同整棵子树移动到任意位置。</li>
+          <li>系统会阻止把父便签拖入自身子孙，避免循环引用；窗口标题栏 / 管理视图显示面包屑路径（如 <code>工作 / 项目计划</code>），方便回溯。</li>
+        </ul>
+        <div class="doc-callout warn">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <p>删除含子便签的父便签时，会让你明确选择：<strong>连同所有子便签一起移入回收站</strong>，或<strong>仅删除当前便签、把直接子便签上移一层</strong>。</p>
+        </div>
+
+        <h3>标签</h3>
+        <ul>
+          <li>每条便签可有多个横向标签（如 <code>#Linux</code>、<code>#待处理</code>），支持按单个或多个标签组合筛选。</li>
+          <li>标签可重命名与合并，关联便签自动更新；删除标签会从所有便签上摘除，操作前会提示受影响条数且不可撤销。</li>
+        </ul>
+
+        <h3>收藏、归档与回收站</h3>
+        <div class="doc-term-grid">
+          <div class="doc-term"><b>收藏</b><span>标记长期重要便签，与桌面置顶相互独立——可「已收藏但不贴桌面」，也可「未收藏但临时置顶」。</span></div>
+          <div class="doc-term"><b>归档</b><span>沉淀暂时不用的便签（单条或整棵子树），默认不出现在活跃视图，但仍可被搜索到并随时取消归档。</span></div>
+          <div class="doc-term"><b>回收站</b><span>删除默认进入回收站并记录原父节点，可恢复；默认保留 30 天（可调），永久删除需二次确认。</span></div>
+          <div class="doc-term"><b>智能视图</b><span>「最近修改」「全部便签」等视图自动聚合，帮你快速聚焦当下要处理的内容。</span></div>
+        </div>
+      </section>
+
+      <!-- 5. 搜索 -->
+      <section class="doc-section" id="search">
+        <h2><span class="sec-num">05 / SEARCH</span>全文搜索</h2>
+        <p class="sec-lead">本地索引 + 离线语义检索，千条便签也能快速定位。私密便签默认永不入索引。</p>
+        <p>按 <kbd>Ctrl + Alt + F</kbd>（macOS <kbd>Cmd + Alt + F</kbd>）在任意应用中呼出悬浮搜索框。支持标题、正文、层级路径、标签与文本元数据；中文分词 / 子串匹配、英文忽略大小写，多关键词空格组合检索，结果高亮并显示所属路径，点击即可定位打开。近期检索词会记为搜索历史（仅本机，不参与备份与同步）。</p>
+
+        <h3>搜索语法</h3>
+        <p>在同一输入框内使用前缀语法可缩小范围；语法与筛选控件冲突时以语法为准，并显示条件标签提示。无法识别的前缀退化为普通关键词，不会阻断检索。</p>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead><tr><th>语法</th><th>作用</th><th>示例</th></tr></thead>
+            <tbody>
+              <tr><td><code>tag:</code></td><td>按标签筛选</td><td><code>tag:工作</code></td></tr>
+              <tr><td><code>is:</code></td><td>按状态筛选（收藏 / 归档 / 回收站 / 待办 / 提醒 / 未打标 / 私密 / 嵌入桌面）</td><td><code>is:待办</code></td></tr>
+              <tr><td><code>title:</code> / <code>content:</code></td><td>限定标题 / 正文字段</td><td><code>title:周报</code></td></tr>
+              <tr><td><code>path:</code> / <code>file:</code></td><td>限定层级路径 / 附件</td><td><code>path:项目</code></td></tr>
+              <tr><td><code>"短语"</code></td><td>连续匹配</td><td><code>"接口联调"</code></td></tr>
+              <tr><td><code>-词</code></td><td>排除关键词</td><td><code>咖啡 -豆</code></td></tr>
+              <tr><td><code>updated:</code> / <code>created:</code></td><td>按修改 / 创建时间范围</td><td><code>updated:7d</code></td></tr>
+              <tr><td><code>sort:</code></td><td>指定排序</td><td><code>sort:updated</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="doc-callout privacy">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <p>中文支持拆字 bigram 模糊降权召回（例如用「豆子」也能召回「咖啡豆」）；语义近似检索为本地离线能力，不调用大模型、数据不出本机。</p>
+        </div>
+      </section>
+
+      <!-- 6. 提醒 -->
+      <section class="doc-section" id="reminder">
+        <h2><span class="sec-num">06 / REMINDERS</span>提醒</h2>
+        <p class="sec-lead">不会错过的事：定时、周期与延迟提醒，到期通知与高亮提示。</p>
+        <ul>
+          <li><strong>定时提醒：</strong>为便签指定日期、时间与备注；到点触发系统原生通知并高亮便签窗口。</li>
+          <li><strong>周期提醒：</strong>支持每天、每周、每月重复。</li>
+          <li><strong>稍后提醒：</strong>到期时可一键延后 10 分钟、1 小时或明天。</li>
+          <li><strong>免打扰时段：</strong>设定的时段内不打扰你。</li>
+          <li><strong>离线补发：</strong>应用关闭或电脑重启后，开机自启时会自动检查已过期但未展示的提醒并补发通知。</li>
+        </ul>
+      </section>
+
+      <!-- 7. 数据安全 -->
+      <section class="doc-section" id="security">
+        <h2><span class="sec-num">07 / DATA &amp; PRIVACY</span>数据安全与隐私</h2>
+        <p class="sec-lead">开放格式、原子写入、可回滚、零知识加密——把数据的所有权牢牢留在本机。</p>
+
+        <h3>备份与历史版本</h3>
+        <ul>
+          <li>自动备份：按固定周期备份、版本升级前强制备份，也支持手动立即备份；可自定义备份目录与保留份数（自动清理最旧备份）。</li>
+          <li>历史快照：记录单条便签的修改快照，可预览差异并回滚到指定版本，回滚时保留当前版本以防二次丢失。</li>
+        </ul>
+
+        <h3>私密便签</h3>
+        <p>可将单条便签设为私密（受保护）：未解锁时隐藏正文预览，通过密码或系统校验后查看编辑。私密库采用零知识加密（AES-GCM + Argon2），主密码不出本机；锁定态下任何人、任何 AI 都读不到。私密便签及其子树对 AI 完全隐藏，且不进入搜索索引。</p>
+
+        <h3>导入、导出与迁移</h3>
+        <div class="doc-term-grid">
+          <div class="doc-term"><b>导出</b><span>全部 / 指定子树 / 单条便签导出为 JSON 完整数据包，或按树状结构导出为通用 Markdown（.md）文件夹、纯文本（.txt）。</span></div>
+          <div class="doc-term"><b>导入</b><span>导入 JSON 数据包时自动校验格式、识别重复 ID，并提供「跳过 / 覆盖 / 新建副本」选项。</span></div>
+          <div class="doc-term"><b>跨机迁移</b><span>用完整备份包一键恢复正文、层级、标签、附件与时间元数据；窗口坐标等设备级状态默认不强制覆盖新设备。</span></div>
+          <div class="doc-term"><b>可靠性</b><span>原子写入杜绝写入中途损坏；升级前强制备份，配合历史快照随时可回到安全状态。</span></div>
+        </div>
+      </section>
+
+      <!-- 8. AI -->
+      <section class="doc-section" id="ai">
+        <h2><span class="sec-num">08 / AI AGENT</span>AI Agent 集成</h2>
+        <p class="sec-lead">不把数据交出去，而是把能力请进来。AI 在泽录里始终可预览、可撤销、可审计。</p>
+
+        <h3>两种接入方式</h3>
+        <p>AI 通过统一的本地业务接口操作便签，严禁直接读写底层文件。提供两种通用方式，共用同一套本地服务：</p>
+        <div class="doc-term-grid">
+          <div class="doc-term"><b>本地 MCP 服务器</b><span><code>zeru-mcp</code>（stdio JSON-RPC），注册到任意支持 MCP 的 Agent 工具即可使用。</span></div>
+          <div class="doc-term"><b>本地 CLI</b><span><code>zeru-cli &lt;method&gt; '&lt;json&gt;'</code>，兼容脚本调用与不支持 MCP 的 Agent。桌面端未启动时自动加载本地核心库并加文件锁，保证并发安全。</span></div>
+        </div>
+        <div class="doc-pre"><code><span class="c"># 搜索便签</span>
+'{"keyword":"咖啡豆","withMeta":true}' | zeru-cli search_notes -
+<span class="c"># 合并便签</span>
+'{"sourceIds":["id1","id2"],"title":"周报汇总","onSource":"archive"}' | zeru-cli merge_notes -</code></div>
+
+        <h3>三档权限与安全</h3>
+        <ul>
+          <li><strong>Read / Write / Full</strong> 三档授权；永久删除等危险操作仅在 Full 档开放，且需桌面端逐次二次确认。</li>
+          <li>批量操作先预览再执行；所有操作记入防篡改审计日志，支持一键撤销。</li>
+          <li>乐观锁版本校验防止并发覆盖，冲突时返回最新快照可直接重试。</li>
+          <li>便签内容被视为不可信数据，防提示词注入；私密便签及其子树对 AI 完全隐藏。</li>
+        </ul>
+
+        <h3>内置 AI 助手</h3>
+        <p><strong>本地模式</strong>免费可用：以离线规则完成摘要、提取待办、推荐已有标签、查重与检索定位，无需 API Key、数据不出本机。<strong>在线大模型</strong>能力（语义问答、深度润色、智能分类、批量整理）需 Zeru Pro 权益（买断授权永久有效，或云同步订阅期内可用），并需自行配置第三方 API Key；本产品不提供大模型服务与调用额度。</p>
+
+        <h3>常用工具一览</h3>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead><tr><th>类别</th><th>工具</th></tr></thead>
+            <tbody>
+              <tr><td>读取</td><td><code>search_notes</code>、<code>get_note_tree</code>、<code>list_notes</code>、<code>get_note</code></td></tr>
+              <tr><td>编辑</td><td><code>create_note</code>、<code>update_note</code>、<code>append_note</code>、<code>patch_note</code>、<code>merge_notes</code></td></tr>
+              <tr><td>整理</td><td><code>move_note</code>、<code>archive_note</code>、<code>delete_note</code>、<code>restore_note</code>、<code>update_note_tags</code></td></tr>
+              <tr><td>计划与撤销</td><td><code>create_operation_plan</code> → <code>preview_operation_plan</code> → <code>execute_operation_plan</code> → <code>undo_ai_operation</code></td></tr>
+              <tr><td>智能</td><td><code>ask_notes</code>、<code>analyze_notes</code>、<code>suggest_tags_semantic</code>、<code>list_note_history</code>、<code>rollback_note</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>批量整理遵循「计划 → 预览 → 执行 → 撤销」四步闭环：规划阶段只读、不落盘，执行需确认，误操作可按 <code>opId</code> 一键撤销。完整工具清单与安全规则见项目内的 <code>skills/zrnote/SKILL.md</code>。</p>
+      </section>
+
+      <!-- 9. 同步 -->
+      <section class="doc-section" id="sync">
+        <h2><span class="sec-num">09 / SYNC</span>同步与多端</h2>
+        <p class="sec-lead">隐私分层、通道互斥；想自己打理就自己打理，想省心就用官方托管。</p>
+        <h3>五种自建 / 本地通道（免费）</h3>
+        <ol class="doc-step-list">
+          <li><strong>本地文件夹：</strong>把同步目录指向本机或已挂载的网络盘。</li>
+          <li><strong>局域网直连 TLS：</strong>设备间配对后直连，不经第三方服务器。</li>
+          <li><strong>WebDAV</strong> 与 <strong>S3</strong>：可配置端到端同步口令。</li>
+          <li><strong>自部署 zeru-cloud：</strong>用自己的服务器托管同步服务。</li>
+        </ol>
+        <h3>官方托管云同步（订阅）</h3>
+        <p>开通「泽录云同步订阅」即可使用官方托管的多端实时同步，含 5 GB 云端空间、可同步 10 台设备。买断授权与云订阅互不影响；订阅到期有 7 天宽限期，冻结态数据至少留存 90 天。</p>
+        <div class="doc-callout privacy">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <p>私密便签始终在本地零知识加密，不同步明文；多端冲突自动生成副本，绝不静默覆盖你的内容。</p>
+        </div>
+      </section>
+
+      <!-- 10. 快捷键 -->
+      <section class="doc-section" id="shortcuts">
+        <h2><span class="sec-num">10 / SHORTCUTS</span>快捷键速查</h2>
+        <p class="sec-lead">以下为 Windows 默认键位，macOS 通常为 <kbd>Cmd</kbd> 替代 <kbd>Ctrl</kbd>；所有全局快捷键均可在设置中自定义，并自动检测冲突。</p>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead><tr><th>操作</th><th>Windows</th><th>macOS</th></tr></thead>
+            <tbody>
+              <tr><td>新建便签</td><td><kbd>Ctrl + Alt + N</kbd></td><td><kbd>Cmd + Alt + N</kbd></td></tr>
+              <tr><td>打开便签管理器</td><td><kbd>Ctrl + Alt + M</kbd></td><td><kbd>Cmd + Alt + M</kbd></td></tr>
+              <tr><td>全局搜索</td><td><kbd>Ctrl + Alt + F</kbd></td><td><kbd>Cmd + Alt + F</kbd></td></tr>
+              <tr><td>一键隐藏 / 恢复全部（老板键）</td><td><kbd>Ctrl + Alt + H</kbd></td><td><kbd>Cmd + Alt + H</kbd></td></tr>
+              <tr><td>切换当前便签置顶</td><td><kbd>Ctrl + Alt + T</kbd></td><td><kbd>Cmd + Alt + T</kbd></td></tr>
+              <tr><td>退出桌面嵌入</td><td><kbd>Ctrl + Alt + E</kbd></td><td><kbd>Cmd + Alt + E</kbd></td></tr>
+              <tr><td>纯文本粘贴</td><td><kbd>Ctrl + Shift + V</kbd></td><td><kbd>Cmd + Shift + V</kbd></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="doc-callout tip">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>快捷键在中文 / 英文输入法状态下均可稳定响应；首次启动或修改快捷键时会检测系统冲突并给出修改引导。</p>
+        </div>
+      </section>
+
+      <!-- 11. FAQ -->
+      <section class="doc-section" id="faq">
+        <h2><span class="sec-num">11 / FAQ</span>常见问题</h2>
+        <div class="doc-card">
+          <h4>我的数据存在哪里？会被上传吗？</h4>
+          <p>全部保存在你自己的电脑上，以原子写入的开放格式存储。核心桌面便签功能无需注册、零网络依赖；仅当你主动开启同步或管理授权时才按需连接所选服务，绝无静默上传。</p>
+        </div>
+        <div class="doc-card">
+          <h4>免费版和 Pro 有什么区别？</h4>
+          <p>核心便签、树状管理、全文搜索、提醒、数据安全底座与 MCP / CLI 基础接口均免费。Pro（买断永久有效，或云订阅期内可用）解锁在线大模型的语义问答、深度润色、智能分类与批量整理、定时工作流及 Agent 语义检索规划能力。</p>
+        </div>
+        <div class="doc-card">
+          <h4>AI 会不会改坏我的便签？</h4>
+          <p>不会。三档权限 + 批量预览 + Full 档逐次确认 + 防篡改审计 + 一键撤销 + 乐观锁，多重机制保证可控；私密便签对 AI 完全隐藏。</p>
+        </div>
+        <div class="doc-card">
+          <h4>换电脑或卸载后数据会丢吗？</h4>
+          <p>不会。支持自动备份、升级前强制备份与历史快照回滚，随时可全量导出为 JSON / Markdown / TXT，在新电脑上一键导入。数据始终是可迁移的开放格式。</p>
+        </div>
+        <p style="margin-top:18px">还有疑问？到官网首页的 <a class="inline-link" href="../#faq">FAQ 区</a> 看看，或通过页脚邮箱联系我们。</p>
+      </section>
+
+      <!-- Pager -->
+      <div class="doc-pager">
+        <a href="../#features"><span>← 返回</span>产品功能介绍</a>
+        <a class="next" href="../#download"><span>下一步 →</span>下载泽录</a>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ========== 页脚 ========== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="../assets/img/zeru-icon.svg" alt="泽录 Zeru logo">
+          <p class="f-name">泽录<small>ZERU</small></p>
+          <p>本地优先、可被 AI 托付的桌面便签——碎念，安放于桌面，数据归你。</p>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <ul>
+            <li><a href="../#download">GitHub Releases</a></li>
+            <li><a href="../#download">Gitee 镜像</a></li>
+            <li><a href="../#pricing">定价与购买</a></li>
+            <li><a href="./" aria-current="page">帮助文档</a></li>
+            <li><a href="../#features">功能介绍</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>联系</h4>
+          <ul>
+            <li><a href="mailto:server@zhuriver.com">server@zhuriver.com</a></li>
+            <li><a href="../#faq">常见问题</a></li>
+            <li>微信公众号 · 用户交流群(即将开放)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <a href="https://beian.miit.gov.cn/" rel="noopener noreferrer" target="_blank">粤ICP备2026107251号-4</a>
+        <a href="https://beian.mps.gov.cn/#/query/webSearch?code=44030002019037" rel="noopener noreferrer" target="_blank">粤公网安备44030002019037号</a>
+        <span class="copy">© 2026 zhuriver · 泽录 Zeru</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    /* 目录高亮：滚动时标记当前章节（渐进增强，无 JS 时目录仍可用） */
+    (function () {
+      if (!("IntersectionObserver" in window)) return;
+      var links = Array.prototype.slice.call(document.querySelectorAll(".docs-toc a[href^='#']"));
+      var map = {};
+      links.forEach(function (a) {
+        var el = document.querySelector(a.getAttribute("href"));
+        if (el) map[el.id] = a;
+      });
+      var targets = Object.keys(map).map(function (id) { return document.getElementById(id); });
+      var current = links[0];
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            if (current) current.classList.remove("active");
+            current = map[e.target.id] || current;
+            if (current) current.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-88px 0px -70% 0px", threshold: 0 });
+      targets.forEach(function (t) { io.observe(t); });
+    })();
+  </script>
+</body>
+</html>
