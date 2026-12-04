@@ -797,7 +797,7 @@ section { scroll-margin-top: calc(var(--header-h) + 16px); }
   font-size: 15px;
   font-weight: 700;
   color: var(--ink);
-  background: var(--paper-deep);
+  background: var(--card);
   border-bottom: 1px solid var(--line);
 }
 .compare-table thead th small {
