@@ -128,8 +128,8 @@ export const zh = {
     cloudTier: {
       badge: '官方托管 · 推荐',
       name: '泽录云同步订阅',
-      defaultMonthlyPrice: '¥18',
-      defaultYearlyPrice: '¥168',
+      defaultMonthlyPrice: '¥9',
+      defaultYearlyPrice: '¥90',
       desc: '省心开箱即用的官方托管多端云同步 + 全套 Pro AI 权益（含定时工作流与 Agent 语义能力）。',
       features: [
         '官方托管多端实时云同步，告别繁琐配置',
@@ -140,7 +140,7 @@ export const zh = {
       aiApiHint:
         'AI 功能需自行配置第三方大模型 API（如 OpenAI、DeepSeek 等），本产品不提供大模型服务与调用额度。',
       cta: '开通云同步订阅',
-      yearlyBadge: '年付更划算',
+      yearlyBadge: '年付省 ¥18',
     },
     checkout: {
       title: '确认订单与支付',
