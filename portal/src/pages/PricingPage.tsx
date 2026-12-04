@@ -209,6 +209,7 @@ export function PricingPage() {
                 </li>
               ))}
             </ul>
+            <p className="tier-note">{zh.pricing.perpetualTier.aiApiHint}</p>
             <button
               type="button"
               className="btn btn-ghost btn-block"
@@ -258,6 +259,7 @@ export function PricingPage() {
                 <span>24 小时冷静期全额退，超期按剩余整天折算退款；到期享 7 天宽限期，冻结态数据至少保留 90 天</span>
               </li>
             </ul>
+            <p className="tier-note">{zh.pricing.cloudTier.aiApiHint}</p>
             <button
               type="button"
               className="btn btn-primary btn-block"

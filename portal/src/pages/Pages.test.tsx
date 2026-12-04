@@ -185,6 +185,8 @@ describe('Portal pages', () => {
     expect(screen.getByText(/定时 AI 工作流（只建不改、结果入收件箱审阅）/)).toBeInTheDocument();
     expect(screen.getAllByText(/Agent 语义能力/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/24 小时冷静期全额退，超期按剩余整天折算退款/)).toBeInTheDocument();
+    // 买断版与订阅版都要明说 AI 需自备第三方大模型 API
+    expect(screen.getAllByText(zh.pricing.perpetualTier.aiApiHint).length).toBe(2);
 
     // Cloud subscription requires login when unauthenticated
     fireEvent.click(screen.getByRole('button', { name: zh.pricing.cloudTier.cta }));

@@ -612,6 +612,15 @@ button, input {
   margin-top: 2px;
 }
 
+.tier-note {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
 .privacy-banner {
   margin-top: 32px;
   background: var(--paper-deep);

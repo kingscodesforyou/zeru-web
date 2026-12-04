@@ -748,6 +748,14 @@ section { scroll-margin-top: calc(var(--header-h) + 16px); }
   font-weight: 700;
   flex: none;
 }
+.pricing-note {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
 .pricing-actions { margin-top: 6px; }
 .pricing-actions .btn { width: 100%; justify-content: center; }
 .pricing-foot {
