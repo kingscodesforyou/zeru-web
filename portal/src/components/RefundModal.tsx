@@ -8,7 +8,7 @@ import {
   type SubmitRefundResponse,
 } from '../api';
 import { zh } from '../i18n/zh';
-import { formatDateTime, formatMoney } from '../utils/format';
+import { formatCreditsUnits, formatDateTime, formatMoney } from '../utils/format';
 
 interface RefundModalProps {
   order: OrderHistoryItem;
@@ -60,8 +60,14 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
   }
 
   const m = zh.account.refundModal;
-  const planTitle = order.plan_title || order.plan_code || order.order_kind || 'Zeru Pro';
-  const isSubscription = (preview?.order_kind ?? order.order_kind) === 'cloud_subscription';
+  const orderKind = preview?.order_kind ?? order.order_kind;
+  const planTitle =
+    orderKind === 'credit_pack'
+      ? zh.admin.orders.creditPackTitle
+      : order.plan_title || order.plan_code || order.order_kind || 'Zeru Pro';
+  const isSubscription = orderKind === 'cloud_subscription';
+  const isCreditPack = orderKind === 'credit_pack';
+  const consumedCreditUnits = preview?.consumed_credit_units ?? 0;
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="refund-title">
@@ -140,6 +146,15 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
                     {formatMoney(preview.refund_amount_minor, preview.currency)}
                   </span>
                 </div>
+                {isSubscription && consumedCreditUnits > 0 && (
+                  <div className="kv-item">
+                    <span className="kv-label">{m.consumedCreditsLabel}</span>
+                    <span className="kv-value">
+                      {formatCreditsUnits(consumedCreditUnits)} {zh.account.credits.unitCredits}（-
+                      {formatMoney(consumedCreditUnits, preview.currency)}）
+                    </span>
+                  </div>
+                )}
                 {isSubscription && preview.total_days > 0 && (
                   <>
                     <div className="kv-item">
@@ -172,7 +187,9 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
                   ? preview.projected_subscription_status === 'frozen'
                     ? m.projectedFrozenNote
                     : preview.message
-                  : m.perpetualImpactNote}
+                  : isCreditPack
+                    ? m.creditPackImpactNote
+                    : m.perpetualImpactNote}
               </p>
 
               <div className="field">

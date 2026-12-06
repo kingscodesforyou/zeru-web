@@ -29,7 +29,8 @@ export function CheckoutModal({
   onOrderPaid,
 }: CheckoutModalProps) {
   const isSubscription = plan.kind === 'cloud_subscription';
-  const requiresLogin = isSubscription && !account;
+  const isCreditPack = plan.kind === 'credit_pack';
+  const requiresLogin = (isSubscription || isCreditPack) && !account;
 
   const [selectedProvider, setSelectedProvider] = useState<string>(providers[0] ?? '');
   const [email, setEmail] = useState<string>(account?.primary_email ?? '');
@@ -106,7 +107,7 @@ export function CheckoutModal({
       return;
     }
     const trimmedEmail = email.trim();
-    if (!isSubscription && !account && (!trimmedEmail || !trimmedEmail.includes('@'))) {
+    if (!isSubscription && !isCreditPack && !account && (!trimmedEmail || !trimmedEmail.includes('@'))) {
       setErrorMsg(zh.errors.invalid_email);
       return;
     }
@@ -121,7 +122,8 @@ export function CheckoutModal({
       const created = await createOrder({
         provider: selectedProvider,
         plan_code: plan.plan_code,
-        email: trimmedEmail || undefined,
+        credits: isCreditPack ? plan.credits : undefined,
+        email: !isCreditPack && trimmedEmail ? trimmedEmail : undefined,
         return_url: `${window.location.origin}/app/account`,
       });
       setOrder(created);
@@ -181,11 +183,19 @@ export function CheckoutModal({
           <div className="alert alert-warn" style={{ flexDirection: 'column', marginBottom: 0 }}>
             <div>
               <strong>{zh.pricing.checkout.loginRequiredTitle}</strong>
-              <p style={{ marginTop: 4 }}>{zh.pricing.checkout.loginRequiredDesc}</p>
+              <p style={{ marginTop: 4 }}>
+                {isCreditPack
+                  ? zh.pricing.checkout.loginRequiredCreditsDesc
+                  : zh.pricing.checkout.loginRequiredDesc}
+              </p>
             </div>
             <Link
               className="btn btn-primary btn-block"
-              to={`/login?next=${encodeURIComponent(`/app/pricing?plan=${plan.plan_code}`)}`}
+              to={`/login?next=${encodeURIComponent(
+                isCreditPack
+                  ? `/app/pricing?plan=credit_pack&credits=${plan.credits ?? 100}`
+                  : `/app/pricing?plan=${plan.plan_code}`,
+              )}`}
             >
               {zh.pricing.checkout.goToLogin}
             </Link>
@@ -214,7 +224,7 @@ export function CheckoutModal({
               )}
             </div>
 
-            {!isSubscription && (
+            {!isSubscription && !isCreditPack && (
               <div className="field">
                 <label htmlFor="checkout-email">{zh.pricing.checkout.emailLabel}</label>
                 <input
@@ -249,7 +259,9 @@ export function CheckoutModal({
               <p style={{ marginTop: 4 }}>
                 {isSubscription
                   ? zh.pricing.checkout.paidCloudDesc
-                  : zh.pricing.checkout.paidPerpetualDesc}
+                  : isCreditPack
+                    ? zh.pricing.checkout.paidCreditPackDesc
+                    : zh.pricing.checkout.paidPerpetualDesc}
               </p>
             </div>
             <div className="kv-item">

@@ -5,6 +5,10 @@ import {
   confirmBindEmailOtp,
   getAccountMe,
   getCheckoutConfig,
+  getCreditsBalance,
+  getCreditsLedger,
+  getNotifyDeliveries,
+  getNotifyTargets,
   getOrders,
   logout,
   mapErrorCodeToMessage,
@@ -12,13 +16,19 @@ import {
   unbindIdentity,
   wechatLoginUrl,
   type AccountMeResponse,
+  type CreditLedgerEntry,
+  type CreditsBalanceResponse,
+  type NotifyDeliveryItem,
+  type NotifyTargetsResponse,
   type OrderHistoryItem,
   type SubmitRefundResponse,
 } from '../api';
+import { CreditsSection } from '../components/CreditsSection';
+import { NotifyTargetsSection } from '../components/NotifyTargetsSection';
 import { PortalLayout } from '../components/PortalLayout';
 import { RefundModal } from '../components/RefundModal';
 import { zh } from '../i18n/zh';
-import { formatBytes, formatDateTime, formatMoney } from '../utils/format';
+import { formatBytes, formatCreditsUnits, formatDateTime, formatMoney } from '../utils/format';
 
 function subscriptionStatusBadge(status?: string | null) {
   switch (status) {
@@ -44,6 +54,11 @@ export function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [me, setMe] = useState<AccountMeResponse | null>(null);
   const [orders, setOrders] = useState<OrderHistoryItem[]>([]);
+  const [creditsBalance, setCreditsBalance] = useState<CreditsBalanceResponse | null>(null);
+  const [creditsLedger, setCreditsLedger] = useState<CreditLedgerEntry[]>([]);
+  const [notifyTargets, setNotifyTargets] = useState<NotifyTargetsResponse | null>(null);
+  const [notifyDeliveries, setNotifyDeliveries] = useState<NotifyDeliveryItem[]>([]);
+  const [creditsLoading, setCreditsLoading] = useState(false);
   const [wechatEnabled, setWechatEnabled] = useState(true);
 
   const [alert, setAlert] = useState<{ kind: 'error' | 'success'; text: string } | null>(
@@ -64,11 +79,16 @@ export function AccountPage() {
 
   const loadAccount = useCallback(async () => {
     try {
-      const [meData, ordersRes, cfgRes] = await Promise.allSettled([
-        getAccountMe(),
-        getOrders(),
-        getCheckoutConfig(),
-      ]);
+      const [meData, ordersRes, cfgRes, balRes, ledgerRes, targetsRes, deliveriesRes] =
+        await Promise.allSettled([
+          getAccountMe(),
+          getOrders(),
+          getCheckoutConfig(),
+          getCreditsBalance(),
+          getCreditsLedger(20, 0),
+          getNotifyTargets(),
+          getNotifyDeliveries(20),
+        ]);
 
       if (meData.status === 'rejected') {
         const err = meData.reason;
@@ -91,10 +111,36 @@ export function AccountPage() {
       if (cfgRes.status === 'fulfilled' && cfgRes.value.wechat_login_enabled === false) {
         setWechatEnabled(false);
       }
+      if (balRes.status === 'fulfilled') {
+        setCreditsBalance(balRes.value);
+      }
+      if (ledgerRes.status === 'fulfilled') {
+        setCreditsLedger(ledgerRes.value);
+      }
+      if (targetsRes.status === 'fulfilled') {
+        setNotifyTargets(targetsRes.value);
+      }
+      if (deliveriesRes.status === 'fulfilled') {
+        setNotifyDeliveries(deliveriesRes.value);
+      }
     } finally {
       setLoading(false);
     }
   }, [navigate]);
+
+  const refreshCredits = useCallback(async () => {
+    setCreditsLoading(true);
+    try {
+      const [balRes, ledgerRes] = await Promise.allSettled([
+        getCreditsBalance(),
+        getCreditsLedger(20, 0),
+      ]);
+      if (balRes.status === 'fulfilled') setCreditsBalance(balRes.value);
+      if (ledgerRes.status === 'fulfilled') setCreditsLedger(ledgerRes.value);
+    } finally {
+      setCreditsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     void loadAccount();
@@ -520,7 +566,23 @@ export function AccountPage() {
               </p>
             </section>
 
-            {/* 4. 我的买断授权 */}
+            {/* 4. 泽录积分 */}
+            <CreditsSection
+              balance={creditsBalance}
+              ledger={creditsLedger}
+              loading={creditsLoading}
+              onRefresh={() => void refreshCredits()}
+            />
+
+            {/* 5. 提醒目标与投递回执 */}
+            <NotifyTargetsSection
+              data={notifyTargets}
+              deliveries={notifyDeliveries}
+              onChanged={loadAccount}
+              onAlert={setAlert}
+            />
+
+            {/* 6. 我的买断授权 */}
             <section className="card" aria-label={zh.account.licenses.title}>
               <div
                 style={{
@@ -600,7 +662,15 @@ export function AccountPage() {
                       {orders.map((ord) => (
                         <tr key={ord.order_id || ord.out_trade_no}>
                           <td className="mono">{ord.out_trade_no}</td>
-                          <td>{ord.plan_title || ord.plan_code || ord.order_kind || 'Zeru Pro'}</td>
+                          <td>
+                            {ord.order_kind === 'credit_pack'
+                              ? `${zh.admin.orders.creditPackTitle}${
+                                  ord.credit_units
+                                    ? `（${formatCreditsUnits(ord.credit_units)} ${zh.account.credits.unitCredits}）`
+                                    : ''
+                                }`
+                              : ord.plan_title || ord.plan_code || ord.order_kind || 'Zeru Pro'}
+                          </td>
                           <td>{zh.pricing.checkout.providers[ord.provider] ?? ord.provider}</td>
                           <td>
                             <div>{formatMoney(ord.amount_minor, ord.currency)}</div>

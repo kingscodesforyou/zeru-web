@@ -3,9 +3,11 @@ import { useSearchParams } from 'react-router-dom';
 import {
   getAccountMe,
   getCheckoutConfig,
+  getCreditsPricing,
   type AccountProfile,
   type CheckoutConfigResponse,
   type CheckoutPlan,
+  type CreditsPricingResponse,
 } from '../api';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { PortalLayout } from '../components/PortalLayout';
@@ -43,11 +45,33 @@ const FALLBACK_PLANS: Record<string, CheckoutPlan> = {
   },
 };
 
+const FALLBACK_CREDITS_PRICING: CreditsPricingResponse = {
+  units_per_credit: 10,
+  channels: {
+    email: { units: 5, credits: 0.5 },
+    sms: { units: 15, credits: 1.5 },
+  },
+  bonus_units_per_cycle: 200,
+  price_minor: 10,
+  price_minor_subscriber: 9,
+  presets: [50, 100, 200, 500],
+  min_credits: 10,
+  max_credits: 10000,
+  purchased_ttl_days: 365,
+  low_balance_units: 30,
+  subscriber_discount: false,
+};
+
 export function PricingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [account, setAccount] = useState<AccountProfile | null>(null);
+  const [isActiveSubscriber, setIsActiveSubscriber] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [config, setConfig] = useState<CheckoutConfigResponse | null>(null);
+  const [creditsPricing, setCreditsPricing] = useState<CreditsPricingResponse>(
+    FALLBACK_CREDITS_PRICING,
+  );
+  const [selectedCreditsInput, setSelectedCreditsInput] = useState<string>('100');
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [checkoutPlan, setCheckoutPlan] = useState<CheckoutPlan | null>(null);
   // 只有等到配置与账号都落定（成功或失败）后才消费深链参数，避免先用兜底价再跳价。
@@ -55,20 +79,28 @@ export function PricingPage() {
 
   const loadData = useCallback(async () => {
     try {
-      const [cfgRes, meRes] = await Promise.allSettled([
+      const [cfgRes, meRes, creditsRes] = await Promise.allSettled([
         getCheckoutConfig(),
         getAccountMe(),
+        getCreditsPricing(),
       ]);
       if (cfgRes.status === 'fulfilled') {
         setConfig(cfgRes.value);
       }
+      let activeSub = false;
       if (meRes.status === 'fulfilled') {
         setAccount(meRes.value.account);
         setIsAdmin(Boolean(meRes.value.is_admin));
+        activeSub = meRes.value.subscription?.status === 'active';
       } else {
         setAccount(null);
         setIsAdmin(false);
       }
+      if (creditsRes.status === 'fulfilled') {
+        setCreditsPricing(creditsRes.value);
+        activeSub = Boolean(creditsRes.value.subscriber_discount) || activeSub;
+      }
+      setIsActiveSubscriber(activeSub);
     } finally {
       setInitialLoadDone(true);
     }
@@ -99,7 +131,25 @@ export function PricingPage() {
       ? plansByCode.cloud_monthly
       : plansByCode.cloud_yearly;
 
-  // 官网首页与桌面端的「购买买断授权 / 开通云同步订阅 / 续费」按钮会带上
+  const buildCreditPackPlan = useCallback(
+    (credits: number): CheckoutPlan => {
+      const unitMinor = isActiveSubscriber
+        ? creditsPricing.price_minor_subscriber
+        : creditsPricing.price_minor;
+      return {
+        plan_code: 'credit_pack',
+        kind: 'credit_pack',
+        title: `泽录积分充值（${credits} ${zh.pricing.credits.unitCredits}）`,
+        amount_minor: credits * unitMinor,
+        currency: 'CNY',
+        period_days: null,
+        credits,
+      };
+    },
+    [creditsPricing.price_minor, creditsPricing.price_minor_subscriber, isActiveSubscriber],
+  );
+
+  // 官网首页与桌面端的「购买买断授权 / 开通云同步订阅 / 续费 / 充值积分」按钮会带上
   // ?plan=<plan_code>：直接弹出「确认订单与支付」，省掉在定价页上再点一次 CTA。
   // 参数消费后即从地址栏移除，关闭弹窗或刷新页面不会重复弹出。
   useEffect(() => {
@@ -107,9 +157,24 @@ export function PricingPage() {
     const requestedPlanCode = (searchParams.get('plan') ?? '').trim();
     if (!requestedPlanCode) return;
 
+    const requestedCreditsRaw = searchParams.get('credits');
     const next = new URLSearchParams(searchParams);
     next.delete('plan');
+    next.delete('credits');
     setSearchParams(next, { replace: true });
+
+    if (requestedPlanCode === 'credit_pack') {
+      const parsed = requestedCreditsRaw ? Number(requestedCreditsRaw) : 100;
+      const clamped =
+        Number.isInteger(parsed) &&
+        parsed >= creditsPricing.min_credits &&
+        parsed <= creditsPricing.max_credits
+          ? parsed
+          : 100;
+      setSelectedCreditsInput(String(clamped));
+      setCheckoutPlan(buildCreditPackPlan(clamped));
+      return;
+    }
 
     const requestedPlan = plansByCode[requestedPlanCode];
     if (!requestedPlan) return;
@@ -117,7 +182,30 @@ export function PricingPage() {
       setBillingCycle(requestedPlan.plan_code === 'cloud_monthly' ? 'monthly' : 'yearly');
     }
     setCheckoutPlan(requestedPlan);
-  }, [initialLoadDone, plansByCode, searchParams, setSearchParams]);
+  }, [
+    buildCreditPackPlan,
+    creditsPricing.max_credits,
+    creditsPricing.min_credits,
+    initialLoadDone,
+    plansByCode,
+    searchParams,
+    setSearchParams,
+  ]);
+
+  const parsedCustomCredits = Number(selectedCreditsInput.trim());
+  const isCustomCreditsValid =
+    selectedCreditsInput.trim().length > 0 &&
+    /^\d+$/.test(selectedCreditsInput.trim()) &&
+    Number.isInteger(parsedCustomCredits) &&
+    parsedCustomCredits >= creditsPricing.min_credits &&
+    parsedCustomCredits <= creditsPricing.max_credits;
+  const activeUnitMinor = isActiveSubscriber
+    ? creditsPricing.price_minor_subscriber
+    : creditsPricing.price_minor;
+  const creditsPayableMinor = isCustomCreditsValid ? parsedCustomCredits * activeUnitMinor : 0;
+  const creditsOriginalMinor = isCustomCreditsValid
+    ? parsedCustomCredits * creditsPricing.price_minor
+    : 0;
 
   const cloudQuotaText = activeCloudPlan.quota_bytes
     ? formatBytes(activeCloudPlan.quota_bytes)
@@ -252,6 +340,10 @@ export function PricingPage() {
               </li>
               <li>
                 <span className="dot-check">✓</span>
+                <span>每月赠送 20 泽录积分（当期有效），单独购买积分享 9 折优惠</span>
+              </li>
+              <li>
+                <span className="dot-check">✓</span>
                 <span>订阅期内完整包含全套 Pro AI 权益（接入在线大模型的 AI 助手、定时 AI 工作流与 Agent 语义能力，不影响已有买断授权）</span>
               </li>
               <li>
@@ -269,6 +361,115 @@ export function PricingPage() {
             </button>
           </article>
         </div>
+
+        {/* 泽录积分充值 */}
+        <section id="credits" className="card credits-section" aria-label={zh.pricing.credits.title}>
+          <div className="credits-head">
+            <div>
+              <p className="kicker">{zh.pricing.credits.kicker}</p>
+              <h2 className="card-title">{zh.pricing.credits.title}</h2>
+              <p className="card-desc">{zh.pricing.credits.subtitle}</p>
+            </div>
+            <div className="credits-rate-box">
+              {isActiveSubscriber ? (
+                <span className="badge badge-success">{zh.pricing.credits.subscriberDiscountBadge}</span>
+              ) : (
+                <span className="badge badge-neutral">{zh.pricing.credits.standardRateHint}</span>
+              )}
+              <p className="field-hint" style={{ marginTop: 6 }}>
+                {zh.pricing.credits.channelCostSummary}
+              </p>
+            </div>
+          </div>
+
+          <div className="credits-body">
+            <div>
+              <p className="credits-label">{zh.pricing.credits.presetLabel}</p>
+              <div className="credits-presets">
+                {creditsPricing.presets.map((preset) => {
+                  const selected = isCustomCreditsValid && parsedCustomCredits === preset;
+                  const finalMinor = preset * activeUnitMinor;
+                  const origMinor = preset * creditsPricing.price_minor;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      className={`preset-btn${selected ? ' selected' : ''}`}
+                      onClick={() => setSelectedCreditsInput(String(preset))}
+                    >
+                      <span className="preset-credits">
+                        {preset} {zh.pricing.credits.unitCredits}
+                      </span>
+                      <span className="preset-price">
+                        <span>{formatMoney(finalMinor, 'CNY')}</span>
+                        {isActiveSubscriber && finalMinor < origMinor && (
+                          <span className="price-strike">{formatMoney(origMinor, 'CNY')}</span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="credits-custom-row">
+              <div className="field" style={{ flex: 1 }}>
+                <label htmlFor="custom-credits-input">{zh.pricing.credits.customLabel}</label>
+                <input
+                  id="custom-credits-input"
+                  className="input mono"
+                  type="number"
+                  min={creditsPricing.min_credits}
+                  max={creditsPricing.max_credits}
+                  step={1}
+                  placeholder={zh.pricing.credits.customPlaceholder}
+                  value={selectedCreditsInput}
+                  onChange={(e) => setSelectedCreditsInput(e.target.value)}
+                />
+                {!isCustomCreditsValid && (
+                  <span className="field-hint" style={{ color: 'var(--danger-ink)' }}>
+                    {zh.pricing.credits.customRangeError}
+                  </span>
+                )}
+              </div>
+
+              <div className="credits-checkout-summary">
+                <div className="credits-total-price">
+                  <span className="field-hint">{zh.pricing.checkout.amountLabel}</span>
+                  <div className="credits-price-display">
+                    <strong>
+                      {isCustomCreditsValid ? formatMoney(creditsPayableMinor, 'CNY') : '—'}
+                    </strong>
+                    {isCustomCreditsValid &&
+                      isActiveSubscriber &&
+                      creditsPayableMinor < creditsOriginalMinor && (
+                        <span className="price-strike">
+                          {formatMoney(creditsOriginalMinor, 'CNY')}
+                        </span>
+                      )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!isCustomCreditsValid}
+                  onClick={() => {
+                    if (isCustomCreditsValid) {
+                      setCheckoutPlan(buildCreditPackPlan(parsedCustomCredits));
+                    }
+                  }}
+                >
+                  {zh.pricing.credits.buyCta}
+                </button>
+              </div>
+            </div>
+
+            <p className="field-hint">
+              {zh.pricing.credits.validityNote}
+              {!account ? ` · ${zh.pricing.credits.loginRequiredHint}` : ''}
+            </p>
+          </div>
+        </section>
 
         {/* 分层隐私保护说明 */}
         <section className="privacy-banner" aria-label={zh.pricing.privacyBanner.title}>

@@ -10,7 +10,7 @@ import {
 } from '../../adminApi';
 import { ApiError } from '../../api';
 import { zh } from '../../i18n/zh';
-import { formatDateTime, formatMoney } from '../../utils/format';
+import { formatCreditsUnits, formatDateTime, formatMoney } from '../../utils/format';
 
 interface AdminOrdersTabProps {
   onChanged?: () => void;
@@ -203,8 +203,16 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                         <div className="muted">{order.provider}</div>
                       </td>
                       <td>
-                        <div>{order.plan_code || order.order_kind}</div>
-                        <div className="muted">{order.order_kind}</div>
+                        <div>
+                          {order.order_kind === 'credit_pack'
+                            ? zh.admin.orders.creditPackTitle
+                            : order.plan_code || order.order_kind}
+                        </div>
+                        <div className="muted">
+                          {order.order_kind === 'credit_pack' && order.credit_units
+                            ? `${formatCreditsUnits(order.credit_units)} ${zh.account.credits.unitCredits}`
+                            : order.order_kind}
+                        </div>
                       </td>
                       <td>
                         <div>{order.email}</div>
@@ -324,13 +332,35 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                           {preview.refund_kind})
                         </strong>
                       </div>
-                      <div className="kv-row">
-                        <span>{zh.account.refundModal.refundableDaysLabel}</span>
-                        <span>
-                          {preview.refundable_days} / {preview.deduct_days}{' '}
-                          {zh.account.refundModal.daysUnit}
-                        </span>
-                      </div>
+                      {(preview.consumed_credit_units ?? 0) > 0 && (
+                        <div className="kv-row">
+                          <span>{zh.account.refundModal.consumedCreditsLabel}</span>
+                          <span>
+                            {formatCreditsUnits(preview.consumed_credit_units)}{' '}
+                            {zh.account.credits.unitCredits}（-
+                            {formatMoney(preview.consumed_credit_units ?? 0, preview.currency)}）
+                          </span>
+                        </div>
+                      )}
+                      {modalOrder.order_kind === 'credit_pack' ? (
+                        modalOrder.credit_units ? (
+                          <div className="kv-row">
+                            <span>{zh.admin.orders.creditPackTitle}</span>
+                            <span>
+                              {formatCreditsUnits(modalOrder.credit_units)}{' '}
+                              {zh.account.credits.unitCredits}
+                            </span>
+                          </div>
+                        ) : null
+                      ) : (
+                        <div className="kv-row">
+                          <span>{zh.account.refundModal.refundableDaysLabel}</span>
+                          <span>
+                            {preview.refundable_days} / {preview.deduct_days}{' '}
+                            {zh.account.refundModal.daysUnit}
+                          </span>
+                        </div>
+                      )}
                     </>
                   )}
                 </div>

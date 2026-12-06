@@ -525,7 +525,9 @@ describe('Portal pages', () => {
     );
 
     // 深链参数只消费一次，地址栏回到干净的 /pricing
-    expect(screen.getByTestId('location-probe').textContent).toBe('/pricing');
+    await waitFor(() => {
+      expect(screen.getByTestId('location-probe').textContent).toBe('/pricing');
+    });
   });
 
   it('PricingPage deep link ?plan=pro_perpetual opens guest checkout with the email field', async () => {
@@ -561,5 +563,336 @@ describe('Portal pages', () => {
     expect(screen.queryByRole('link', { name: zh.pricing.checkout.goToLogin })).toBeNull();
     expect(screen.getByText(zh.pricing.checkout.emailRequiredHint)).toBeInTheDocument();
     expect(zh.pricing.checkout.emailRequiredHint).toContain('无需登录');
+  });
+
+  it('PricingPage renders Zeru Credits presets with 10% subscriber discount and creates credit_pack order', async () => {
+    document.cookie = 'zeru_csrf=csrf_credits; path=/';
+    let capturedOrderBody: Record<string, unknown> | null = null;
+    globalThis.fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      if (url === '/api/v1/account/me') {
+        return jsonResponse({
+          account: { id: 'acc_sub', display_name: '订阅用户', primary_email: 'sub@test.com' },
+          identities: [{ provider: 'email', display_label: 'sub@test.com' }],
+          subscription: {
+            plan_code: 'cloud_monthly',
+            status: 'active',
+            quota_bytes: 5368709120,
+            expires_at: '2027-01-01T00:00:00Z',
+            grace_until: '2027-01-08T00:00:00Z',
+          },
+          licenses: [],
+        });
+      }
+      if (url === '/api/v1/checkout/config') {
+        return jsonResponse({
+          product_id: 'zeru',
+          product_title: 'Zeru Pro',
+          edition: 'pro',
+          currency: 'CNY',
+          providers: ['alipay', 'wechat'],
+          wechat_login_enabled: true,
+        });
+      }
+      if (url === '/api/v1/credits/pricing') {
+        return jsonResponse({
+          success: true,
+          units_per_credit: 10,
+          channels: { email: { units: 5, credits: 0.5 }, sms: { units: 15, credits: 1.5 } },
+          bonus_units_per_cycle: 200,
+          price_minor: 10,
+          price_minor_subscriber: 9,
+          presets: [50, 100, 200, 500],
+          min_credits: 10,
+          max_credits: 10000,
+          purchased_ttl_days: 365,
+          low_balance_units: 30,
+          subscriber_discount: true,
+        });
+      }
+      if (url === '/api/v1/orders' && init?.method === 'POST') {
+        capturedOrderBody = JSON.parse(String(init.body));
+        return jsonResponse({
+          order_id: 'ord_cred_1',
+          out_trade_no: 'ZRC001',
+          provider: 'alipay',
+          mode: 'redirect',
+          amount_minor: 1800,
+          currency: 'CNY',
+          pay_url: 'https://pay.example.com/cred',
+          expires_at: '2026-12-06T10:00:00Z',
+          status_token: 'tok_c',
+        });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/pricing']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(zh.pricing.credits.subscriberDiscountBadge)).toBeInTheDocument();
+    });
+    expect(screen.getByText('¥4.50')).toBeInTheDocument();
+    expect(screen.getByText('¥5')).toBeInTheDocument();
+
+    // Custom validation below min_credits
+    const customInput = screen.getByLabelText(zh.pricing.credits.customLabel);
+    fireEvent.change(customInput, { target: { value: '5' } });
+    expect(screen.getByText(zh.pricing.credits.customRangeError)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: zh.pricing.credits.buyCta })).toBeDisabled();
+
+    // Select 200 credits preset -> 9折 ¥18
+    fireEvent.click(screen.getByRole('button', { name: /200 积分/ }));
+    fireEvent.click(screen.getByRole('button', { name: zh.pricing.credits.buyCta }));
+
+    await waitFor(() => {
+      expect(screen.getByText(zh.pricing.checkout.title)).toBeInTheDocument();
+    });
+    expect(screen.getByText('泽录积分充值（200 积分）')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: zh.pricing.checkout.submitOrder }));
+
+    await waitFor(() => {
+      expect(screen.getByText('ZRC001')).toBeInTheDocument();
+    });
+    expect(capturedOrderBody).toMatchObject({
+      provider: 'alipay',
+      plan_code: 'credit_pack',
+      credits: 200,
+    });
+    document.cookie = 'zeru_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+  });
+
+  it('AccountPage renders Zeru Credits, NotifyTargetsSection flows, and consumed_credit_units in refund preview', async () => {
+    document.cookie = 'zeru_csrf=csrf_acc_test; path=/';
+    let currentTargets = [
+      {
+        id: 'ant_1',
+        account_id: 'acc_u1',
+        channel: 'sms',
+        notify_endpoint_id: 'ep_sms',
+        masked_address: '138****8000',
+        state: 'pending',
+        source: 'custom',
+        created_at: '2026-12-06T01:00:00Z',
+        updated_at: '2026-12-06T01:00:00Z',
+      },
+    ];
+    let allowTitleState = false;
+
+    globalThis.fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET';
+      if (url === '/api/v1/account/me') {
+        return jsonResponse({
+          account: {
+            id: 'acc_u1',
+            display_name: '测试用户',
+            primary_email: 'u1@example.com',
+          },
+          identities: [{ provider: 'email', display_label: 'u1@example.com' }],
+          subscription: {
+            plan_code: 'cloud_monthly',
+            plan_title: '泽录云同步订阅（月付）',
+            status: 'active',
+            quota_bytes: 5368709120,
+            expires_at: '2027-01-01T00:00:00Z',
+            grace_until: '2027-01-08T00:00:00Z',
+          },
+          licenses: [],
+        });
+      }
+      if (url === '/api/v1/orders') {
+        return jsonResponse({
+          orders: [
+            {
+              order_id: 'ord_sub_1',
+              out_trade_no: 'ZRSUB01',
+              provider: 'alipay',
+              order_kind: 'cloud_subscription',
+              plan_code: 'cloud_monthly',
+              plan_title: '泽录云同步订阅（月付）',
+              amount_minor: 900,
+              payment_status: 'paid',
+              can_self_refund: true,
+              created_at: '2026-12-06T00:00:00Z',
+            },
+          ],
+        });
+      }
+      if (url === '/api/v1/orders/ZRSUB01/refund-preview') {
+        return jsonResponse({
+          out_trade_no: 'ZRSUB01',
+          order_kind: 'cloud_subscription',
+          plan_code: 'cloud_monthly',
+          eligible: true,
+          message: '24小时内退款，已扣除已消耗赠送积分价值',
+          refund_kind: 'full',
+          is_cooling_off: true,
+          is_future_period: false,
+          original_amount_minor: 900,
+          already_refunded_minor: 0,
+          refund_amount_minor: 850,
+          currency: 'CNY',
+          total_days: 31,
+          used_days: 1,
+          refundable_days: 31,
+          deduct_days: 31,
+          consumed_credit_units: 50,
+          projected_subscription_status: 'frozen',
+        });
+      }
+      if (url === '/api/v1/checkout/config') {
+        return jsonResponse({
+          product_id: 'zeru',
+          product_title: 'Zeru Pro',
+          edition: 'pro',
+          currency: 'CNY',
+          providers: ['alipay'],
+          wechat_login_enabled: true,
+        });
+      }
+      if (url === '/api/v1/credits/balance') {
+        return jsonResponse({
+          success: true,
+          balance_units: 25,
+          balance_credits: 2.5,
+          bonus_units: 15,
+          purchased_units: 10,
+          bonus_expires_at: '2027-01-01T00:00:00Z',
+          purchased_expires_at: '2027-12-01T00:00:00Z',
+          low_balance: true,
+          lots: [
+            {
+              id: 'clot_1',
+              account_id: 'acc_u1',
+              source: 'subscription_bonus',
+              initial_units: 200,
+              remaining_units: 15,
+              status: 'active',
+              starts_at: '2026-12-01T00:00:00Z',
+              expires_at: '2027-01-01T00:00:00Z',
+              created_at: '2026-12-01T00:00:00Z',
+              updated_at: '2026-12-01T00:00:00Z',
+            },
+          ],
+        });
+      }
+      if (url.startsWith('/api/v1/credits/ledger')) {
+        return jsonResponse({
+          success: true,
+          entries: [
+            {
+              id: 'cled_1',
+              account_id: 'acc_u1',
+              entry_kind: 'consume',
+              delta_units: -15,
+              balance_after_units: 25,
+              reason: '短信提醒发送',
+              created_at: '2026-12-06T02:00:00Z',
+            },
+          ],
+        });
+      }
+      if (url === '/api/v1/notify/targets' && method === 'GET') {
+        return jsonResponse({
+          success: true,
+          primary_email: 'u1@example.com',
+          targets: currentTargets,
+          prefs: { allow_title: allowTitleState },
+          official_available: true,
+        });
+      }
+      if (url === '/api/v1/notify/targets' && method === 'POST') {
+        const body = JSON.parse(String(init?.body)) as { channel: string; address: string };
+        currentTargets = [
+          ...currentTargets,
+          {
+            id: 'ant_2',
+            account_id: 'acc_u1',
+            channel: body.channel,
+            notify_endpoint_id: 'ep_email',
+            masked_address: 'u***@example.com',
+            state: 'active',
+            source: 'primary_email',
+            created_at: '2026-12-06T03:00:00Z',
+            updated_at: '2026-12-06T03:00:00Z',
+          },
+        ];
+        return jsonResponse({ success: true, target: currentTargets[1], reused: false });
+      }
+      if (url === '/api/v1/notify/targets/sms/verify' && method === 'POST') {
+        currentTargets = currentTargets.map((t) =>
+          t.channel === 'sms' ? { ...t, state: 'active' } : t,
+        );
+        return jsonResponse({ success: true, state: 'active' });
+      }
+      if (url === '/api/v1/notify/prefs' && method === 'PATCH') {
+        const body = JSON.parse(String(init?.body)) as { allowTitle: boolean };
+        allowTitleState = body.allowTitle;
+        return jsonResponse({ success: true, allow_title: allowTitleState });
+      }
+      if (url.startsWith('/api/v1/notify/deliveries')) {
+        return jsonResponse({
+          success: true,
+          deliveries: [
+            {
+              id: 'dv_1',
+              channel: 'sms',
+              state: 'dead',
+              attempts: 1,
+              scheduledAt: '2026-12-06T02:00:00Z',
+              lastError: { code: 'quota_exceeded', message: '泽录积分余额不足' },
+            },
+          ],
+        });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/account']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(zh.account.credits.lowBalanceBadge)).toBeInTheDocument();
+    });
+    expect(screen.getByText('2.5')).toBeInTheDocument();
+    expect(screen.getByText('短信提醒发送')).toBeInTheDocument();
+    expect(screen.getByText('泽录积分余额不足')).toBeInTheDocument();
+
+    // One-click primary email bind
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(zh.account.notify.usePrimaryEmailCta) }),
+    );
+    await waitFor(() => {
+      expect(screen.getByText('u***@example.com')).toBeInTheDocument();
+    });
+
+    // Verify pending SMS target
+    fireEvent.change(screen.getByPlaceholderText(zh.account.notify.codePlaceholder), {
+      target: { value: '123456' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: zh.account.notify.verifyBtn }));
+    await waitFor(() => {
+      expect(screen.getByText(zh.account.notify.verifySuccess)).toBeInTheDocument();
+    });
+
+    // Toggle allowTitle
+    fireEvent.click(screen.getByLabelText(zh.account.notify.allowTitleLabel));
+    await waitFor(() => {
+      expect(screen.getByText(zh.account.notify.prefsSaved)).toBeInTheDocument();
+    });
+
+    // Refund preview shows consumed_credit_units deduction
+    fireEvent.click(screen.getByRole('button', { name: zh.account.orders.applyRefund }));
+    await waitFor(() => {
+      expect(screen.getByText(zh.account.refundModal.consumedCreditsLabel)).toBeInTheDocument();
+    });
+    expect(screen.getByText('5 积分（-¥0.50）')).toBeInTheDocument();
+    document.cookie = 'zeru_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
   });
 });

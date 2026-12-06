@@ -118,6 +118,36 @@ describe('AdminPage', () => {
           },
         });
       }
+      if (url === '/api/v1/admin/accounts/acc_target/credits' && method === 'GET') {
+        return jsonResponse({
+          success: true,
+          account_id: 'acc_target',
+          balance_units: 200,
+          balance_credits: 20,
+          bonus_units: 200,
+          purchased_units: 0,
+          lots: [],
+          entries: [
+            {
+              id: 'cled_a1',
+              account_id: 'acc_target',
+              entry_kind: 'grant_bonus',
+              delta_units: 200,
+              balance_after_units: 200,
+              reason: '订阅月赠积分',
+              created_at: '2026-12-01T00:00:00Z',
+            },
+          ],
+        });
+      }
+      if (url === '/api/v1/admin/accounts/acc_target/credits/adjust' && method === 'POST') {
+        return jsonResponse({
+          success: true,
+          account_id: 'acc_target',
+          balance_units: 350,
+          lot: null,
+        });
+      }
       if (url.startsWith('/api/v1/admin/accounts')) {
         return jsonResponse({
           accounts: [
@@ -220,6 +250,22 @@ describe('AdminPage', () => {
               created_at: '2026-11-01T00:00:00Z',
               paid_at: '2026-11-01T00:00:00Z',
             },
+            {
+              order_id: 'ord_2',
+              out_trade_no: 'ORD_CRED',
+              provider: 'wechat',
+              email: 'alice@test.com',
+              account_id: 'acc_1',
+              order_kind: 'credit_pack',
+              plan_code: 'credit_pack',
+              credit_units: 500,
+              amount_minor: 500,
+              refunded_amount_minor: 0,
+              currency: 'CNY',
+              payment_status: 'paid',
+              created_at: '2026-12-01T00:00:00Z',
+              paid_at: '2026-12-01T00:00:00Z',
+            },
           ],
         });
       }
@@ -260,11 +306,27 @@ describe('AdminPage', () => {
     });
     expect(screen.getByText('license_created')).toBeInTheDocument();
 
-    // Accounts tab + subscription grant
+    // Accounts tab + credits modal + subscription grant
     fireEvent.click(screen.getByRole('tab', { name: zh.admin.tabs.accounts }));
     await waitFor(() => {
       expect(screen.getByText('Alice')).toBeInTheDocument();
     });
+    fireEvent.click(screen.getByRole('button', { name: zh.admin.accounts.creditsBtn }));
+    await waitFor(() => {
+      expect(screen.getByText('订阅月赠积分')).toBeInTheDocument();
+    });
+    fireEvent.change(screen.getByLabelText(zh.admin.accounts.adjustCreditsLabel), {
+      target: { value: '15' },
+    });
+    fireEvent.change(screen.getByLabelText(zh.admin.accounts.adjustReasonLabel), {
+      target: { value: '活动补偿' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: zh.admin.accounts.adjustSubmit }));
+    await waitFor(() => {
+      expect(screen.getByText(zh.admin.accounts.adjustSuccess)).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: zh.account.refundModal.close }));
+
     fireEvent.click(screen.getByRole('button', { name: zh.admin.accounts.quickGrant }));
     fireEvent.click(screen.getByRole('button', { name: zh.admin.accounts.grantBtn }));
     await waitFor(() => {
@@ -281,12 +343,14 @@ describe('AdminPage', () => {
       expect(screen.getByText('ZERU-ONCE-TEST-KEY1')).toBeInTheDocument();
     });
 
-    // Orders tab + force refund preview/submit
+    // Orders tab + credit_pack label + force refund preview/submit
     fireEvent.click(screen.getByRole('tab', { name: zh.admin.tabs.orders }));
     await waitFor(() => {
       expect(screen.getByText('ORD_100')).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole('button', { name: zh.admin.orders.refundBtn }));
+    expect(screen.getByText('ORD_CRED')).toBeInTheDocument();
+    expect(screen.getByText('50 积分')).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: zh.admin.orders.refundBtn })[0]);
     await waitFor(() => {
       expect(screen.getByText(zh.admin.orders.modalTitle)).toBeInTheDocument();
     });

@@ -27,3 +27,14 @@ export function formatBytes(bytes?: number | null): string {
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2).replace(/\.00$/, '')} GB`;
 }
+
+export function formatCreditsUnits(units?: number | null): string {
+  if (units === null || units === undefined || Number.isNaN(units)) return '0';
+  const rounded = Math.round(units);
+  if (rounded === 0) return '0';
+  const sign = rounded < 0 ? '-' : '';
+  const abs = Math.abs(rounded);
+  const whole = Math.floor(abs / 10);
+  const frac = abs % 10;
+  return frac === 0 ? `${sign}${whole}` : `${sign}${whole}.${frac}`;
+}

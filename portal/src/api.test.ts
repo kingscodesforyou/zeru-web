@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
   approveDesktopTicket,
+  createOrder,
   getAccountMe,
   getCsrfToken,
   getOrderRefundPreview,
@@ -10,8 +11,11 @@ import {
   submitOrderRefund,
   toRouterPath,
   unbindIdentity,
+  updateNotifyPrefs,
   wechatLoginUrl,
 } from './api';
+import { adjustAdminAccountCredits } from './adminApi';
+import { formatCreditsUnits } from './utils/format';
 import { zh } from './i18n/zh';
 
 describe('getCsrfToken', () => {
@@ -228,5 +232,45 @@ describe('fetch credentials & CSRF header injection', () => {
     expect(postInit.method).toBe('POST');
     expect((postInit.headers as Record<string, string>)['X-Zeru-CSRF']).toBe('csrf_secret_xyz');
     expect(postInit.body).toBe(JSON.stringify({ reason: '暂不需要' }));
+  });
+
+  it('formats credit_units cleanly and sends camelCase payloads with CSRF for notify prefs, credit_pack order, and admin credit adjustment', async () => {
+    expect(formatCreditsUnits(200)).toBe('20');
+    expect(formatCreditsUnits(5)).toBe('0.5');
+    expect(formatCreditsUnits(15)).toBe('1.5');
+    expect(formatCreditsUnits(-15)).toBe('-1.5');
+    expect(formatCreditsUnits(null)).toBe('0');
+
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify({ success: true }), { status: 200 })),
+    );
+    globalThis.fetch = fetchMock;
+
+    await updateNotifyPrefs(true);
+    await createOrder({ provider: 'alipay', plan_code: 'credit_pack', credits: 100 });
+    await adjustAdminAccountCredits('acc_1', {
+      units: 200,
+      reason: '补偿',
+      expiresDays: 90,
+    });
+
+    const [prefsUrl, prefsInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(prefsUrl).toBe('/api/v1/notify/prefs');
+    expect(prefsInit.method).toBe('PATCH');
+    expect((prefsInit.headers as Record<string, string>)['X-Zeru-CSRF']).toBe('csrf_secret_xyz');
+    expect(prefsInit.body).toBe(JSON.stringify({ allowTitle: true }));
+
+    const [orderUrl, orderInit] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(orderUrl).toBe('/api/v1/orders');
+    expect(orderInit.method).toBe('POST');
+    expect(orderInit.body).toBe(
+      JSON.stringify({ provider: 'alipay', plan_code: 'credit_pack', credits: 100 }),
+    );
+
+    const [adjUrl, adjInit] = fetchMock.mock.calls[2] as [string, RequestInit];
+    expect(adjUrl).toBe('/api/v1/admin/accounts/acc_1/credits/adjust');
+    expect(adjInit.method).toBe('POST');
+    expect((adjInit.headers as Record<string, string>)['X-Zeru-CSRF']).toBe('csrf_secret_xyz');
+    expect(adjInit.body).toBe(JSON.stringify({ units: 200, reason: '补偿', expiresDays: 90 }));
   });
 });

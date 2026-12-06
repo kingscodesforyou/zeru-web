@@ -71,11 +71,12 @@ export interface AccountMeResponse {
 
 export interface CheckoutPlan {
   plan_code: string;
-  kind: 'perpetual_license' | 'cloud_subscription' | string;
+  kind: 'perpetual_license' | 'cloud_subscription' | 'credit_pack' | string;
   title: string;
   amount_minor: number;
   currency: string;
   period_days: number | null;
+  credits?: number;
   quota_bytes?: number | null;
   max_attachment_bytes?: number | null;
   max_sync_devices?: number | null;
@@ -100,6 +101,7 @@ export interface CheckoutConfigResponse {
 export interface CreateOrderRequest {
   provider: string;
   plan_code?: string;
+  credits?: number;
   email?: string;
   return_url?: string;
 }
@@ -155,6 +157,7 @@ export interface OrderHistoryItem {
   plan_code?: string | null;
   plan_title?: string | null;
   period_days?: number | null;
+  credit_units?: number | null;
   amount_minor: number;
   refunded_amount_minor?: number;
   currency: string;
@@ -189,8 +192,120 @@ export interface RefundPreviewResponse {
   used_days: number;
   refundable_days: number;
   deduct_days: number;
+  consumed_credit_units?: number;
   projected_subscription_status?: string | null;
   projected_subscription_expires_at?: string | null;
+}
+
+export interface CreditsPricingResponse {
+  success?: boolean;
+  units_per_credit: number;
+  channels: {
+    email: { units: number; credits: number };
+    sms: { units: number; credits: number };
+  };
+  bonus_units_per_cycle: number;
+  price_minor: number;
+  price_minor_subscriber: number;
+  presets: number[];
+  min_credits: number;
+  max_credits: number;
+  purchased_ttl_days: number;
+  low_balance_units: number;
+  subscriber_discount: boolean;
+}
+
+export interface CreditLot {
+  id: string;
+  account_id: string;
+  source: 'subscription_bonus' | 'purchased' | 'admin_adjust' | string;
+  order_id?: string | null;
+  cycle_index?: number | null;
+  initial_units: number;
+  remaining_units: number;
+  status: 'active' | 'exhausted' | 'expired' | 'revoked' | string;
+  starts_at: string;
+  expires_at: string;
+  note?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreditLedgerEntry {
+  id: string;
+  account_id: string;
+  lot_id?: string | null;
+  delivery_id?: string | null;
+  order_id?: string | null;
+  entry_kind:
+    | 'grant_bonus'
+    | 'purchase'
+    | 'consume'
+    | 'refund'
+    | 'expire'
+    | 'revoke'
+    | 'admin_adjust'
+    | string;
+  delta_units: number;
+  balance_after_units: number;
+  reason: string;
+  actor?: string | null;
+  created_at: string;
+}
+
+export interface CreditsBalanceResponse {
+  success?: boolean;
+  balance_units: number;
+  balance_credits: number;
+  bonus_units: number;
+  purchased_units: number;
+  bonus_expires_at?: string | null;
+  purchased_expires_at?: string | null;
+  low_balance: boolean;
+  lots: CreditLot[];
+}
+
+export interface NotifyTargetRecord {
+  id: string;
+  account_id: string;
+  channel: 'email' | 'sms' | string;
+  notify_endpoint_id: string;
+  masked_address: string;
+  state: 'pending' | 'active' | string;
+  source: 'primary_email' | 'custom' | string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NotifyTargetsResponse {
+  success?: boolean;
+  primary_email?: string | null;
+  targets: NotifyTargetRecord[];
+  prefs: { allow_title: boolean };
+  official_available: boolean;
+}
+
+export interface BindNotifyTargetResponse {
+  success?: boolean;
+  target: NotifyTargetRecord;
+  verification?: {
+    required?: boolean;
+    expiresAt?: string;
+    hint?: string;
+  } | null;
+  reused?: boolean;
+}
+
+export interface NotifyDeliveryItem {
+  id: string;
+  channel: 'email' | 'sms' | string;
+  state: 'queued' | 'deferred' | 'sending' | 'delivered' | 'dead' | 'canceled' | string;
+  attempts: number;
+  scheduledAt: string;
+  nextAttemptAt?: string | null;
+  sentAt?: string | null;
+  providerMessageId?: string | null;
+  lastError?: { code: string; message: string } | null;
 }
 
 export interface SubmitRefundResponse {
@@ -539,4 +654,75 @@ export async function submitOrderRefund(
       body: trimmed ? { reason: trimmed } : {},
     },
   );
+}
+
+export async function getCreditsPricing(): Promise<CreditsPricingResponse> {
+  return requestJson<CreditsPricingResponse>('/api/v1/credits/pricing');
+}
+
+export async function getCreditsBalance(): Promise<CreditsBalanceResponse> {
+  return requestJson<CreditsBalanceResponse>('/api/v1/credits/balance');
+}
+
+export async function getCreditsLedger(limit = 50, offset = 0): Promise<CreditLedgerEntry[]> {
+  const res = await requestJson<{ entries?: CreditLedgerEntry[] }>(
+    `/api/v1/credits/ledger?limit=${limit}&offset=${offset}`,
+  );
+  return Array.isArray(res.entries) ? res.entries : [];
+}
+
+export async function getNotifyTargets(): Promise<NotifyTargetsResponse> {
+  const res = await requestJson<NotifyTargetsResponse>('/api/v1/notify/targets');
+  return {
+    ...res,
+    targets: Array.isArray(res.targets) ? res.targets : [],
+    prefs: res.prefs ?? { allow_title: false },
+    official_available: Boolean(res.official_available),
+  };
+}
+
+export async function bindNotifyTarget(
+  channel: 'email' | 'sms',
+  address: string,
+  label?: string,
+): Promise<BindNotifyTargetResponse> {
+  return requestJson<BindNotifyTargetResponse>('/api/v1/notify/targets', {
+    method: 'POST',
+    body: label ? { channel, address, label } : { channel, address },
+  });
+}
+
+export async function verifyNotifyTarget(
+  channel: 'email' | 'sms',
+  code: string,
+): Promise<{ success: boolean; state: string }> {
+  return requestJson<{ success: boolean; state: string }>(
+    `/api/v1/notify/targets/${encodeURIComponent(channel)}/verify`,
+    {
+      method: 'POST',
+      body: { code },
+    },
+  );
+}
+
+export async function unbindNotifyTarget(channel: 'email' | 'sms'): Promise<SuccessResponse> {
+  return requestJson<SuccessResponse>(`/api/v1/notify/targets/${encodeURIComponent(channel)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function updateNotifyPrefs(
+  allowTitle: boolean,
+): Promise<{ success: boolean; allow_title: boolean }> {
+  return requestJson<{ success: boolean; allow_title: boolean }>('/api/v1/notify/prefs', {
+    method: 'PATCH',
+    body: { allowTitle },
+  });
+}
+
+export async function getNotifyDeliveries(limit = 20): Promise<NotifyDeliveryItem[]> {
+  const res = await requestJson<{ deliveries?: NotifyDeliveryItem[] }>(
+    `/api/v1/notify/deliveries?limit=${limit}`,
+  );
+  return Array.isArray(res.deliveries) ? res.deliveries : [];
 }

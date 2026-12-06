@@ -3,6 +3,8 @@ import {
   type AccountIdentity,
   type AccountProfile,
   type CheckoutPlan,
+  type CreditLedgerEntry,
+  type CreditLot,
   type OrderRefundSummary,
   type RefundPreviewResponse,
   type SubmitRefundResponse,
@@ -82,6 +84,7 @@ export interface AdminOrderRow {
   order_kind: string;
   plan_code?: string | null;
   period_days?: number | null;
+  credit_units?: number | null;
   amount_minor: number;
   refunded_amount_minor: number;
   currency: string;
@@ -282,4 +285,45 @@ export async function sendAdminTestEmail(to: string): Promise<void> {
     method: 'POST',
     body: { to },
   });
+}
+
+export interface AdminAccountCreditsResponse {
+  success?: boolean;
+  account_id: string;
+  balance_units: number;
+  balance_credits: number;
+  bonus_units: number;
+  purchased_units: number;
+  bonus_expires_at?: string | null;
+  purchased_expires_at?: string | null;
+  lots: CreditLot[];
+  entries: CreditLedgerEntry[];
+}
+
+export interface AdminCreditAdjustResponse {
+  success?: boolean;
+  account_id: string;
+  balance_units: number;
+  lot?: CreditLot | null;
+}
+
+export async function getAdminAccountCredits(
+  accountId: string,
+): Promise<AdminAccountCreditsResponse> {
+  return requestJson<AdminAccountCreditsResponse>(
+    `/api/v1/admin/accounts/${encodeURIComponent(accountId)}/credits`,
+  );
+}
+
+export async function adjustAdminAccountCredits(
+  accountId: string,
+  payload: { units: number; reason: string; expiresDays?: number },
+): Promise<AdminCreditAdjustResponse> {
+  return requestJson<AdminCreditAdjustResponse>(
+    `/api/v1/admin/accounts/${encodeURIComponent(accountId)}/credits/adjust`,
+    {
+      method: 'POST',
+      body: payload,
+    },
+  );
 }
