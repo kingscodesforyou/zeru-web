@@ -4,6 +4,8 @@ node_modules/
 
 # 构建与临时产物
 dist/
+dist-cn/
+dist-global/
 .tmp-preview/
 *.log
 

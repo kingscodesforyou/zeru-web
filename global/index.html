@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zeru — Local-first desktop notes you can trust with AI</title>
+  <meta name="description" content="Zeru is a local-first desktop sticky note app: data stays on your machine, core features are free, and a Perpetual License is available. Built-in AI assistant with Plan, Preview, Execute, Undo, three permission tiers, and an audit trail. Available for Windows, macOS, and Linux.">
+  <link rel="canonical" href="https://zeru.cc/">
+  <link rel="alternate" hreflang="en" href="https://zeru.cc/">
+  <link rel="alternate" hreflang="zh-CN" href="https://zeru.cc/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://zeru.cc/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Zeru — Local-first desktop notes you can trust with AI">
+  <meta property="og:description" content="A home for stray thoughts — local-first sticky notes, optional Perpetual License, and AI you can trust.">
+  <meta property="og:url" content="https://zeru.cc/">
+  <meta property="og:image" content="https://zeru.cc/assets/img/zeru-og.png">
+  <meta property="og:site_name" content="Zeru">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f7f4ee">
+  <link rel="icon" type="image/svg+xml" href="assets/img/zeru-icon.svg">
+  <link rel="alternate icon" href="assets/img/zeru-icon.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- ========== Header ========== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <img src="assets/img/zeru-icon.svg" alt="Zeru logo">
+        Zeru
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#ai">AI Agent</a>
+        <a href="#security">Security</a>
+        <a href="#sync">Sync</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="docs/">Docs</a>
+        <a href="/app/account">Account</a>
+        <a class="lang-switch" href="zh/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+      </nav>
+      <a class="btn btn-primary btn-sm header-cta" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        Download
+      </a>
+    </div>
+  </header>
+
+  <!-- ========== Hero ========== -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><i class="dot"></i>Local-first · Sticky notes · AI you can trust</span>
+        <h1>A home for stray thoughts.</h1>
+        <p class="hero-sub">Your thoughts, kept on your own computer. No sign-up, works offline; organize them yourself or hand them to an AI — your data always stays yours.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Download Zeru
+          </a>
+          <a class="btn btn-ghost" href="#features">Explore features</a>
+        </div>
+        <p class="hero-meta"><span class="ver">v0.1.0</span><span>Windows 10/11 · macOS · Linux</span><span>Local-first storage</span></p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="desk">
+          <div class="desk-dots"><i></i><i></i><i></i></div>
+          <span class="desk-caption">Zeru · Your desktop</span>
+
+          <div class="note note-yellow">
+            <p class="note-title">Friday · Meeting notes</p>
+            <ul class="todo">
+              <li class="done"><span class="box"></span>Summarize the review</li>
+              <li class="done"><span class="box"></span>Comment on the design</li>
+              <li><span class="box"></span>Write weekly report</li>
+              <li><span class="box"></span>Book next week's room</li>
+            </ul>
+          </div>
+
+          <div class="note note-blue">
+            <p class="note-title">Code snippet</p>
+            <div class="codechip"><span class="kw">def</span> <span class="fn">retry</span>(fn, times=<span class="str">3</span>):
+    <span class="kw">for</span> i <span class="kw">in</span> range(times):
+        <span class="kw">try</span>: <span class="kw">return</span> fn()
+        <span class="kw">except</span>: time.sleep(<span class="str">2</span>**i)</div>
+          </div>
+
+          <div class="note note-pink">
+            <p class="quote">What's past is prologue.</p>
+            <div class="tagrow"><i># quotes</i><i># reading</i></div>
+          </div>
+
+          <span class="desk-chip chip-boss">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+            Boss key · hide in one stroke
+          </span>
+          <span class="desk-chip chip-pin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
+            Pinned · always on top
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Features ========== -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <p class="kicker">Features</p>
+        <h2>Light, but not shallow</h2>
+        <p class="lead">Fast, dependable, and focused — these six cards cover everything Zeru sets out to do. No bloated team suite, no enterprise console, just a quiet place built for capturing thoughts.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11l5-5V5a2 2 0 0 0-2-2Z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/></svg></div>
+          <h3>Sticky notes, everywhere</h3>
+          <p>Every sticky note is its own floating window, summoned in half a second with a global hotkey. Pin on top, snap to edges, or switch to Desktop embed; window position and size are remembered across monitors.</p>
+        </div>
+        <div class="feature-card reveal d1">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.893.53l-3.458.963.963-3.457a2 2 0 0 1 .53-.893z"/></svg></div>
+          <h3>An editor that never interrupts</h3>
+          <p>Lightweight Markdown rich text: headings, checklists, code blocks with one-click copy, inline code, pasted screenshots, and local attachments. Paste as plain text to strip formatting, with millisecond autosave.</p>
+        </div>
+        <div class="feature-card reveal d2">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg></div>
+          <h3>A tree that grows in the Manager</h3>
+          <p>Unlimited hierarchical notes in the Manager — drag to re-file entire subtrees. Multi-tag filters, favorites, archive, and a 30-day Trash. Smart views auto-gather your to-dos and recent activity.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <h3>Found in a flash</h3>
+          <p>A local full-text index plus offline local semantic search return results across thousands of notes in under half a second — with <code>tag:</code> / <code>is:</code> / <code>updated:</code> syntax (Private notes are never indexed).</p>
+        </div>
+        <div class="feature-card reveal d1">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+          <h3>Reminders that don't slip</h3>
+          <p>Scheduled, recurring, and snoozable reminders fire native desktop notifications and highlight the note, with optional email Reminder channel support via Zeru Credits.</p>
+        </div>
+        <div class="feature-card reveal d2">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div>
+          <h3>Faster than the thought</h3>
+          <p>Every global shortcut is customizable with conflict detection: new note, Manager, search, window cycling. A Boss key hides or restores every sticky note in one stroke — safe for screen sharing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== AI ========== -->
+  <section class="ai-band" id="ai">
+    <div class="wrap ai-grid">
+      <div>
+        <div class="section-head reveal" style="margin-bottom:0">
+          <p class="kicker">AI Agent</p>
+          <h2>Let an AI keep your notes tidy</h2>
+          <p class="lead">Your data never leaves; capability moves in. In Zeru, AI is always an assistant you can preview, undo, and audit — and Private notes stay permanently invisible to AI.</p>
+        </div>
+        <ul class="ai-points">
+          <li class="reveal">
+            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><b>Local access, MCP &amp; CLI</b><p>Built-in <code>zeru-mcp</code> server and <code>zeru-cli</code> — 40+ tools spanning search, editing, moving, archiving, merging, reminders, and rollback; core tools are free, while Pro unlocks Agent semantic tools and planning.</p></div>
+          </li>
+          <li class="reveal d1">
+            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><b>Three permission tiers, confirmed at every step</b><p>Read / Write / Full tiers; batch operations preview before they run; Full requires confirmation on every destructive action.</p></div>
+          </li>
+          <li class="reveal d2">
+            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><b>Audit trail, one-click undo</b><p>Every action lands in a tamper-evident audit log and can be undone in one click; optimistic locking prevents concurrent overwrites.</p></div>
+          </li>
+          <li class="reveal d3">
+            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><b>Private notes are invisible to AI</b><p>Private notes and their subtrees are zero-knowledge encrypted with a master password that never leaves your machine — always invisible to AI and search indexes.</p></div>
+          </li>
+          <li class="reveal d4">
+            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><b>Built-in AI assistant, four-step loop</b><p>Companion panel with semantic Q&amp;A, summaries, tag suggestions, batch organization, and smart filing — Plan → Preview → Execute → Undo. Local mode is free offline; online LLM features require Zeru Pro and your own API key.</p></div>
+          </li>
+          <li class="reveal d4">
+            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><b>Scheduled AI workflows, create-only</b><p>Run daily, weekly, or custom digests automatically under a strict create-only contract: outputs go to your Workflow Inbox as new notes and never silently alter existing notes.</p></div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ai-mock reveal d1" aria-hidden="true">
+        <div class="ai-mock-head">
+          <span class="avatar">AI</span>
+          <b>Zeru AI Assistant</b>
+          <span class="status">● Connected · Local</span>
+        </div>
+        <div class="ai-mock-body">
+          <div class="bubble user">Move my recent meeting notes into "Project Kickoff" and tag them</div>
+          <div class="bubble bot">Execution plan ready — confirm to run:</div>
+          <div class="plan-card">
+            <div class="plan-steps">
+              <span class="done">Plan ✓</span><span class="now">Preview</span><span>Execute</span><span>Undo</span>
+            </div>
+            <ul class="plan-list">
+              <li><span class="box checked"></span>Move 3 notes → Project Kickoff</li>
+              <li><span class="box checked"></span>Add tag "meeting" to 3 notes</li>
+              <li><span class="box"></span>Set summary reminder (tomorrow 09:00)</li>
+            </ul>
+            <div class="plan-foot">
+              <button class="mini" type="button">Cancel</button>
+              <button class="mini primary" type="button">Confirm &amp; run</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Security ========== -->
+  <section class="section" id="security" style="padding-top:88px">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <p class="kicker">Security &amp; Privacy</p>
+        <h2>Your data stays yours. Always.</h2>
+        <p class="lead">Others move your notes into proprietary clouds; Zeru keeps them on your own disk. Core features work offline with zero network dependency, and every write has a safety net.</p>
+      </div>
+      <div class="sec-grid">
+        <div class="sec-card reveal">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></svg>Local-first</h3>
+          <p>Data lives on your own machine. No sign-up, zero configuration; core features work in airplane mode.</p>
+        </div>
+        <div class="sec-card reveal d1">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Atomic writes &amp; self-check</h3>
+          <p>Every save lands atomically — resilient to power loss and crashes, with startup integrity checks and repair.</p>
+        </div>
+        <div class="sec-card reveal d2">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Backups &amp; snapshots</h3>
+          <p>Automatic backups, forced pre-upgrade backups, manual backups, and content-addressed history snapshots for instant rollback.</p>
+        </div>
+        <div class="sec-card reveal">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Zero-knowledge private vault</h3>
+          <p>AES-GCM encryption with an Argon2 master password in a separate vault; locked Private notes stay hidden from UI, search, and AI.</p>
+        </div>
+        <div class="sec-card reveal d1">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Open export</h3>
+          <p>Full export to JSON, Markdown, and TXT with round-trip import. Your data is always yours and always portable.</p>
+        </div>
+        <div class="sec-card reveal d2">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>Quiet by design</h3>
+          <p>No forced network calls, no silent telemetry. Whether — and where — to sync is always your choice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Sync ========== -->
+  <section class="sync-band" id="sync">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <p class="kicker">Sync</p>
+        <h2>Sync, your way</h2>
+        <p class="lead">Choose from five free Sync channels with keys and pairing handled locally on your device — no account required. Want zero-config convenience? Managed Cloud Subscription is ready out of the box.</p>
+      </div>
+      <div class="channel-grid">
+        <div class="channel reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></div>
+          <b>Local folder</b><span>Point at any directory — sync with your preferred cloud drive</span>
+        </div>
+        <div class="channel reveal d1">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.29a11 11 0 0 1 14 0"/><path d="M8.5 16.43a6 6 0 0 1 7 0"/></svg></div>
+          <b>LAN direct</b><span>TLS-encrypted, one-time pairing codes</span>
+        </div>
+        <div class="channel reveal d2">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></div>
+          <b>WebDAV</b><span>Compatible with major providers and self-hosted servers</span>
+        </div>
+        <div class="channel reveal d3">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></div>
+          <b>S3 storage</b><span>AWS S3, Cloudflare R2, and S3-compatible services</span>
+        </div>
+        <div class="channel reveal d4">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg></div>
+          <b>Self-hosted cloud</b><span>Host your own zeru-cloud server — fully self-held</span>
+        </div>
+      </div>
+      <ul class="sync-notes">
+        <li class="reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Optional end-to-end passphrase for WebDAV and S3 — even the storage server cannot read your notes.</li>
+        <li class="reveal d1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Sync conflicts always preserve copies — nothing is ever silently overwritten.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== Pricing ========== -->
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <p class="kicker">Pricing</p>
+        <h2>Core free forever, expand on demand</h2>
+        <p class="lead">Everything needed for daily notes is free: Sticky notes, five Sync channels, and the AI assistant's local mode. Pay only for managed cloud sync or online LLM Pro features.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="pricing-card reveal">
+          <span class="pricing-badge">Free Local</span>
+          <h3>Local-first · Base</h3>
+          <p class="pricing-price">$0<small>Free forever · No account</small></p>
+          <p class="pricing-desc">Full desktop sticky note experience with complete local data ownership.</p>
+          <ul class="pricing-list">
+            <li>Unlimited sticky notes, tree Manager, full-text &amp; local semantic search, reminders</li>
+            <li><span><b>Built-in AI assistant (local mode)</b>: offline summaries, to-dos, tags, duplicate detection, and lookup — no LLM, no API key</span></li>
+            <li>Zero-knowledge Private notes — invisible to AI</li>
+            <li>Built-in MCP &amp; CLI core interfaces for local external AI agents</li>
+            <li>5 free Sync channels: folder / LAN / WebDAV / S3 / self-hosted cloud</li>
+          </ul>
+          <div class="pricing-actions">
+            <a class="btn btn-ghost btn-sm" href="#download">Download Free</a>
+          </div>
+        </div>
+
+        <div class="pricing-card reveal d1">
+          <span class="pricing-badge">Perpetual License</span>
+          <h3>Zeru Pro Perpetual</h3>
+          <p class="pricing-price">$39.99<small>One-time · Lifetime (excl. tax)</small></p>
+          <p class="pricing-desc">Permanently unlock full online LLM capabilities and Scheduled AI workflows.</p>
+          <ul class="pricing-list">
+            <li>Includes everything in Free Local</li>
+            <li>Built-in AI assistant with online LLM: semantic Q&amp;A, deep rewriting, batch organize &amp; smart filing (Plan → Preview → Execute → Undo)</li>
+            <li>Scheduled AI workflows (create-only, inbox review) &amp; Agent semantic tools</li>
+            <li>Activate online once, use offline forever (up to 2 devices; 7-day full refund)</li>
+          </ul>
+          <p class="pricing-note">AI features require your own third-party LLM API key (e.g. OpenAI, Anthropic, DeepSeek); Zeru does not supply model access or token quotas.</p>
+          <div class="pricing-actions">
+            <a class="btn btn-ghost btn-sm" href="/app/pricing?plan=pro_perpetual">Get Perpetual License</a>
+          </div>
+        </div>
+
+        <div class="pricing-card featured reveal d2">
+          <span class="pricing-badge">Cloud Subscription · Recommended</span>
+          <h3>Zeru Cloud Subscription</h3>
+          <p class="pricing-price">$3.99<small>/ mo · $29.99 / yr (save $17.89)</small></p>
+          <p class="pricing-desc">Managed multi-device real-time cloud sync plus the complete Pro AI suite.</p>
+          <ul class="pricing-list">
+            <li>Official managed cloud sync + 5 GB cloud storage · up to 10 devices</li>
+            <li>20 bonus Zeru Credits/month (for email reminders at 0.5 credits/email)</li>
+            <li>Full Pro AI suite included while subscribed (workflows &amp; Agent semantic tools)</li>
+            <li>Card / Apple Pay / Google Pay recurring via Creem (full-order refund model; keeps Perpetual License intact)</li>
+            <li>7-day grace period; frozen data retained for at least 90 days; Private notes always client-encrypted</li>
+          </ul>
+          <p class="pricing-note">AI features require your own third-party LLM API key (e.g. OpenAI, Anthropic, DeepSeek); Zeru does not supply model access or token quotas.</p>
+          <div class="pricing-actions">
+            <a class="btn btn-primary btn-sm" href="/app/pricing?plan=cloud_yearly">Start Cloud Subscription</a>
+          </div>
+        </div>
+      </div>
+      <p class="pricing-foot reveal">
+        <a href="/app/pricing">View full pricing &amp; Zeru Credits →</a>
+        <a href="/app/login">Sign in to Zeru Account →</a>
+      </p>
+      <p class="cross-region-notice reveal" style="margin-top:14px;text-align:center;font-size:13px;color:var(--ink-3);">
+        Prices are tax-exclusive (applicable VAT/GST/sales tax calculated at Creem checkout). Zeru Global (<code>zeru.cc</code>) and Zeru Mainland China (<a href="https://zeru.zhuriver.com" rel="noopener">zeru.zhuriver.com</a>) are hosted independently — accounts, Perpetual Licenses, Cloud Subscriptions, Zeru Credits, and cloud sync data do not interoperate across editions.
+      </p>
+
+      <!-- ========== Plan comparison ========== -->
+      <div class="compare-block">
+        <div class="section-head center reveal">
+          <p class="kicker">Compare</p>
+          <h2>Three plans, side by side</h2>
+          <p class="lead">The core sticky note experience and privacy guarantees are identical across all plans; choose based on AI depth and sync preference.</p>
+        </div>
+        <p class="compare-hint">← Swipe left / right to see the full table →</p>
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th class="feat">Feature / Entitlement</th>
+                <th>Free Local<small>$0 · Free forever</small></th>
+                <th>Perpetual License<small>$39.99 · One-time</small></th>
+                <th class="rec">Cloud Subscription<small>$3.99/mo · $29.99/yr</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="compare-group"><th colspan="4">Price &amp; access</th></tr>
+              <tr>
+                <td class="feat">Price (USD, excl. tax)</td>
+                <td>$0</td>
+                <td>$39.99 one-time</td>
+                <td class="rec">$3.99/mo · $29.99/yr (save $17.89 yearly)</td>
+              </tr>
+              <tr>
+                <td class="feat">Account &amp; sign-in</td>
+                <td>No account needed</td>
+                <td>No sign-in (license key activation, first-time online)</td>
+                <td class="rec">Zeru Account required (email OTP)</td>
+              </tr>
+              <tr>
+                <td class="feat">Validity</td>
+                <td>Free forever</td>
+                <td>Lifetime; works offline after activation</td>
+                <td class="rec">Active during the subscription term</td>
+              </tr>
+
+              <tr class="compare-group"><th colspan="4">Core note experience</th></tr>
+              <tr>
+                <td class="feat">Floating Sticky notes / pin / Desktop embed / Boss key</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Markdown editing, code blocks, image paste, local attachments</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Manager nested tree, multi-tag filters, Smart views &amp; 30-day Trash</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Full-text search + Local semantic search (tag:/is:/updated: syntax)</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Scheduled / recurring / snooze reminders &amp; offline catch-up</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Email Reminder channel (0.5 Zeru Credits per email)</td>
+                <td>Sign in to buy Zeru Credits ($0.05/credit, 100 min / $5)</td>
+                <td>Sign in to buy Zeru Credits ($0.05/credit, 100 min / $5)</td>
+                <td class="rec">20 bonus credits/mo included</td>
+              </tr>
+              <tr>
+                <td class="feat">JSON / Markdown / TXT full import &amp; export</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+
+              <tr class="compare-group"><th colspan="4">Security &amp; privacy</th></tr>
+              <tr>
+                <td class="feat">Local-first, core features work offline</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Zero-knowledge Private notes (AES-GCM + Argon2 master password)</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Private notes excluded from index, invisible to AI</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Atomic writes, automatic backups, snapshot rollback</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+
+              <tr class="compare-group"><th colspan="4">AI assistant · Local &amp; Pro</th></tr>
+              <tr>
+                <td class="feat">Offline summaries, to-do extraction, tag suggestions &amp; lookup (no key)</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Online LLM Q&amp;A, batch organize &amp; smart filing (Plan → Preview → Execute → Undo)</td>
+                <td><span class="cm-no" aria-label="Not included">—</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Scheduled AI workflows (create-only, queued for review)</td>
+                <td><span class="cm-no" aria-label="Not included">—</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">MCP / CLI interfaces (40+ tools, permission tiers, audit log &amp; undo)</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+
+              <tr class="compare-group"><th colspan="4">Sync &amp; service</th></tr>
+              <tr>
+                <td class="feat">5 free Sync channels (folder / LAN / WebDAV / S3 / self-hosted cloud)</td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td><span class="cm-yes" aria-label="Included">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Official managed multi-device real-time cloud sync (5 GB · 10 devices)</td>
+                <td><span class="cm-no" aria-label="Not included">—</span></td>
+                <td><span class="cm-no" aria-label="Not included">—</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="Included">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Refund policy</td>
+                <td>Not applicable</td>
+                <td>Full self-service refund within 7 days</td>
+                <td class="rec">Full refund within 24h cooling-off, then prorated by whole days</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="compare-note">Note: ✓ included, — not included. Online AI features require your own third-party LLM API key (e.g. OpenAI, Anthropic, DeepSeek); Zeru does not sell or supply model usage quotas. Local mode works offline with no API key. See full <a href="/refund/">Refund Policy</a> and <a href="/terms/">Terms of Service</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Download ========== -->
+  <section class="section" id="download">
+    <div class="wrap">
+      <div class="download-card reveal">
+        <div>
+          <h2>Download Zeru</h2>
+          <p class="dl-sub">Current version v0.1.0 · Windows, macOS, and Linux. No account required; install and go.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="https://github.com/kingofhumen-hash/Zeru/releases" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+              GitHub Releases
+            </a>
+          </div>
+          <p class="dl-note">Already installed? Update in-app with Ed25519 signature verification.<br>Releases also include <code>zeru-cli</code>, <code>zeru-mcp</code>, and <code>zeru-cloud</code> archives for AI integrations and self-hosting.</p>
+        </div>
+        <ul class="dl-platforms">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg><b>Windows</b><span>x64 · installer / portable · Full support</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg><b>macOS</b><span>Apple Silicon / Intel · Core features</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg><b>Linux</b><span>x64 · AppImage / deb · Core features</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FAQ ========== -->
+  <section class="section" id="faq">
+    <div class="wrap-narrow">
+      <div class="section-head center reveal">
+        <p class="kicker">FAQ</p>
+        <h2>You might be wondering</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item reveal">
+          <summary><span class="qmark">Q</span>How does Zeru differ from Notion or cloud note apps?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">Team wikis are great for shared knowledge bases; Zeru is built for personal, fast desktop capture. It stays Local-first on your machine, core features are free forever, an optional Perpetual License lasts a lifetime, and MCP / CLI let AI assist safely with full auditability.</p>
+        </details>
+        <details class="faq-item reveal d1">
+          <summary><span class="qmark">Q</span>Where is my data stored? Is it uploaded?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">All notes are saved locally on your computer using atomic writes and open formats. Core desktop features work offline with zero network calls. Data leaves your machine only when you configure a Sync channel or sign in to a Zeru Account for official Cloud Subscription sync.</p>
+        </details>
+        <details class="faq-item reveal d1">
+          <summary><span class="qmark">Q</span>Can AI see my Private notes?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">Never. Private notes and their subtrees are zero-knowledge encrypted with your local master password, excluded from search indexes, and permanently invisible to AI.</p>
+        </details>
+        <details class="faq-item reveal d2">
+          <summary><span class="qmark">Q</span>Could an AI accidentally overwrite or delete my notes?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">No. AI uses three permission tiers (Read / Write / Full), previews batch operations before execution, requires confirmation on Full actions, records every change in a tamper-evident audit log with one-click undo, and uses optimistic locking.</p>
+        </details>
+        <details class="faq-item reveal d3">
+          <summary><span class="qmark">Q</span>How do Reminder channels and Zeru Credits work on Zeru Global?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">Zeru Global provides the email Reminder channel (0.5 Zeru Credits per email delivery). Cloud Subscription includes 20 bonus credits each month, and extra packs are $0.05/credit (100-credit / $5 minimum purchase). Private notes never trigger off-device reminders.</p>
+        </details>
+        <details class="faq-item reveal d3">
+          <summary><span class="qmark">Q</span>Are Zeru Global and Mainland China editions compatible?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">No. Zeru Global and Mainland China run on physically isolated infrastructure. Accounts, Perpetual Licenses, Cloud Subscriptions, Zeru Credits, and cloud sync data cannot be transferred or shared between editions. Local note exports (JSON / Markdown / TXT) always remain portable.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Footer ========== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/img/zeru-icon.svg" alt="Zeru logo">
+          <p class="f-name">Zeru</p>
+          <p>Local-first desktop sticky notes you can trust with AI — a home for stray thoughts, with the data left to you.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="https://github.com/kingofhumen-hash/Zeru/releases" rel="noopener">GitHub Releases</a></li>
+            <li><a href="/app/pricing">Pricing &amp; Plans</a></li>
+            <li><a href="/app/account">Zeru Account</a></li>
+            <li><a href="docs/">Documentation</a></li>
+            <li><a href="#features">Features</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support &amp; Legal</h4>
+          <ul>
+            <li><a href="mailto:support@zeru.cc">support@zeru.cc</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Service</a></li>
+            <li><a href="/refund/">Refund Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <a href="/privacy/">Privacy Policy</a>
+        <a href="/terms/">Terms of Service</a>
+        <a href="/refund/">Refund Policy</a>
+        <span class="copy">© 2026 Zeru</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

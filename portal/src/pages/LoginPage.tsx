@@ -12,18 +12,21 @@ import {
   wechatLoginUrl,
 } from '../api';
 import { PortalLayout } from '../components/PortalLayout';
-import { zh } from '../i18n/zh';
+import { useI18n } from '../i18n';
+import { BUILD_IS_GLOBAL } from '../siteConfig';
 
 export function LoginPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { locale, t, site } = useI18n();
 
   const rawNext = searchParams.get('next');
   const safeNext = safeNextPath(rawNext, '/app/account');
   const queryError = searchParams.get('error');
 
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [wechatEnabled, setWechatEnabled] = useState(true);
+  const [wechatEnabled, setWechatEnabled] = useState(site.wechatEnabled);
+  const [configEdition, setConfigEdition] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [cooldown, setCooldown] = useState(0);
@@ -31,7 +34,7 @@ export function LoginPage() {
   const [verifying, setVerifying] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(
-    queryError ? mapErrorCodeToMessage(queryError) : null,
+    queryError ? mapErrorCodeToMessage(queryError, null, locale) : null,
   );
 
   useEffect(() => {
@@ -43,8 +46,11 @@ export function LoginPage() {
       ]);
       if (!active) return;
 
-      if (cfgRes.status === 'fulfilled' && cfgRes.value.wechat_login_enabled === false) {
-        setWechatEnabled(false);
+      if (cfgRes.status === 'fulfilled') {
+        setConfigEdition(cfgRes.value.edition);
+        if (cfgRes.value.wechat_login_enabled === false || cfgRes.value.edition === 'global') {
+          setWechatEnabled(false);
+        }
       }
 
       if (meRes.status === 'fulfilled' && meRes.value.account?.id) {
@@ -70,7 +76,7 @@ export function LoginPage() {
   async function handleSendOtp() {
     const trimmed = email.trim();
     if (!trimmed || !trimmed.includes('@')) {
-      setErrorMsg(zh.errors.invalid_email);
+      setErrorMsg(t.errors.invalid_email);
       return;
     }
     setErrorMsg(null);
@@ -80,7 +86,7 @@ export function LoginPage() {
       setOtpSent(true);
       setCooldown(60);
     } catch (err) {
-      setErrorMsg(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setErrorMsg(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setSendingOtp(false);
     }
@@ -91,11 +97,11 @@ export function LoginPage() {
     const trimmedEmail = email.trim();
     const trimmedCode = code.trim();
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      setErrorMsg(zh.errors.invalid_email);
+      setErrorMsg(t.errors.invalid_email);
       return;
     }
     if (!/^\d{6}$/.test(trimmedCode)) {
-      setErrorMsg(zh.errors.otp_invalid_or_expired);
+      setErrorMsg(t.errors.otp_invalid_or_expired);
       return;
     }
 
@@ -105,19 +111,33 @@ export function LoginPage() {
       await verifyEmailLoginOtp(trimmedEmail, trimmedCode);
       navigate(toRouterPath(safeNext), { replace: true });
     } catch (err) {
-      setErrorMsg(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setErrorMsg(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setVerifying(false);
     }
   }
 
+  const isGlobalEdition = BUILD_IS_GLOBAL || site.edition === 'global' || configEdition === 'global';
+  const showWechatSection = !BUILD_IS_GLOBAL && site.wechatEnabled && configEdition !== 'global';
+  const editionBadge = isGlobalEdition ? t.siteEdition.globalBadge : t.siteEdition.cnBadge;
+  const crossRegionNotice = isGlobalEdition
+    ? t.siteEdition.crossRegionToCn
+    : t.siteEdition.crossRegionToGlobal;
+  const peerUrl = isGlobalEdition ? site.cnDomain : site.globalDomain;
+  const peerLabel = isGlobalEdition ? t.siteEdition.goCnLabel : t.siteEdition.goGlobalLabel;
+
   return (
     <PortalLayout>
       <div className="wrap-narrow">
         <div className="page-head center">
-          <p className="kicker">{zh.login.kicker}</p>
-          <h1>{zh.login.title}</h1>
-          <p className="page-sub">{zh.login.subtitle}</p>
+          <div style={{ marginBottom: 10 }}>
+            <span className="badge badge-accent">{editionBadge}</span>
+          </div>
+          <p className="kicker">{t.login.kicker}</p>
+          <h1>{t.login.title}</h1>
+          <p className="page-sub">
+            {isGlobalEdition ? t.login.subtitleGlobal : t.login.subtitle}
+          </p>
         </div>
 
         <div className="card login-card">
@@ -127,7 +147,7 @@ export function LoginPage() {
               <button
                 type="button"
                 className="alert-close"
-                aria-label="关闭提示"
+                aria-label={t.common.closeAlert}
                 onClick={() => setErrorMsg(null)}
               >
                 ×
@@ -137,46 +157,54 @@ export function LoginPage() {
 
           {checkingAuth ? (
             <p className="card-desc" style={{ textAlign: 'center', padding: '16px 0' }}>
-              {zh.account.loading}
+              {t.account.loading}
             </p>
           ) : (
             <>
-              <div className="wechat-box">
-                <div>
-                  <h2 className="card-title">{zh.login.wechatTitle}</h2>
-                  <p className="card-desc">{zh.login.wechatDesc}</p>
-                </div>
-                {wechatEnabled ? (
-                  <a
-                    className="btn btn-wechat btn-block"
-                    href={wechatLoginUrl(safeNext, 'login')}
-                  >
-                    {zh.login.wechatCta}
-                  </a>
-                ) : (
-                  <>
-                    <button type="button" className="btn btn-wechat btn-block" disabled>
-                      {zh.login.wechatCta}
-                    </button>
-                    <p className="field-hint" style={{ color: 'var(--warn-ink)' }}>
-                      {zh.login.wechatDisabled}
-                    </p>
-                  </>
-                )}
-              </div>
+              {showWechatSection ? (
+                <>
+                  <div className="wechat-box">
+                    <div>
+                      <h2 className="card-title">{t.login.wechatTitle}</h2>
+                      <p className="card-desc">{t.login.wechatDesc}</p>
+                    </div>
+                    {wechatEnabled ? (
+                      <a
+                        className="btn btn-wechat btn-block"
+                        href={wechatLoginUrl(safeNext, 'login')}
+                      >
+                        {t.login.wechatCta}
+                      </a>
+                    ) : (
+                      <>
+                        <button type="button" className="btn btn-wechat btn-block" disabled>
+                          {t.login.wechatCta}
+                        </button>
+                        <p className="field-hint" style={{ color: 'var(--warn-ink)' }}>
+                          {t.login.wechatDisabled}
+                        </p>
+                      </>
+                    )}
+                  </div>
 
-              <div className="divider">{zh.login.divider}</div>
+                  <div className="divider">{t.login.divider}</div>
+                </>
+              ) : (
+                <h2 className="card-title" style={{ marginBottom: 0 }}>
+                  {t.login.emailSectionTitle}
+                </h2>
+              )}
 
               <form className="form-stack" onSubmit={handleVerify}>
                 <div className="field">
-                  <label htmlFor="login-email">{zh.login.emailLabel}</label>
+                  <label htmlFor="login-email">{t.login.emailLabel}</label>
                   <div className="input-row">
                     <input
                       id="login-email"
                       className="input"
                       type="email"
                       autoComplete="email"
-                      placeholder={zh.login.emailPlaceholder}
+                      placeholder={t.login.emailPlaceholder}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -188,22 +216,22 @@ export function LoginPage() {
                       onClick={handleSendOtp}
                     >
                       {sendingOtp
-                        ? zh.login.sendingOtp
+                        ? t.login.sendingOtp
                         : cooldown > 0
-                          ? zh.login.resendAfter(cooldown)
-                          : zh.login.sendOtp}
+                          ? t.login.resendAfter(cooldown)
+                          : t.login.sendOtp}
                     </button>
                   </div>
                 </div>
 
                 {otpSent && (
                   <div className="alert alert-info" style={{ marginBottom: 0 }}>
-                    <span>{zh.login.otpSentNotice}</span>
+                    <span>{t.login.otpSentNotice}</span>
                   </div>
                 )}
 
                 <div className="field">
-                  <label htmlFor="login-otp">{zh.login.otpLabel}</label>
+                  <label htmlFor="login-otp">{t.login.otpLabel}</label>
                   <input
                     id="login-otp"
                     className="input mono"
@@ -211,7 +239,7 @@ export function LoginPage() {
                     inputMode="numeric"
                     maxLength={6}
                     autoComplete="one-time-code"
-                    placeholder={zh.login.otpPlaceholder}
+                    placeholder={t.login.otpPlaceholder}
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     required
@@ -223,14 +251,21 @@ export function LoginPage() {
                   className="btn btn-primary btn-block"
                   disabled={verifying}
                 >
-                  {verifying ? zh.login.verifying : zh.login.verifyCta}
+                  {verifying ? t.login.verifying : t.login.verifyCta}
                 </button>
               </form>
 
               <p className="field-hint" style={{ textAlign: 'center' }}>
-                {zh.login.privacyNote}{' '}
-                <Link to="/pricing">{zh.login.toPricing}</Link>
+                {t.login.privacyNote}{' '}
+                <Link to="/pricing">{t.login.toPricing}</Link>
               </p>
+
+              <div className="alert alert-info" style={{ marginBottom: 0, flexDirection: 'column', gap: 6 }}>
+                <span>{crossRegionNotice}</span>
+                <a href={peerUrl} rel="noopener" style={{ fontWeight: 600 }}>
+                  {peerLabel} →
+                </a>
+              </div>
             </>
           )}
         </div>

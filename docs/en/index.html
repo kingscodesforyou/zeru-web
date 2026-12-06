@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation — Zeru User Guide</title>
+  <meta name="description" content="Zeru User Guide: quick start, Sticky notes, Markdown editor, Manager tree, full-text and local semantic search, reminders, data security and Private notes, AI Agent integration, Sync channels, and keyboard shortcuts.">
+  <link rel="canonical" href="https://zeru.cc/docs/">
+  <link rel="alternate" hreflang="en" href="https://zeru.cc/docs/">
+  <link rel="alternate" hreflang="zh-CN" href="https://zeru.cc/zh/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://zeru.cc/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Documentation — Zeru User Guide">
+  <meta property="og:description" content="Everything you need to know about Zeru, from quick start to AI Agent workflows and sync.">
+  <meta property="og:url" content="https://zeru.cc/docs/">
+  <meta property="og:image" content="https://zeru.cc/assets/img/zeru-og.png">
+  <meta property="og:site_name" content="Zeru">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f7f4ee">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/zeru-icon.svg">
+  <link rel="alternate icon" href="../assets/img/zeru-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+  <!-- ========== Header ========== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../">
+        <img src="../assets/img/zeru-icon.svg" alt="Zeru logo">
+        Zeru
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links">
+        <a href="../#features">Features</a>
+        <a href="../#ai">AI Agent</a>
+        <a href="../#pricing">Pricing</a>
+        <a href="../#faq">FAQ</a>
+        <a href="./" aria-current="page" style="color:var(--ink);background:rgba(42,39,34,.05)">Docs</a>
+        <a href="/app/account">Account</a>
+        <a class="lang-switch" href="../zh/docs/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+      </nav>
+      <a class="btn btn-primary btn-sm header-cta" href="../#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        Download
+      </a>
+    </div>
+  </header>
+
+  <!-- ========== Docs Hero ========== -->
+  <section class="docs-hero">
+    <div class="wrap">
+      <p class="kicker">Documentation · User Guide</p>
+      <h1>A complete guide to Zeru</h1>
+      <p class="lead">From installation to AI Agent automation, from tree organization in the Manager to zero-knowledge Private notes — read by topic or follow Quick Start in three minutes. Zeru stays Local-first; your data always belongs to you.</p>
+      <div class="docs-meta">
+        <span><i class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--accent)"></i>Applies to v0.1.0</span>
+        <span>Windows 10/11 · macOS · Linux</span>
+        <span>Core features free · No account required</span>
+      </div>
+      <div class="docs-hero-cta">
+        <a class="btn btn-primary" href="#quickstart">Start with Quick Start</a>
+        <a class="btn btn-ghost" href="../#download">Download Zeru</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Docs Shell ========== -->
+  <div class="docs-shell">
+
+    <!-- TOC -->
+    <aside class="docs-sidebar">
+      <nav class="docs-toc" aria-label="Table of contents">
+        <p class="docs-toc-title">Contents</p>
+        <ul>
+          <li><a href="#quickstart">Quick Start</a></li>
+          <li><a href="#desktop">Sticky Notes</a></li>
+          <li><a href="#editor">Editor</a></li>
+          <li><a href="#organize">Manager &amp; Organization</a></li>
+          <li><a href="#search">Full-Text Search</a></li>
+          <li><a href="#reminder">Reminders &amp; Channels</a></li>
+          <li><a href="#security">Security &amp; Private Notes</a></li>
+          <li><a href="#ai">AI Agent Integration</a></li>
+          <li><a href="#sync">Sync Channels</a></li>
+          <li><a href="#shortcuts">Keyboard Shortcuts</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="docs-main">
+
+      <!-- 1. Quick Start -->
+      <section class="doc-section" id="quickstart">
+        <h2><span class="sec-num">01 / GET STARTED</span>Quick Start</h2>
+        <p class="sec-lead">Up and running in three steps. Zeru requires no sign-up, works offline, and keeps core desktop features free forever.</p>
+
+        <h3 id="qs-install">Installation</h3>
+        <ol class="doc-step-list">
+          <li>Download the installer for your platform from <a class="inline-link" href="https://github.com/kingofhumen-hash/Zeru/releases" rel="noopener">GitHub Releases</a>.</li>
+          <li>Pick your OS: <strong>Windows 10/11</strong> (full support), <strong>macOS</strong> (Apple Silicon / Intel), or <strong>Linux x64</strong> (AppImage / deb).</li>
+          <li>Launch Zeru and start writing immediately. Existing installs update automatically in-app with Ed25519 signature verification.</li>
+        </ol>
+        <div class="doc-callout tip">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>Releases also include <code>zeru-cli</code>, <code>zeru-mcp</code>, and <code>zeru-cloud</code> archives for AI Agent integration and self-hosted sync.</p>
+        </div>
+
+        <h3 id="qs-first">Create your first Sticky note</h3>
+        <ul>
+          <li>Press the global shortcut <kbd>Ctrl + Alt + N</kbd> (or <kbd>Cmd + Alt + N</kbd> on macOS), or click the system tray icon.</li>
+          <li>A floating Sticky note window opens in under half a second and receives focus immediately.</li>
+          <li>You can also open the Manager (<kbd>Ctrl + Alt + M</kbd>) to create nested child notes under any parent note.</li>
+        </ul>
+
+        <h3 id="qs-ui">Two primary views</h3>
+        <div class="doc-term-grid">
+          <div class="doc-term"><b>Sticky note</b><span>An independent floating window on your desktop — pin on top, snap to edges, or switch to Desktop embed.</span></div>
+          <div class="doc-term"><b>Manager</b><span>The main workspace window for browsing trees, Smart views, tags, sync settings, and Zeru Account management.</span></div>
+        </div>
+      </section>
+
+      <!-- 2. Sticky Notes -->
+      <section class="doc-section" id="desktop">
+        <h2><span class="sec-num">02 / STICKY NOTES</span>Sticky Notes &amp; Desktop Embed</h2>
+        <p class="sec-lead">Designed to stay out of your way while keeping notes right where you think.</p>
+
+        <h3>Pinning, window memory, and multi-monitor</h3>
+        <ul>
+          <li>Pin any Sticky note always-on-top with <kbd>Ctrl + Alt + T</kbd> or the title bar pin toggle.</li>
+          <li>Position, size, display, and DPI are remembered automatically per note.</li>
+          <li>If an external monitor is disconnected, off-screen windows return safely to your primary display.</li>
+        </ul>
+
+        <h3>Desktop embed</h3>
+        <p>Desktop embed places a Sticky note below your desktop icons and above your wallpaper with click-through display. Editing is disabled while embedded; edit from the Manager preview or exit Desktop embed first.</p>
+        <ul>
+          <li><strong>Enter Desktop embed:</strong> Double-click the blank title bar drag area of a floating Sticky note, or use the title bar / Manager context menu.</li>
+          <li><strong>Exit Desktop embed:</strong> Double-click the embedded note (Windows / macOS), use the Manager or tray menu, or press <kbd>Ctrl + Alt + E</kbd> (<kbd>Cmd + Alt + E</kbd> on macOS).</li>
+          <li>Pinning and Desktop embed are mutually exclusive; entering one clears the other cleanly.</li>
+        </ul>
+
+        <h3>Boss key</h3>
+        <p>Press <kbd>Ctrl + Alt + H</kbd> (<kbd>Cmd + Alt + H</kbd> on macOS) before screen sharing to hide every Sticky note — including embedded notes — in one stroke. Press again to restore them.</p>
+      </section>
+
+      <!-- 3. Editor -->
+      <section class="doc-section" id="editor">
+        <h2><span class="sec-num">03 / EDITOR</span>Markdown Editor</h2>
+        <p class="sec-lead">Fluid rich-text Markdown editing with automatic atomic saving.</p>
+        <ul>
+          <li>Headings (H1–H3), bold, italic, strikethrough, ordered/unordered lists, and clickable links.</li>
+          <li>Inline code and fenced code blocks with one-click copy.</li>
+          <li>Interactive checklists with optional move-completed-to-bottom behavior.</li>
+          <li>Paste as plain text with <kbd>Ctrl + Shift + V</kbd> (<kbd>Cmd + Shift + V</kbd> on macOS) to strip unwanted web formatting.</li>
+          <li>Paste screenshots or attach local files; attachments are stored locally per note ID.</li>
+          <li>Changes save atomically ~300–500 ms after typing stops, and flush on blur or exit.</li>
+        </ul>
+      </section>
+
+      <!-- 4. Manager -->
+      <section class="doc-section" id="organize">
+        <h2><span class="sec-num">04 / MANAGER</span>Manager, Smart Views &amp; Trash</h2>
+        <p class="sec-lead">Every note can also act as a parent node, replacing rigid folders with an organic tree.</p>
+        <ul>
+          <li><strong>Unlimited hierarchy:</strong> Nest child notes under any note and drag-and-drop entire subtrees in the Manager.</li>
+          <li><strong>Tags:</strong> Attach multiple tags (e.g. <code>#linux</code>, <code>#todo</code>), filter across dimensions, rename, or merge tags.</li>
+          <li><strong>Smart views:</strong> Automatic views aggregate To-dos, Upcoming reminders, Recent 7 days, Favorites, and Archive.</li>
+          <li><strong>Trash:</strong> Deleted notes move to Trash with their original parent recorded and are retained for 30 days by default before permanent removal.</li>
+        </ul>
+      </section>
+
+      <!-- 5. Search -->
+      <section class="doc-section" id="search">
+        <h2><span class="sec-num">05 / SEARCH</span>Full-Text &amp; Local Semantic Search</h2>
+        <p class="sec-lead">Press <kbd>Ctrl + Alt + F</kbd> (<kbd>Cmd + Alt + F</kbd> on macOS) anywhere to summon instant search. Private notes are never indexed.</p>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead><tr><th>Syntax</th><th>Purpose</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>tag:</code></td><td>Filter by tag</td><td><code>tag:work</code></td></tr>
+              <tr><td><code>is:</code></td><td>Filter by state (favorite / archived / trash / todo / reminder / private / embedded)</td><td><code>is:todo</code></td></tr>
+              <tr><td><code>title:</code> / <code>content:</code></td><td>Restrict to title or body</td><td><code>title:weekly</code></td></tr>
+              <tr><td><code>"phrase"</code></td><td>Exact phrase match</td><td><code>"API design"</code></td></tr>
+              <tr><td><code>-term</code></td><td>Exclude keyword</td><td><code>coffee -beans</code></td></tr>
+              <tr><td><code>updated:</code> / <code>created:</code></td><td>Time window filter</td><td><code>updated:7d</code></td></tr>
+              <tr><td><code>sort:</code></td><td>Sort order</td><td><code>sort:updated</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="doc-callout privacy">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <p>Local semantic search runs 100% offline on your device without calling any LLM. Private notes remain permanently excluded from all indexes.</p>
+        </div>
+      </section>
+
+      <!-- 6. Reminders -->
+      <section class="doc-section" id="reminder">
+        <h2><span class="sec-num">06 / REMINDERS</span>Reminders &amp; Reminder Channels</h2>
+        <p class="sec-lead">Scheduled, recurring, and snooze reminders with native alerts and optional email delivery.</p>
+        <ul>
+          <li><strong>Local desktop reminders:</strong> Always free, with Do-Not-Disturb windows and offline catch-up after restart.</li>
+          <li><strong>Email Reminder channel (Zeru Global):</strong> Sign in to a Zeru Account and verify an email address under Account Center to enable email reminders (0.5 Zeru Credits per email). SMS is not enabled on Zeru Global.</li>
+          <li><strong>Zero-knowledge protection:</strong> Private notes never trigger off-device reminders, and email payloads only include the note title if you explicitly opt in.</li>
+        </ul>
+      </section>
+
+      <!-- 7. Security -->
+      <section class="doc-section" id="security">
+        <h2><span class="sec-num">07 / SECURITY</span>Data Security &amp; Private Notes</h2>
+        <p class="sec-lead">Local-first architecture with open formats, atomic writes, and zero-knowledge encryption.</p>
+        <ul>
+          <li><strong>Backups &amp; snapshots:</strong> Periodic automatic backups, forced pre-upgrade backups, manual backups, and content-addressed per-note snapshots.</li>
+          <li><strong>Private notes:</strong> Encrypted locally with AES-GCM + Argon2 using your master password (which never leaves your device). Locked Private notes are invisible to UI previews, search, and AI.</li>
+          <li><strong>Open export:</strong> Export any note, subtree, or full workspace as JSON, Markdown, or TXT at any time.</li>
+        </ul>
+      </section>
+
+      <!-- 8. AI -->
+      <section class="doc-section" id="ai">
+        <h2><span class="sec-num">08 / AI AGENT</span>AI Agent Integration</h2>
+        <p class="sec-lead">Bring capability to your data without surrendering control.</p>
+        <div class="doc-term-grid">
+          <div class="doc-term"><b>Local MCP Server</b><span><code>zeru-mcp</code> (stdio JSON-RPC) connects directly to any MCP-compatible AI coding or productivity tool.</span></div>
+          <div class="doc-term"><b>Local CLI</b><span><code>zeru-cli &lt;method&gt; '&lt;json&gt;'</code> supports scripts and non-MCP agents with safe file locking.</span></div>
+        </div>
+        <div class="doc-pre"><code><span class="c"># Search notes via CLI</span>
+'{"keyword":"kickoff","withMeta":true}' | zeru-cli search_notes -
+<span class="c"># Merge notes safely</span>
+'{"sourceIds":["id1","id2"],"title":"Weekly Summary","onSource":"archive"}' | zeru-cli merge_notes -</code></div>
+        <ul>
+          <li><strong>Three permission tiers:</strong> Read / Write / Full, with preview before batch writes and per-action confirmation on Full.</li>
+          <li><strong>Built-in AI assistant:</strong> Local mode (offline summaries, to-dos, tags, lookup) is free forever. Online LLM Q&amp;A, batch organization, and Scheduled AI workflows (create-only, queued in Workflow Inbox) require a Perpetual License or Cloud Subscription plus your own third-party LLM API key.</li>
+        </ul>
+      </section>
+
+      <!-- 9. Sync -->
+      <section class="doc-section" id="sync">
+        <h2><span class="sec-num">09 / SYNC</span>Sync Channels</h2>
+        <p class="sec-lead">Five free self-managed Sync channels, plus optional managed Cloud Subscription.</p>
+        <ol class="doc-step-list">
+          <li><strong>Local folder:</strong> Sync via any mounted drive or cloud-drive folder.</li>
+          <li><strong>LAN direct (TLS):</strong> Direct peer-to-peer sync with one-time pairing codes.</li>
+          <li><strong>WebDAV</strong> &amp; <strong>S3</strong> (AWS S3, Cloudflare R2, compatible): Optional end-to-end encryption passphrase.</li>
+          <li><strong>Self-hosted <code>zeru-cloud</code>:</strong> Run the sync server on your own infrastructure.</li>
+        </ol>
+        <p><strong>Official Cloud Subscription ($3.99/mo or $29.99/yr):</strong> Includes 5 GB cloud quota, up to 10 devices, 20 bonus Zeru Credits/month, and all Pro AI features. Note that Zeru Global accounts and sync data are physically isolated from Mainland China.</p>
+      </section>
+
+      <!-- 10. Shortcuts -->
+      <section class="doc-section" id="shortcuts">
+        <h2><span class="sec-num">10 / SHORTCUTS</span>Keyboard Shortcuts</h2>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead><tr><th>Action</th><th>Windows</th><th>macOS</th></tr></thead>
+            <tbody>
+              <tr><td>New Sticky note</td><td><kbd>Ctrl + Alt + N</kbd></td><td><kbd>Cmd + Alt + N</kbd></td></tr>
+              <tr><td>Open Manager</td><td><kbd>Ctrl + Alt + M</kbd></td><td><kbd>Cmd + Alt + M</kbd></td></tr>
+              <tr><td>Global search</td><td><kbd>Ctrl + Alt + F</kbd></td><td><kbd>Cmd + Alt + F</kbd></td></tr>
+              <tr><td>Boss key (hide / restore all)</td><td><kbd>Ctrl + Alt + H</kbd></td><td><kbd>Cmd + Alt + H</kbd></td></tr>
+              <tr><td>Toggle always-on-top pin</td><td><kbd>Ctrl + Alt + T</kbd></td><td><kbd>Cmd + Alt + T</kbd></td></tr>
+              <tr><td>Exit Desktop embed</td><td><kbd>Ctrl + Alt + E</kbd></td><td><kbd>Cmd + Alt + E</kbd></td></tr>
+              <tr><td>Paste as plain text</td><td><kbd>Ctrl + Shift + V</kbd></td><td><kbd>Cmd + Shift + V</kbd></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11. FAQ -->
+      <section class="doc-section" id="faq">
+        <h2><span class="sec-num">11 / FAQ</span>Frequently Asked Questions</h2>
+        <div class="doc-card">
+          <h4>Where are my notes stored?</h4>
+          <p>On your own computer in open, atomically written formats. Core features require zero network access and no Zeru Account.</p>
+        </div>
+        <div class="doc-card">
+          <h4>What is the difference between Perpetual License and Cloud Subscription?</h4>
+          <p>A Perpetual License ($39.99 one-time, tax-exclusive) permanently unlocks online LLM Pro AI features and Scheduled AI workflows for offline use after activation (up to 2 devices). Cloud Subscription ($3.99/mo or $29.99/yr, tax-exclusive) adds 5 GB official cloud sync across 10 devices and 20 bonus Zeru Credits/month while subscribed. Extra credit packs are $0.05/credit (100-credit / $5 minimum).</p>
+        </div>
+        <p style="margin-top:18px">Need help? Contact <a class="inline-link" href="mailto:support@zeru.cc">support@zeru.cc</a> or review our <a class="inline-link" href="/privacy/">Privacy Policy</a>, <a class="inline-link" href="/terms/">Terms of Service</a>, and <a class="inline-link" href="/refund/">Refund Policy</a>.</p>
+      </section>
+
+      <!-- Pager -->
+      <div class="doc-pager">
+        <a href="../#features"><span>← Back</span>Features Overview</a>
+        <a class="next" href="../#download"><span>Next →</span>Download Zeru</a>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ========== Footer ========== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="../assets/img/zeru-icon.svg" alt="Zeru logo">
+          <p class="f-name">Zeru</p>
+          <p>Local-first desktop sticky notes you can trust with AI — a home for stray thoughts, with the data left to you.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="https://github.com/kingofhumen-hash/Zeru/releases" rel="noopener">GitHub Releases</a></li>
+            <li><a href="/app/pricing">Pricing &amp; Plans</a></li>
+            <li><a href="/app/account">Zeru Account</a></li>
+            <li><a href="./" aria-current="page">Documentation</a></li>
+            <li><a href="../#features">Features</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support &amp; Legal</h4>
+          <ul>
+            <li><a href="mailto:support@zeru.cc">support@zeru.cc</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Service</a></li>
+            <li><a href="/refund/">Refund Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <a href="/privacy/">Privacy Policy</a>
+        <a href="/terms/">Terms of Service</a>
+        <a href="/refund/">Refund Policy</a>
+        <span class="copy">© 2026 Zeru</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    (function () {
+      if (!("IntersectionObserver" in window)) return;
+      var links = Array.prototype.slice.call(document.querySelectorAll(".docs-toc a[href^='#']"));
+      var map = {};
+      links.forEach(function (a) {
+        var el = document.querySelector(a.getAttribute("href"));
+        if (el) map[el.id] = a;
+      });
+      var targets = Object.keys(map).map(function (id) { return document.getElementById(id); });
+      var current = links[0];
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            if (current) current.classList.remove("active");
+            current = map[e.target.id] || current;
+            if (current) current.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-88px 0px -70% 0px", threshold: 0 });
+      targets.forEach(function (t) { io.observe(t); });
+    })();
+  </script>
+</body>
+</html>

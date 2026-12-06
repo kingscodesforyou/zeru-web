@@ -9,7 +9,7 @@ import {
   type AdminRefundPreviewResponse,
 } from '../../adminApi';
 import { ApiError } from '../../api';
-import { zh } from '../../i18n/zh';
+import { useI18n } from '../../i18n';
 import { formatCreditsUnits, formatDateTime, formatMoney } from '../../utils/format';
 
 interface AdminOrdersTabProps {
@@ -17,6 +17,7 @@ interface AdminOrdersTabProps {
 }
 
 export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
+  const { locale, t } = useI18n();
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [orders, setOrders] = useState<AdminOrderRow[]>([]);
@@ -36,22 +37,25 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const loadData = useCallback(async (q: string, status: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [orderList, refundList] = await Promise.all([
-        getAdminOrders(q.trim() || undefined, status || undefined),
-        getAdminRefunds(30),
-      ]);
-      setOrders(orderList);
-      setRefunds(refundList);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : zh.errors.unknown);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadData = useCallback(
+    async (q: string, status: string) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const [orderList, refundList] = await Promise.all([
+          getAdminOrders(q.trim() || undefined, status || undefined),
+          getAdminRefunds(30),
+        ]);
+        setOrders(orderList);
+        setRefunds(refundList);
+      } catch (err) {
+        setError(err instanceof ApiError ? err.message : t.errors.unknown);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [t.errors.unknown],
+  );
 
   useEffect(() => {
     void loadData('', '');
@@ -77,12 +81,12 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
         });
         setPreview(res);
       } catch (err) {
-        setPreviewError(err instanceof ApiError ? err.message : zh.errors.unknown);
+        setPreviewError(err instanceof ApiError ? err.message : t.errors.unknown);
       } finally {
         setPreviewLoading(false);
       }
     },
-    [],
+    [t.errors.unknown],
   );
 
   const openRefundModal = (order: AdminOrderRow) => {
@@ -128,18 +132,20 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
       });
       setNotice(
         res.status === 'processing'
-          ? zh.admin.orders.refundProcessing
-          : zh.admin.orders.refundSuccess,
+          ? t.admin.orders.refundProcessing
+          : t.admin.orders.refundSuccess,
       );
       setModalOrder(null);
       await loadData(query, statusFilter);
       onChanged?.();
     } catch (err) {
-      setPreviewError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setPreviewError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setSubmitting(false);
     }
   };
+
+  const statusMap = t.account.orders.statusMap as Record<string, string>;
 
   return (
     <div className="stack-gap">
@@ -149,15 +155,15 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
             className="input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={zh.admin.orders.searchPlaceholder}
-            aria-label={zh.admin.orders.searchPlaceholder}
+            placeholder={t.admin.orders.searchPlaceholder}
+            aria-label={t.admin.orders.searchPlaceholder}
           />
           <select
             className="input"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="">{zh.admin.orders.statusAll}</option>
+            <option value="">{t.admin.orders.statusAll}</option>
             <option value="paid">paid</option>
             <option value="partially_refunded">partially_refunded</option>
             <option value="refunding">refunding</option>
@@ -166,7 +172,7 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
             <option value="expired">expired</option>
           </select>
           <button type="submit" className="btn btn-secondary" disabled={loading}>
-            {zh.admin.accounts.searchBtn}
+            {t.admin.accounts.searchBtn}
           </button>
         </form>
 
@@ -174,19 +180,19 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
         {notice && <div className="alert alert-success">{notice}</div>}
 
         {loading ? (
-          <p className="muted">...</p>
+          <p className="muted">{t.common.loadingDots}</p>
         ) : (
           <div className="orders-table-wrap">
             <table className="orders-table">
               <thead>
                 <tr>
-                  <th>{zh.account.orders.orderNo}</th>
-                  <th>{zh.account.orders.plan}</th>
-                  <th>{zh.login.emailLabel}</th>
-                  <th>{zh.account.orders.amount}</th>
-                  <th>{zh.account.orders.status}</th>
-                  <th>{zh.account.orders.time}</th>
-                  <th>{zh.account.orders.action}</th>
+                  <th>{t.account.orders.orderNo}</th>
+                  <th>{t.account.orders.plan}</th>
+                  <th>{t.login.emailLabel}</th>
+                  <th>{t.account.orders.amount}</th>
+                  <th>{t.account.orders.status}</th>
+                  <th>{t.account.orders.time}</th>
+                  <th>{t.account.orders.action}</th>
                 </tr>
               </thead>
               <tbody>
@@ -205,12 +211,12 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                       <td>
                         <div>
                           {order.order_kind === 'credit_pack'
-                            ? zh.admin.orders.creditPackTitle
+                            ? t.admin.orders.creditPackTitle
                             : order.plan_code || order.order_kind}
                         </div>
                         <div className="muted">
                           {order.order_kind === 'credit_pack' && order.credit_units
-                            ? `${formatCreditsUnits(order.credit_units)} ${zh.account.credits.unitCredits}`
+                            ? `${formatCreditsUnits(order.credit_units)} ${t.account.credits.unitCredits}`
                             : order.order_kind}
                         </div>
                       </td>
@@ -222,18 +228,17 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                         <div>{formatMoney(order.amount_minor, order.currency)}</div>
                         {order.refunded_amount_minor > 0 && (
                           <div className="muted">
-                            {zh.account.orders.refundedAmountPrefix}{' '}
+                            {t.account.orders.refundedAmountPrefix}{' '}
                             {formatMoney(order.refunded_amount_minor, order.currency)}
                           </div>
                         )}
                       </td>
                       <td>
                         <span className="badge badge-info">
-                          {zh.account.orders.statusMap[order.payment_status] ||
-                            order.payment_status}
+                          {statusMap[order.payment_status] || order.payment_status}
                         </span>
                       </td>
-                      <td>{formatDateTime(order.paid_at || order.created_at)}</td>
+                      <td>{formatDateTime(order.paid_at || order.created_at, locale)}</td>
                       <td>
                         {canAdminRefund ? (
                           <button
@@ -241,7 +246,7 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                             className="btn btn-danger btn-sm"
                             onClick={() => openRefundModal(order)}
                           >
-                            {zh.admin.orders.refundBtn}
+                            {t.admin.orders.refundBtn}
                           </button>
                         ) : (
                           <span className="muted">—</span>
@@ -257,16 +262,16 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
       </div>
 
       <div className="card">
-        <h2 className="card-title">{zh.admin.orders.refundLedgerTitle}</h2>
+        <h2 className="card-title">{t.admin.orders.refundLedgerTitle}</h2>
         <div className="orders-table-wrap">
           <table className="orders-table">
             <thead>
               <tr>
-                <th>{zh.account.orders.orderNo}</th>
-                <th>{zh.account.orders.amount}</th>
-                <th>{zh.account.orders.status}</th>
-                <th>{zh.admin.orders.reasonLabel}</th>
-                <th>{zh.account.orders.time}</th>
+                <th>{t.account.orders.orderNo}</th>
+                <th>{t.account.orders.amount}</th>
+                <th>{t.account.orders.status}</th>
+                <th>{t.admin.orders.reasonLabel}</th>
+                <th>{t.account.orders.time}</th>
               </tr>
             </thead>
             <tbody>
@@ -285,7 +290,7 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                     <span className="badge badge-neutral">{rf.status}</span>
                   </td>
                   <td>{rf.reason || '—'}</td>
-                  <td>{formatDateTime(rf.completed_at || rf.created_at)}</td>
+                  <td>{formatDateTime(rf.completed_at || rf.created_at, locale)}</td>
                 </tr>
               ))}
             </tbody>
@@ -297,11 +302,11 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="modal">
             <div className="modal-head">
-              <h3>{zh.admin.orders.modalTitle}</h3>
+              <h3>{t.admin.orders.modalTitle}</h3>
               <button
                 type="button"
                 className="modal-close"
-                aria-label={zh.account.refundModal.close}
+                aria-label={t.account.refundModal.close}
                 onClick={() => setModalOrder(null)}
               >
                 ×
@@ -309,24 +314,24 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
             </div>
 
             {previewLoading ? (
-              <p className="muted">{zh.account.refundModal.loading}</p>
+              <p className="muted">{t.account.refundModal.loading}</p>
             ) : (
               <div className="stack-gap-sm">
                 <div className="kv-list">
                   <div className="kv-row">
-                    <span>{zh.account.refundModal.orderNoLabel}</span>
+                    <span>{t.account.refundModal.orderNoLabel}</span>
                     <code>{modalOrder.out_trade_no}</code>
                   </div>
                   {preview && (
                     <>
                       <div className="kv-row">
-                        <span>{zh.account.refundModal.originalAmountLabel}</span>
+                        <span>{t.account.refundModal.originalAmountLabel}</span>
                         <strong>
                           {formatMoney(preview.original_amount_minor, preview.currency)}
                         </strong>
                       </div>
                       <div className="kv-row">
-                        <span>{zh.account.refundModal.refundAmountLabel}</span>
+                        <span>{t.account.refundModal.refundAmountLabel}</span>
                         <strong>
                           {formatMoney(preview.refund_amount_minor, preview.currency)} (
                           {preview.refund_kind})
@@ -334,30 +339,32 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                       </div>
                       {(preview.consumed_credit_units ?? 0) > 0 && (
                         <div className="kv-row">
-                          <span>{zh.account.refundModal.consumedCreditsLabel}</span>
+                          <span>{t.account.refundModal.consumedCreditsLabel}</span>
                           <span>
-                            {formatCreditsUnits(preview.consumed_credit_units)}{' '}
-                            {zh.account.credits.unitCredits}（-
-                            {formatMoney(preview.consumed_credit_units ?? 0, preview.currency)}）
+                            {t.account.refundModal.formatConsumedCredits(
+                              formatCreditsUnits(preview.consumed_credit_units),
+                              t.account.credits.unitCredits,
+                              formatMoney(preview.consumed_credit_units ?? 0, preview.currency),
+                            )}
                           </span>
                         </div>
                       )}
                       {modalOrder.order_kind === 'credit_pack' ? (
                         modalOrder.credit_units ? (
                           <div className="kv-row">
-                            <span>{zh.admin.orders.creditPackTitle}</span>
+                            <span>{t.admin.orders.creditPackTitle}</span>
                             <span>
                               {formatCreditsUnits(modalOrder.credit_units)}{' '}
-                              {zh.account.credits.unitCredits}
+                              {t.account.credits.unitCredits}
                             </span>
                           </div>
                         ) : null
                       ) : (
                         <div className="kv-row">
-                          <span>{zh.account.refundModal.refundableDaysLabel}</span>
+                          <span>{t.account.refundModal.refundableDaysLabel}</span>
                           <span>
                             {preview.refundable_days} / {preview.deduct_days}{' '}
-                            {zh.account.refundModal.daysUnit}
+                            {t.account.refundModal.daysUnit}
                           </span>
                         </div>
                       )}
@@ -375,7 +382,7 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                     checked={force}
                     onChange={(e) => setForce(e.target.checked)}
                   />
-                  <span>{zh.admin.orders.forceLabel}</span>
+                  <span>{t.admin.orders.forceLabel}</span>
                 </label>
                 <label className="kv-row">
                   <input
@@ -383,12 +390,12 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                     checked={skipGateway}
                     onChange={(e) => setSkipGateway(e.target.checked)}
                   />
-                  <span>{zh.admin.orders.skipGatewayLabel}</span>
+                  <span>{t.admin.orders.skipGatewayLabel}</span>
                 </label>
 
                 <div className="admin-form-grid">
                   <div className="field">
-                    <label htmlFor="admin-refund-amount">{zh.admin.orders.amountMinorLabel}</label>
+                    <label htmlFor="admin-refund-amount">{t.admin.orders.amountMinorLabel}</label>
                     <input
                       id="admin-refund-amount"
                       className="input"
@@ -399,7 +406,7 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                     />
                   </div>
                   <div className="field">
-                    <label htmlFor="admin-refund-days">{zh.admin.orders.deductDaysLabel}</label>
+                    <label htmlFor="admin-refund-days">{t.admin.orders.deductDaysLabel}</label>
                     <input
                       id="admin-refund-days"
                       className="input"
@@ -412,13 +419,13 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                 </div>
 
                 <div className="field">
-                  <label htmlFor="admin-refund-reason">{zh.admin.orders.reasonLabel}</label>
+                  <label htmlFor="admin-refund-reason">{t.admin.orders.reasonLabel}</label>
                   <input
                     id="admin-refund-reason"
                     className="input"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    placeholder={zh.admin.orders.reasonPlaceholder}
+                    placeholder={t.admin.orders.reasonPlaceholder}
                   />
                 </div>
 
@@ -431,7 +438,7 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                     disabled={previewLoading}
                     onClick={handleRecalculate}
                   >
-                    {zh.admin.orders.recalculateBtn}
+                    {t.admin.orders.recalculateBtn}
                   </button>
                   <button
                     type="button"
@@ -439,9 +446,7 @@ export function AdminOrdersTab({ onChanged }: AdminOrdersTabProps) {
                     disabled={submitting || (preview ? !preview.eligible && !force : false)}
                     onClick={() => void handleConfirmRefund()}
                   >
-                    {submitting
-                      ? zh.account.refundModal.submitting
-                      : zh.admin.orders.confirmRefund}
+                    {submitting ? t.account.refundModal.submitting : t.admin.orders.confirmRefund}
                   </button>
                 </div>
               </div>

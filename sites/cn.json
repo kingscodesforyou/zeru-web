@@ -1,0 +1,15 @@
+{
+  "edition": "cn",
+  "domain": "https://zeru.zhuriver.com",
+  "defaultLocale": "zh-CN",
+  "brandName": "泽录 Zeru",
+  "supportEmail": "server@zhuriver.com",
+  "peerSiteUrl": "https://zeru.cc",
+  "showGitee": true,
+  "showIcp": true,
+  "smsEnabled": true,
+  "wechatEnabled": true,
+  "currency": "CNY",
+  "minCredits": 10,
+  "githubReleasesUrl": "https://github.com/kingofhumen-hash/Zeru/releases"
+}

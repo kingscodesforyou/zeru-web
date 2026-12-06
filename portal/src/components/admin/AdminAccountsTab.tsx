@@ -8,7 +8,7 @@ import {
   type AdminAccountRow,
 } from '../../adminApi';
 import { ApiError } from '../../api';
-import { zh } from '../../i18n/zh';
+import { useI18n } from '../../i18n';
 import { formatCreditsUnits, formatDateTime } from '../../utils/format';
 
 interface AdminAccountsTabProps {
@@ -16,6 +16,7 @@ interface AdminAccountsTabProps {
 }
 
 export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
+  const { locale, t } = useI18n();
   const [query, setQuery] = useState('');
   const [accounts, setAccounts] = useState<AdminAccountRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,18 +38,21 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
   const [adjustReason, setAdjustReason] = useState('');
   const [adjustSubmitting, setAdjustSubmitting] = useState(false);
 
-  const loadAccounts = useCallback(async (searchText: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const list = await getAdminAccounts(searchText.trim() || undefined);
-      setAccounts(list);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : zh.errors.unknown);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadAccounts = useCallback(
+    async (searchText: string) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const list = await getAdminAccounts(searchText.trim() || undefined);
+        setAccounts(list);
+      } catch (err) {
+        setError(err instanceof ApiError ? err.message : t.errors.unknown);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [t.errors.unknown],
+  );
 
   useEffect(() => {
     void loadAccounts('');
@@ -64,7 +68,7 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
     const accountId = grantAccountId.trim();
     const days = Number.parseInt(grantDays, 10);
     if (!accountId || !Number.isFinite(days) || days <= 0) {
-      setError(zh.errors.invalid_input);
+      setError(t.errors.invalid_input);
       return;
     }
 
@@ -73,11 +77,11 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
     setNotice(null);
     try {
       await grantAdminSubscription(accountId, grantPlan, days);
-      setNotice(zh.admin.accounts.grantSuccess);
+      setNotice(t.admin.accounts.grantSuccess);
       await loadAccounts(query);
       onChanged?.();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setGranting(false);
     }
@@ -96,7 +100,7 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
       const res = await getAdminAccountCredits(row.account.id);
       setCreditsData(res);
     } catch (err) {
-      setCreditsError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setCreditsError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setCreditsLoading(false);
     }
@@ -108,19 +112,19 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
     const parsedCredits = Number(adjustCreditsInput.trim());
     const units = Math.round(parsedCredits * 10);
     if (!Number.isFinite(parsedCredits) || units === 0 || Math.abs(units) > 100_000) {
-      setCreditsError(zh.errors.invalid_input);
+      setCreditsError(t.errors.invalid_input);
       return;
     }
     const reason = adjustReason.trim();
     if (!reason) {
-      setCreditsError(zh.errors.invalid_input);
+      setCreditsError(t.errors.invalid_input);
       return;
     }
     let expiresDays: number | undefined;
     if (units > 0 && adjustExpiresDays.trim()) {
       const d = Number.parseInt(adjustExpiresDays.trim(), 10);
       if (!Number.isFinite(d) || d <= 0) {
-        setCreditsError(zh.errors.invalid_input);
+        setCreditsError(t.errors.invalid_input);
         return;
       }
       expiresDays = d;
@@ -137,25 +141,28 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
       });
       const updated = await getAdminAccountCredits(creditsModalRow.account.id);
       setCreditsData(updated);
-      setCreditsNotice(zh.admin.accounts.adjustSuccess);
+      setCreditsNotice(t.admin.accounts.adjustSuccess);
       setAdjustCreditsInput('');
       setAdjustExpiresDays('');
       setAdjustReason('');
       onChanged?.();
     } catch (err) {
-      setCreditsError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setCreditsError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setAdjustSubmitting(false);
     }
   };
 
+  const lotSourcesMap = t.account.credits.lotSources as Record<string, string>;
+  const ledgerKindsMap = t.account.credits.ledgerKinds as Record<string, string>;
+
   return (
     <div className="stack-gap">
       <div className="card">
-        <h2 className="card-title">{zh.admin.accounts.grantTitle}</h2>
+        <h2 className="card-title">{t.admin.accounts.grantTitle}</h2>
         <form onSubmit={handleGrant} className="admin-form-grid">
           <div className="field">
-            <label htmlFor="admin-grant-account-id">{zh.admin.accounts.accountIdLabel}</label>
+            <label htmlFor="admin-grant-account-id">{t.admin.accounts.accountIdLabel}</label>
             <input
               id="admin-grant-account-id"
               className="input"
@@ -166,7 +173,7 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
             />
           </div>
           <div className="field">
-            <label htmlFor="admin-grant-plan">{zh.admin.accounts.planLabel}</label>
+            <label htmlFor="admin-grant-plan">{t.admin.accounts.planLabel}</label>
             <select
               id="admin-grant-plan"
               className="input"
@@ -178,7 +185,7 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
             </select>
           </div>
           <div className="field">
-            <label htmlFor="admin-grant-days">{zh.admin.accounts.daysLabel}</label>
+            <label htmlFor="admin-grant-days">{t.admin.accounts.daysLabel}</label>
             <input
               id="admin-grant-days"
               className="input"
@@ -192,7 +199,7 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
           </div>
           <div>
             <button type="submit" className="btn btn-primary" disabled={granting}>
-              {granting ? zh.admin.accounts.granting : zh.admin.accounts.grantBtn}
+              {granting ? t.admin.accounts.granting : t.admin.accounts.grantBtn}
             </button>
           </div>
         </form>
@@ -204,11 +211,11 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
             className="input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={zh.admin.accounts.searchPlaceholder}
-            aria-label={zh.admin.accounts.searchPlaceholder}
+            placeholder={t.admin.accounts.searchPlaceholder}
+            aria-label={t.admin.accounts.searchPlaceholder}
           />
           <button type="submit" className="btn btn-secondary" disabled={loading}>
-            {zh.admin.accounts.searchBtn}
+            {t.admin.accounts.searchBtn}
           </button>
         </form>
 
@@ -216,17 +223,17 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
         {notice && <div className="alert alert-success">{notice}</div>}
 
         {loading ? (
-          <p className="muted">...</p>
+          <p className="muted">{t.common.loadingDots}</p>
         ) : (
           <div className="orders-table-wrap">
             <table className="orders-table">
               <thead>
                 <tr>
-                  <th>{zh.admin.accounts.accountIdLabel}</th>
-                  <th>{zh.admin.accounts.identitiesLabel}</th>
-                  <th>{zh.admin.accounts.subLabel}</th>
-                  <th>{zh.admin.accounts.statsLabel}</th>
-                  <th>{zh.account.orders.action}</th>
+                  <th>{t.admin.accounts.accountIdLabel}</th>
+                  <th>{t.admin.accounts.identitiesLabel}</th>
+                  <th>{t.admin.accounts.subLabel}</th>
+                  <th>{t.admin.accounts.statsLabel}</th>
+                  <th>{t.account.orders.action}</th>
                 </tr>
               </thead>
               <tbody>
@@ -258,7 +265,9 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
                             <strong>{row.subscription.plan_code}</strong> ·{' '}
                             <span className="badge badge-info">{row.subscription.status}</span>
                           </div>
-                          <div className="muted">{formatDateTime(row.subscription.expires_at)}</div>
+                          <div className="muted">
+                            {formatDateTime(row.subscription.expires_at, locale)}
+                          </div>
                         </div>
                       ) : (
                         <span className="muted">—</span>
@@ -278,14 +287,14 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
                             setError(null);
                           }}
                         >
-                          {zh.admin.accounts.quickGrant}
+                          {t.admin.accounts.quickGrant}
                         </button>
                         <button
                           type="button"
                           className="btn btn-ghost btn-sm"
                           onClick={() => void openCreditsModal(row)}
                         >
-                          {zh.admin.accounts.creditsBtn}
+                          {t.admin.accounts.creditsBtn}
                         </button>
                       </div>
                     </td>
@@ -301,11 +310,11 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="modal modal-wide">
             <div className="modal-head">
-              <h3>{zh.admin.accounts.creditsModalTitle}</h3>
+              <h3>{t.admin.accounts.creditsModalTitle}</h3>
               <button
                 type="button"
                 className="modal-close"
-                aria-label={zh.account.refundModal.close}
+                aria-label={t.account.refundModal.close}
                 onClick={() => setCreditsModalRow(null)}
               >
                 ×
@@ -313,7 +322,7 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
             </div>
 
             <div className="kv-item" style={{ paddingTop: 0 }}>
-              <span className="kv-label">{zh.admin.accounts.accountIdLabel}</span>
+              <span className="kv-label">{t.admin.accounts.accountIdLabel}</span>
               <code className="kv-value">{creditsModalRow.account.id}</code>
             </div>
 
@@ -321,39 +330,39 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
             {creditsNotice && <div className="alert alert-success">{creditsNotice}</div>}
 
             {creditsLoading ? (
-              <p className="muted">...</p>
+              <p className="muted">{t.common.loadingDots}</p>
             ) : creditsData ? (
               <div className="stack-gap-sm">
                 <div className="credits-summary-grid">
                   <div className="credits-stat-card">
-                    <div className="credits-stat-label">{zh.account.credits.totalLabel}</div>
+                    <div className="credits-stat-label">{t.account.credits.totalLabel}</div>
                     <div className="credits-stat-value">
                       {formatCreditsUnits(creditsData.balance_units)}{' '}
-                      <span className="credits-stat-unit">{zh.account.credits.unitCredits}</span>
+                      <span className="credits-stat-unit">{t.account.credits.unitCredits}</span>
                     </div>
                   </div>
                   <div className="credits-stat-card">
-                    <div className="credits-stat-label">{zh.account.credits.bonusLabel}</div>
+                    <div className="credits-stat-label">{t.account.credits.bonusLabel}</div>
                     <div className="credits-stat-value">
                       {formatCreditsUnits(creditsData.bonus_units)}{' '}
-                      <span className="credits-stat-unit">{zh.account.credits.unitCredits}</span>
+                      <span className="credits-stat-unit">{t.account.credits.unitCredits}</span>
                     </div>
                   </div>
                   <div className="credits-stat-card">
-                    <div className="credits-stat-label">{zh.account.credits.purchasedLabel}</div>
+                    <div className="credits-stat-label">{t.account.credits.purchasedLabel}</div>
                     <div className="credits-stat-value">
                       {formatCreditsUnits(creditsData.purchased_units)}{' '}
-                      <span className="credits-stat-unit">{zh.account.credits.unitCredits}</span>
+                      <span className="credits-stat-unit">{t.account.credits.unitCredits}</span>
                     </div>
                   </div>
                 </div>
 
                 <form onSubmit={handleAdjustCredits} className="admin-subpanel stack-gap-sm">
-                  <strong>{zh.admin.accounts.adjustTitle}</strong>
+                  <strong>{t.admin.accounts.adjustTitle}</strong>
                   <div className="admin-form-grid">
                     <div className="field">
                       <label htmlFor="admin-adjust-credits">
-                        {zh.admin.accounts.adjustCreditsLabel}
+                        {t.admin.accounts.adjustCreditsLabel}
                       </label>
                       <input
                         id="admin-adjust-credits"
@@ -364,11 +373,11 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
                         onChange={(e) => setAdjustCreditsInput(e.target.value)}
                         required
                       />
-                      <span className="field-hint">{zh.admin.accounts.adjustCreditsHint}</span>
+                      <span className="field-hint">{t.admin.accounts.adjustCreditsHint}</span>
                     </div>
                     <div className="field">
                       <label htmlFor="admin-adjust-expires">
-                        {zh.admin.accounts.adjustExpiresLabel}
+                        {t.admin.accounts.adjustExpiresLabel}
                       </label>
                       <input
                         id="admin-adjust-expires"
@@ -383,13 +392,13 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
                   </div>
                   <div className="field">
                     <label htmlFor="admin-adjust-reason">
-                      {zh.admin.accounts.adjustReasonLabel}
+                      {t.admin.accounts.adjustReasonLabel}
                     </label>
                     <input
                       id="admin-adjust-reason"
                       className="input"
                       maxLength={200}
-                      placeholder={zh.admin.accounts.adjustReasonPlaceholder}
+                      placeholder={t.admin.accounts.adjustReasonPlaceholder}
                       value={adjustReason}
                       onChange={(e) => setAdjustReason(e.target.value)}
                       required
@@ -402,38 +411,36 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
                       disabled={adjustSubmitting}
                     >
                       {adjustSubmitting
-                        ? zh.admin.accounts.adjustSubmitting
-                        : zh.admin.accounts.adjustSubmit}
+                        ? t.admin.accounts.adjustSubmitting
+                        : t.admin.accounts.adjustSubmit}
                     </button>
                   </div>
                 </form>
 
                 <div>
-                  <strong style={{ fontSize: 13.5 }}>{zh.admin.accounts.lotsTitle}</strong>
+                  <strong style={{ fontSize: 13.5 }}>{t.admin.accounts.lotsTitle}</strong>
                   {(creditsData.lots ?? []).length === 0 ? (
-                    <p className="field-hint">{zh.account.credits.emptyLots}</p>
+                    <p className="field-hint">{t.account.credits.emptyLots}</p>
                   ) : (
                     <div className="orders-table-wrap" style={{ marginTop: 6 }}>
                       <table className="orders-table">
                         <thead>
                           <tr>
-                            <th>来源</th>
-                            <th>剩余 / 初始</th>
-                            <th>到期时间</th>
-                            <th>备注</th>
+                            <th>{t.account.credits.colSource}</th>
+                            <th>{t.account.credits.colRemainingInitial}</th>
+                            <th>{t.account.credits.colExpires}</th>
+                            <th>{t.account.credits.colNote}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(creditsData.lots ?? []).map((lot) => (
                             <tr key={lot.id}>
-                              <td>
-                                {zh.account.credits.lotSources[lot.source] ?? lot.source}
-                              </td>
+                              <td>{lotSourcesMap[lot.source] ?? lot.source}</td>
                               <td>
                                 {formatCreditsUnits(lot.remaining_units)} /{' '}
                                 {formatCreditsUnits(lot.initial_units)}
                               </td>
-                              <td>{formatDateTime(lot.expires_at)}</td>
+                              <td>{formatDateTime(lot.expires_at, locale)}</td>
                               <td>{lot.note || '—'}</td>
                             </tr>
                           ))}
@@ -444,29 +451,26 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
                 </div>
 
                 <div>
-                  <strong style={{ fontSize: 13.5 }}>{zh.admin.accounts.ledgerTitle}</strong>
+                  <strong style={{ fontSize: 13.5 }}>{t.admin.accounts.ledgerTitle}</strong>
                   {(creditsData.entries ?? []).length === 0 ? (
-                    <p className="field-hint">{zh.account.credits.emptyLedger}</p>
+                    <p className="field-hint">{t.account.credits.emptyLedger}</p>
                   ) : (
                     <div className="orders-table-wrap" style={{ marginTop: 6 }}>
                       <table className="orders-table">
                         <thead>
                           <tr>
-                            <th>时间</th>
-                            <th>类型</th>
-                            <th>变动</th>
-                            <th>结余</th>
-                            <th>说明</th>
+                            <th>{t.account.credits.colTime}</th>
+                            <th>{t.account.credits.colKind}</th>
+                            <th>{t.account.credits.colDelta}</th>
+                            <th>{t.account.credits.colBalance}</th>
+                            <th>{t.account.credits.colReason}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(creditsData.entries ?? []).map((entry) => (
                             <tr key={entry.id}>
-                              <td>{formatDateTime(entry.created_at)}</td>
-                              <td>
-                                {zh.account.credits.ledgerKinds[entry.entry_kind] ??
-                                  entry.entry_kind}
-                              </td>
+                              <td>{formatDateTime(entry.created_at, locale)}</td>
+                              <td>{ledgerKindsMap[entry.entry_kind] ?? entry.entry_kind}</td>
                               <td
                                 className={
                                   entry.delta_units >= 0

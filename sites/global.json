@@ -1,0 +1,15 @@
+{
+  "edition": "global",
+  "domain": "https://zeru.cc",
+  "defaultLocale": "en",
+  "brandName": "Zeru",
+  "supportEmail": "support@zeru.cc",
+  "peerSiteUrl": "https://zeru.zhuriver.com",
+  "showGitee": false,
+  "showIcp": false,
+  "smsEnabled": false,
+  "wechatEnabled": false,
+  "currency": "USD",
+  "minCredits": 100,
+  "githubReleasesUrl": "https://github.com/kingofhumen-hash/Zeru/releases"
+}

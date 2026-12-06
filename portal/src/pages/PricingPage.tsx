@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   getAccountMe,
@@ -11,70 +11,103 @@ import {
 } from '../api';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { PortalLayout } from '../components/PortalLayout';
-import { zh } from '../i18n/zh';
+import { useI18n } from '../i18n';
+import type { ZhDictionary } from '../i18n/zh';
+import { BUILD_IS_GLOBAL, type SiteConfig } from '../siteConfig';
 import { formatBytes, formatMoney } from '../utils/format';
 
-const FALLBACK_PLANS: Record<string, CheckoutPlan> = {
-  pro_perpetual: {
-    plan_code: 'pro_perpetual',
-    kind: 'perpetual_license',
-    title: zh.pricing.perpetualTier.name,
-    amount_minor: 9800,
-    currency: 'CNY',
-    period_days: null,
-  },
-  cloud_monthly: {
-    plan_code: 'cloud_monthly',
-    kind: 'cloud_subscription',
-    title: '泽录云同步订阅（月付）',
-    amount_minor: 900,
-    currency: 'CNY',
-    period_days: 31,
-    quota_bytes: 5368709120,
-    max_sync_devices: 10,
-  },
-  cloud_yearly: {
-    plan_code: 'cloud_yearly',
-    kind: 'cloud_subscription',
-    title: '泽录云同步订阅（年付）',
-    amount_minor: 9000,
-    currency: 'CNY',
-    period_days: 366,
-    quota_bytes: 5368709120,
-    max_sync_devices: 10,
-  },
-};
+function buildFallbackPlans(
+  isGlobal: boolean,
+  currency: string,
+  t: ZhDictionary,
+): Record<string, CheckoutPlan> {
+  return {
+    pro_perpetual: {
+      plan_code: 'pro_perpetual',
+      kind: 'perpetual_license',
+      title: t.pricing.perpetualTier.name,
+      amount_minor: isGlobal ? 3999 : 9800,
+      currency,
+      period_days: null,
+    },
+    cloud_monthly: {
+      plan_code: 'cloud_monthly',
+      kind: 'cloud_subscription',
+      title: t.pricing.cloudTier.monthlyPlanTitle,
+      amount_minor: isGlobal ? 399 : 900,
+      currency,
+      period_days: 31,
+      quota_bytes: 5368709120,
+      max_sync_devices: 10,
+    },
+    cloud_yearly: {
+      plan_code: 'cloud_yearly',
+      kind: 'cloud_subscription',
+      title: t.pricing.cloudTier.yearlyPlanTitle,
+      amount_minor: isGlobal ? 2999 : 9000,
+      currency,
+      period_days: 366,
+      quota_bytes: 5368709120,
+      max_sync_devices: 10,
+    },
+  };
+}
 
-const FALLBACK_CREDITS_PRICING: CreditsPricingResponse = {
-  units_per_credit: 10,
-  channels: {
-    email: { units: 5, credits: 0.5 },
-    sms: { units: 15, credits: 1.5 },
-  },
-  bonus_units_per_cycle: 200,
-  price_minor: 10,
-  price_minor_subscriber: 9,
-  presets: [50, 100, 200, 500],
-  min_credits: 10,
-  max_credits: 10000,
-  purchased_ttl_days: 365,
-  low_balance_units: 30,
-  subscriber_discount: false,
-};
+function buildFallbackCreditsPricing(isGlobal: boolean, site: SiteConfig): CreditsPricingResponse {
+  if (isGlobal) {
+    return {
+      units_per_credit: 10,
+      channels: {
+        email: { units: 5, credits: 0.5 },
+        sms: { units: 15, credits: 1.5 },
+      },
+      bonus_units_per_cycle: 200,
+      price_minor: 5,
+      price_minor_subscriber: 5,
+      presets: [100, 200, 500, 1000],
+      min_credits: site.minCredits || 100,
+      max_credits: 10000,
+      purchased_ttl_days: 365,
+      low_balance_units: 30,
+      subscriber_discount: false,
+    };
+  }
+  return {
+    units_per_credit: 10,
+    channels: {
+      email: { units: 5, credits: 0.5 },
+      sms: { units: 15, credits: 1.5 },
+    },
+    bonus_units_per_cycle: 200,
+    price_minor: 10,
+    price_minor_subscriber: 9,
+    presets: [50, 100, 200, 500],
+    min_credits: site.minCredits || 10,
+    max_credits: 10000,
+    purchased_ttl_days: 365,
+    low_balance_units: 30,
+    subscriber_discount: false,
+  };
+}
 
 export function PricingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { locale, t, site } = useI18n();
+  const isDefaultGlobal = BUILD_IS_GLOBAL || site.edition === 'global';
+
   const [account, setAccount] = useState<AccountProfile | null>(null);
   const [isActiveSubscriber, setIsActiveSubscriber] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [config, setConfig] = useState<CheckoutConfigResponse | null>(null);
-  const [creditsPricing, setCreditsPricing] = useState<CreditsPricingResponse>(
-    FALLBACK_CREDITS_PRICING,
+  const [creditsPricing, setCreditsPricing] = useState<CreditsPricingResponse>(() =>
+    buildFallbackCreditsPricing(isDefaultGlobal, site),
   );
-  const [selectedCreditsInput, setSelectedCreditsInput] = useState<string>('100');
+  const creditsPricingLoadedRef = useRef(false);
+  const [selectedCreditsInput, setSelectedCreditsInput] = useState<string>(() =>
+    String(isDefaultGlobal ? site.minCredits : 100),
+  );
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [checkoutPlan, setCheckoutPlan] = useState<CheckoutPlan | null>(null);
-  // 只有等到配置与账号都落定（成功或失败）后才消费深链参数，避免先用兜底价再跳价。
   const [initialLoadDone, setInitialLoadDone] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -84,8 +117,12 @@ export function PricingPage() {
         getAccountMe(),
         getCreditsPricing(),
       ]);
+      let cfgGlobal = isDefaultGlobal;
       if (cfgRes.status === 'fulfilled') {
         setConfig(cfgRes.value);
+        if (cfgRes.value.edition === 'global') {
+          cfgGlobal = true;
+        }
       }
       let activeSub = false;
       if (meRes.status === 'fulfilled') {
@@ -98,38 +135,61 @@ export function PricingPage() {
       }
       if (creditsRes.status === 'fulfilled') {
         setCreditsPricing(creditsRes.value);
+        creditsPricingLoadedRef.current = true;
         activeSub = Boolean(creditsRes.value.subscriber_discount) || activeSub;
+        if (creditsRes.value.min_credits > (isDefaultGlobal ? site.minCredits : 100)) {
+          setSelectedCreditsInput(String(creditsRes.value.min_credits));
+        }
+      } else if (cfgGlobal && !creditsPricingLoadedRef.current) {
+        const nextFallback = buildFallbackCreditsPricing(true, site);
+        setCreditsPricing(nextFallback);
+        setSelectedCreditsInput(
+          String(
+            cfgRes.status === 'fulfilled' && cfgRes.value.min_credit_purchase
+              ? cfgRes.value.min_credit_purchase
+              : nextFallback.min_credits,
+          ),
+        );
       }
       setIsActiveSubscriber(activeSub);
     } finally {
       setInitialLoadDone(true);
     }
-  }, []);
+  }, [isDefaultGlobal, site]);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
 
+  const isGlobalEdition = isDefaultGlobal || config?.edition === 'global';
+  const activeCurrency = config?.currency || site.currency;
+  const smsEnabled = !BUILD_IS_GLOBAL
+    ? config?.enabled_notify_channels
+      ? config.enabled_notify_channels.includes('sms')
+      : site.smsEnabled && !isGlobalEdition
+    : false;
+  const minCredits =
+    config?.min_credit_purchase ?? creditsPricing.min_credits ?? site.minCredits;
+  const maxCredits = creditsPricing.max_credits ?? 10000;
+
   const plansByCode = useMemo(() => {
-    const map: Record<string, CheckoutPlan> = { ...FALLBACK_PLANS };
+    const map = buildFallbackPlans(isGlobalEdition, activeCurrency, t);
     if (config?.amount_minor && config.amount_minor > 0) {
       map.pro_perpetual = {
         ...map.pro_perpetual,
         amount_minor: config.amount_minor,
-        currency: config.currency || 'CNY',
+        currency: config.currency || activeCurrency,
       };
     }
     for (const p of config?.plans ?? []) {
       map[p.plan_code] = p;
     }
     return map;
-  }, [config]);
+  }, [activeCurrency, config, isGlobalEdition, t]);
 
   const perpetualPlan = plansByCode.pro_perpetual;
   const activeCloudPlan =
-    billingCycle === 'monthly'
-      ? plansByCode.cloud_monthly
-      : plansByCode.cloud_yearly;
+    billingCycle === 'monthly' ? plansByCode.cloud_monthly : plansByCode.cloud_yearly;
 
   const buildCreditPackPlan = useCallback(
     (credits: number): CheckoutPlan => {
@@ -139,19 +199,23 @@ export function PricingPage() {
       return {
         plan_code: 'credit_pack',
         kind: 'credit_pack',
-        title: `泽录积分充值（${credits} ${zh.pricing.credits.unitCredits}）`,
+        title: t.pricing.credits.packTitle(credits),
         amount_minor: credits * unitMinor,
-        currency: 'CNY',
+        currency: activeCurrency,
         period_days: null,
         credits,
       };
     },
-    [creditsPricing.price_minor, creditsPricing.price_minor_subscriber, isActiveSubscriber],
+    [
+      activeCurrency,
+      creditsPricing.price_minor,
+      creditsPricing.price_minor_subscriber,
+      isActiveSubscriber,
+      t.pricing.credits,
+    ],
   );
 
-  // 官网首页与桌面端的「购买买断授权 / 开通云同步订阅 / 续费 / 充值积分」按钮会带上
-  // ?plan=<plan_code>：直接弹出「确认订单与支付」，省掉在定价页上再点一次 CTA。
-  // 参数消费后即从地址栏移除，关闭弹窗或刷新页面不会重复弹出。
+  // Consume deep-link ?plan=<plan_code> once initial config & auth settle
   useEffect(() => {
     if (!initialLoadDone) return;
     const requestedPlanCode = (searchParams.get('plan') ?? '').trim();
@@ -164,13 +228,12 @@ export function PricingPage() {
     setSearchParams(next, { replace: true });
 
     if (requestedPlanCode === 'credit_pack') {
-      const parsed = requestedCreditsRaw ? Number(requestedCreditsRaw) : 100;
+      const defaultPreset = minCredits > 100 ? minCredits : 100;
+      const parsed = requestedCreditsRaw ? Number(requestedCreditsRaw) : defaultPreset;
       const clamped =
-        Number.isInteger(parsed) &&
-        parsed >= creditsPricing.min_credits &&
-        parsed <= creditsPricing.max_credits
+        Number.isInteger(parsed) && parsed >= minCredits && parsed <= maxCredits
           ? parsed
-          : 100;
+          : defaultPreset;
       setSelectedCreditsInput(String(clamped));
       setCheckoutPlan(buildCreditPackPlan(clamped));
       return;
@@ -184,9 +247,9 @@ export function PricingPage() {
     setCheckoutPlan(requestedPlan);
   }, [
     buildCreditPackPlan,
-    creditsPricing.max_credits,
-    creditsPricing.min_credits,
     initialLoadDone,
+    maxCredits,
+    minCredits,
     plansByCode,
     searchParams,
     setSearchParams,
@@ -197,8 +260,8 @@ export function PricingPage() {
     selectedCreditsInput.trim().length > 0 &&
     /^\d+$/.test(selectedCreditsInput.trim()) &&
     Number.isInteger(parsedCustomCredits) &&
-    parsedCustomCredits >= creditsPricing.min_credits &&
-    parsedCustomCredits <= creditsPricing.max_credits;
+    parsedCustomCredits >= minCredits &&
+    parsedCustomCredits <= maxCredits;
   const activeUnitMinor = isActiveSubscriber
     ? creditsPricing.price_minor_subscriber
     : creditsPricing.price_minor;
@@ -212,6 +275,34 @@ export function PricingPage() {
     : '5 GB';
   const cloudDevicesText = activeCloudPlan.max_sync_devices ?? 10;
 
+  const homeDownloadHref =
+    site.edition === 'global'
+      ? locale === 'zh-CN'
+        ? '/zh/#download'
+        : '/#download'
+      : locale === 'en'
+        ? '/en/#download'
+        : '/#download';
+
+  const unitPriceFormatted = formatMoney(activeUnitMinor, activeCurrency);
+  const stdUnitPriceFormatted = formatMoney(creditsPricing.price_minor, activeCurrency);
+
+  const rangeErrorText =
+    minCredits === 10 && maxCredits === 10000
+      ? t.pricing.credits.customRangeError
+      : t.pricing.credits.customRangeErrorDynamic(minCredits, maxCredits);
+
+  const rangePlaceholderText =
+    minCredits === 10 && maxCredits === 10000
+      ? t.pricing.credits.customPlaceholder
+      : t.pricing.credits.customPlaceholderRange(minCredits, maxCredits);
+
+  const crossRegionNotice = isGlobalEdition
+    ? t.siteEdition.crossRegionToCn
+    : t.siteEdition.crossRegionToGlobal;
+  const peerUrl = isGlobalEdition ? site.cnDomain : site.globalDomain;
+  const peerLabel = isGlobalEdition ? t.siteEdition.goCnLabel : t.siteEdition.goGlobalLabel;
+
   return (
     <PortalLayout
       account={account}
@@ -223,168 +314,196 @@ export function PricingPage() {
     >
       <div className="wrap">
         <div className="page-head center">
-          <p className="kicker">{zh.pricing.kicker}</p>
-          <h1>{zh.pricing.title}</h1>
-          <p className="page-sub">{zh.pricing.subtitle}</p>
+          <div style={{ marginBottom: 10 }}>
+            <span className="badge badge-accent">
+              {isGlobalEdition ? t.siteEdition.globalBadge : t.siteEdition.cnBadge}
+            </span>
+          </div>
+          <p className="kicker">{t.pricing.kicker}</p>
+          <h1>{t.pricing.title}</h1>
+          <p className="page-sub">{t.pricing.subtitle}</p>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <div className="billing-switch" role="group" aria-label="计费周期切换">
+          <div className="billing-switch" role="group" aria-label={t.pricing.billingSwitchAria}>
             <button
               type="button"
               className={billingCycle === 'monthly' ? 'active' : undefined}
               onClick={() => setBillingCycle('monthly')}
             >
-              {zh.pricing.billingMonthly}
+              {t.pricing.billingMonthly}
             </button>
             <button
               type="button"
               className={billingCycle === 'yearly' ? 'active' : undefined}
               onClick={() => setBillingCycle('yearly')}
             >
-              {zh.pricing.billingYearly}
+              {t.pricing.billingYearly}
             </button>
           </div>
         </div>
 
         <div className="pricing-grid">
-          {/* 1. 免费本地版 */}
+          {/* 1. Free Local */}
           <article className="tier-card">
             <div>
-              <span className="badge badge-neutral">{zh.pricing.freeTier.badge}</span>
+              <span className="badge badge-neutral">{t.pricing.freeTier.badge}</span>
             </div>
             <div>
-              <h2 className="card-title">{zh.pricing.freeTier.name}</h2>
+              <h2 className="card-title">{t.pricing.freeTier.name}</h2>
               <div className="tier-price-row">
-                <span className="tier-price">{zh.pricing.freeTier.price}</span>
-                <span className="tier-period">{zh.pricing.freeTier.period}</span>
+                <span className="tier-price">{formatMoney(0, activeCurrency)}</span>
+                <span className="tier-period">{t.pricing.freeTier.period}</span>
               </div>
-              <p className="card-desc">{zh.pricing.freeTier.desc}</p>
+              <p className="card-desc">{t.pricing.freeTier.desc}</p>
             </div>
             <ul className="tier-features">
-              {zh.pricing.freeTier.features.map((feat) => (
+              {t.pricing.freeTier.features.map((feat) => (
                 <li key={feat}>
                   <span className="dot-check">✓</span>
                   <span>{feat}</span>
                 </li>
               ))}
             </ul>
-            <a className="btn btn-ghost btn-block" href="/#download">
-              {zh.pricing.freeTier.cta}
+            <a className="btn btn-ghost btn-block" href={homeDownloadHref}>
+              {t.pricing.freeTier.cta}
             </a>
           </article>
 
-          {/* 2. Zeru Pro 买断版 */}
+          {/* 2. Perpetual License */}
           <article className="tier-card">
             <div>
-              <span className="badge badge-accent">{zh.pricing.perpetualTier.badge}</span>
+              <span className="badge badge-accent">{t.pricing.perpetualTier.badge}</span>
             </div>
             <div>
-              <h2 className="card-title">{perpetualPlan.title || zh.pricing.perpetualTier.name}</h2>
+              <h2 className="card-title">{perpetualPlan.title || t.pricing.perpetualTier.name}</h2>
               <div className="tier-price-row">
                 <span className="tier-price">
                   {formatMoney(perpetualPlan.amount_minor, perpetualPlan.currency)}
                 </span>
-                <span className="tier-period">{zh.pricing.oneTime}</span>
+                <span className="tier-period">{t.pricing.oneTime}</span>
               </div>
-              <p className="card-desc">{zh.pricing.perpetualTier.desc}</p>
+              <p className="card-desc">{t.pricing.perpetualTier.desc}</p>
             </div>
             <ul className="tier-features">
-              {zh.pricing.perpetualTier.features.map((feat) => (
+              {t.pricing.perpetualTier.features.map((feat) => (
                 <li key={feat}>
                   <span className="dot-check">✓</span>
                   <span>{feat}</span>
                 </li>
               ))}
             </ul>
-            <p className="tier-note">{zh.pricing.perpetualTier.aiApiHint}</p>
+            <p className="tier-note">{t.pricing.perpetualTier.aiApiHint}</p>
             <button
               type="button"
               className="btn btn-ghost btn-block"
               onClick={() => setCheckoutPlan(perpetualPlan)}
             >
-              {zh.pricing.perpetualTier.cta}
+              {t.pricing.perpetualTier.cta}
             </button>
           </article>
 
-          {/* 3. 泽录云同步订阅 */}
+          {/* 3. Cloud Subscription */}
           <article className="tier-card featured">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span className="badge badge-accent">{zh.pricing.cloudTier.badge}</span>
+              <span className="badge badge-accent">{t.pricing.cloudTier.badge}</span>
               {billingCycle === 'yearly' && (
-                <span className="badge badge-success">{zh.pricing.cloudTier.yearlyBadge}</span>
+                <span className="badge badge-success">
+                  {isGlobalEdition ? t.pricing.cloudTier.yearlyBadgeGlobal : t.pricing.cloudTier.yearlyBadge}
+                </span>
               )}
             </div>
             <div>
-              <h2 className="card-title">{zh.pricing.cloudTier.name}</h2>
+              <h2 className="card-title">{t.pricing.cloudTier.name}</h2>
               <div className="tier-price-row">
                 <span className="tier-price">
                   {formatMoney(activeCloudPlan.amount_minor, activeCloudPlan.currency)}
                 </span>
                 <span className="tier-period">
-                  {billingCycle === 'monthly' ? zh.pricing.perMonth : zh.pricing.perYear}
+                  {billingCycle === 'monthly' ? t.pricing.perMonth : t.pricing.perYear}
                 </span>
               </div>
-              <p className="card-desc">{zh.pricing.cloudTier.desc}</p>
+              <p className="card-desc">{t.pricing.cloudTier.desc}</p>
             </div>
             <ul className="tier-features">
               <li>
                 <span className="dot-check">✓</span>
-                <span>官方托管多端实时云同步，告别繁琐配置</span>
+                <span>{t.pricing.cloudTier.featureSync}</span>
+              </li>
+              <li>
+                <span className="dot-check">✓</span>
+                <span>{t.pricing.cloudTier.featureQuota(cloudQuotaText, cloudDevicesText)}</span>
               </li>
               <li>
                 <span className="dot-check">✓</span>
                 <span>
-                  {cloudQuotaText} 官方云端空间配额 · 最多 {cloudDevicesText} 台同步设备
+                  {isGlobalEdition || creditsPricing.price_minor_subscriber >= creditsPricing.price_minor
+                    ? t.pricing.cloudTier.featureCreditsGlobal
+                    : t.pricing.cloudTier.featureCredits}
                 </span>
               </li>
               <li>
                 <span className="dot-check">✓</span>
-                <span>每月赠送 20 泽录积分（当期有效），单独购买积分享 9 折优惠</span>
+                <span>{t.pricing.cloudTier.featureProAi}</span>
               </li>
               <li>
                 <span className="dot-check">✓</span>
-                <span>订阅期内完整包含全套 Pro AI 权益（接入在线大模型的 AI 助手、定时 AI 工作流与 Agent 语义能力，不影响已有买断授权）</span>
-              </li>
-              <li>
-                <span className="dot-check">✓</span>
-                <span>24 小时冷静期全额退，超期按剩余整天折算退款；到期享 7 天宽限期，冻结态数据至少保留 90 天</span>
+                <span>
+                  {isGlobalEdition ? t.pricing.cloudTier.featurePolicyGlobal : t.pricing.cloudTier.featurePolicy}
+                </span>
               </li>
             </ul>
-            <p className="tier-note">{zh.pricing.cloudTier.aiApiHint}</p>
+            <p className="tier-note">{t.pricing.cloudTier.aiApiHint}</p>
             <button
               type="button"
               className="btn btn-primary btn-block"
               onClick={() => setCheckoutPlan(activeCloudPlan)}
             >
-              {zh.pricing.cloudTier.cta}
+              {t.pricing.cloudTier.cta}
             </button>
           </article>
         </div>
 
-        {/* 泽录积分充值 */}
-        <section id="credits" className="card credits-section" aria-label={zh.pricing.credits.title}>
+        {/* Zeru Credits */}
+        <section id="credits" className="card credits-section" aria-label={t.pricing.credits.title}>
           <div className="credits-head">
             <div>
-              <p className="kicker">{zh.pricing.credits.kicker}</p>
-              <h2 className="card-title">{zh.pricing.credits.title}</h2>
-              <p className="card-desc">{zh.pricing.credits.subtitle}</p>
+              <p className="kicker">{t.pricing.credits.kicker}</p>
+              <h2 className="card-title">{t.pricing.credits.title}</h2>
+              <p className="card-desc">
+                {smsEnabled ? t.pricing.credits.subtitle : t.pricing.credits.subtitleEmailOnly}
+              </p>
             </div>
             <div className="credits-rate-box">
-              {isActiveSubscriber ? (
-                <span className="badge badge-success">{zh.pricing.credits.subscriberDiscountBadge}</span>
+              {isActiveSubscriber &&
+              creditsPricing.price_minor_subscriber < creditsPricing.price_minor ? (
+                <span className="badge badge-success">
+                  {!isGlobalEdition && activeUnitMinor === 9 && activeCurrency === 'CNY'
+                    ? t.pricing.credits.subscriberDiscountBadge
+                    : t.pricing.credits.subscriberDiscountText(unitPriceFormatted)}
+                </span>
               ) : (
-                <span className="badge badge-neutral">{zh.pricing.credits.standardRateHint}</span>
+                <span className="badge badge-neutral">
+                  {creditsPricing.price_minor_subscriber >= creditsPricing.price_minor
+                    ? t.pricing.credits.standardRateNoDiscountText(stdUnitPriceFormatted)
+                    : !isGlobalEdition &&
+                        creditsPricing.price_minor === 10 &&
+                        activeCurrency === 'CNY'
+                      ? t.pricing.credits.standardRateHint
+                      : t.pricing.credits.standardRateText(stdUnitPriceFormatted)}
+                </span>
               )}
               <p className="field-hint" style={{ marginTop: 6 }}>
-                {zh.pricing.credits.channelCostSummary}
+                {smsEnabled
+                  ? t.pricing.credits.channelCostSummary
+                  : t.pricing.credits.channelCostEmailOnly}
               </p>
             </div>
           </div>
 
           <div className="credits-body">
             <div>
-              <p className="credits-label">{zh.pricing.credits.presetLabel}</p>
+              <p className="credits-label">{t.pricing.credits.presetLabel}</p>
               <div className="credits-presets">
                 {creditsPricing.presets.map((preset) => {
                   const selected = isCustomCreditsValid && parsedCustomCredits === preset;
@@ -398,12 +517,14 @@ export function PricingPage() {
                       onClick={() => setSelectedCreditsInput(String(preset))}
                     >
                       <span className="preset-credits">
-                        {preset} {zh.pricing.credits.unitCredits}
+                        {preset} {t.pricing.credits.unitCredits}
                       </span>
                       <span className="preset-price">
-                        <span>{formatMoney(finalMinor, 'CNY')}</span>
+                        <span>{formatMoney(finalMinor, activeCurrency)}</span>
                         {isActiveSubscriber && finalMinor < origMinor && (
-                          <span className="price-strike">{formatMoney(origMinor, 'CNY')}</span>
+                          <span className="price-strike">
+                            {formatMoney(origMinor, activeCurrency)}
+                          </span>
                         )}
                       </span>
                     </button>
@@ -414,37 +535,39 @@ export function PricingPage() {
 
             <div className="credits-custom-row">
               <div className="field" style={{ flex: 1 }}>
-                <label htmlFor="custom-credits-input">{zh.pricing.credits.customLabel}</label>
+                <label htmlFor="custom-credits-input">{t.pricing.credits.customLabel}</label>
                 <input
                   id="custom-credits-input"
                   className="input mono"
                   type="number"
-                  min={creditsPricing.min_credits}
-                  max={creditsPricing.max_credits}
+                  min={minCredits}
+                  max={maxCredits}
                   step={1}
-                  placeholder={zh.pricing.credits.customPlaceholder}
+                  placeholder={rangePlaceholderText}
                   value={selectedCreditsInput}
                   onChange={(e) => setSelectedCreditsInput(e.target.value)}
                 />
                 {!isCustomCreditsValid && (
                   <span className="field-hint" style={{ color: 'var(--danger-ink)' }}>
-                    {zh.pricing.credits.customRangeError}
+                    {rangeErrorText}
                   </span>
                 )}
               </div>
 
               <div className="credits-checkout-summary">
                 <div className="credits-total-price">
-                  <span className="field-hint">{zh.pricing.checkout.amountLabel}</span>
+                  <span className="field-hint">{t.pricing.checkout.amountLabel}</span>
                   <div className="credits-price-display">
                     <strong>
-                      {isCustomCreditsValid ? formatMoney(creditsPayableMinor, 'CNY') : '—'}
+                      {isCustomCreditsValid
+                        ? formatMoney(creditsPayableMinor, activeCurrency)
+                        : '—'}
                     </strong>
                     {isCustomCreditsValid &&
                       isActiveSubscriber &&
                       creditsPayableMinor < creditsOriginalMinor && (
                         <span className="price-strike">
-                          {formatMoney(creditsOriginalMinor, 'CNY')}
+                          {formatMoney(creditsOriginalMinor, activeCurrency)}
                         </span>
                       )}
                   </div>
@@ -459,22 +582,28 @@ export function PricingPage() {
                     }
                   }}
                 >
-                  {zh.pricing.credits.buyCta}
+                  {t.pricing.credits.buyCta}
                 </button>
               </div>
             </div>
 
             <p className="field-hint">
-              {zh.pricing.credits.validityNote}
-              {!account ? ` · ${zh.pricing.credits.loginRequiredHint}` : ''}
+              {t.pricing.credits.validityNote}
+              {!account ? ` · ${t.pricing.credits.loginRequiredHint}` : ''}
             </p>
           </div>
         </section>
 
-        {/* 分层隐私保护说明 */}
-        <section className="privacy-banner" aria-label={zh.pricing.privacyBanner.title}>
-          <h3>{zh.pricing.privacyBanner.title}</h3>
-          <p>{zh.pricing.privacyBanner.body}</p>
+        {/* Cross-region isolation notice */}
+        <section className="privacy-banner" aria-label={t.pricing.privacyBanner.title}>
+          <h3>{t.pricing.privacyBanner.title}</h3>
+          <p>{t.pricing.privacyBanner.body}</p>
+          <p style={{ marginTop: 6 }}>
+            {crossRegionNotice}{' '}
+            <a href={peerUrl} rel="noopener" style={{ fontWeight: 600 }}>
+              {peerLabel} →
+            </a>
+          </p>
         </section>
       </div>
 

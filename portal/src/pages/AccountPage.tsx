@@ -16,6 +16,7 @@ import {
   unbindIdentity,
   wechatLoginUrl,
   type AccountMeResponse,
+  type CheckoutConfigResponse,
   type CreditLedgerEntry,
   type CreditsBalanceResponse,
   type NotifyDeliveryItem,
@@ -27,43 +28,50 @@ import { CreditsSection } from '../components/CreditsSection';
 import { NotifyTargetsSection } from '../components/NotifyTargetsSection';
 import { PortalLayout } from '../components/PortalLayout';
 import { RefundModal } from '../components/RefundModal';
-import { zh } from '../i18n/zh';
+import { useI18n } from '../i18n';
+import type { ZhDictionary } from '../i18n/zh';
+import { BUILD_IS_GLOBAL } from '../siteConfig';
 import { formatBytes, formatCreditsUnits, formatDateTime, formatMoney } from '../utils/format';
 
-function subscriptionStatusBadge(status?: string | null) {
+function subscriptionStatusBadge(
+  status: string | null | undefined,
+  labels: ZhDictionary['account']['subscription']['statusLabels'],
+) {
   switch (status) {
     case 'active':
-      return { label: zh.account.subscription.statusLabels.active, cls: 'badge-success' };
+      return { label: labels.active, cls: 'badge-success' };
     case 'grace':
-      return { label: zh.account.subscription.statusLabels.grace, cls: 'badge-warn' };
+      return { label: labels.grace, cls: 'badge-warn' };
     case 'frozen':
-      return { label: zh.account.subscription.statusLabels.frozen, cls: 'badge-danger' };
+      return { label: labels.frozen, cls: 'badge-danger' };
     case 'canceled':
-      return { label: zh.account.subscription.statusLabels.canceled, cls: 'badge-neutral' };
+      return { label: labels.canceled, cls: 'badge-neutral' };
     default:
-      return { label: zh.account.subscription.statusLabels.none, cls: 'badge-neutral' };
+      return { label: labels.none, cls: 'badge-neutral' };
   }
 }
 
 export function AccountPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { locale, t, site } = useI18n();
 
   const bindErrorParam = searchParams.get('bind_error');
 
   const [loading, setLoading] = useState(true);
   const [me, setMe] = useState<AccountMeResponse | null>(null);
   const [orders, setOrders] = useState<OrderHistoryItem[]>([]);
+  const [checkoutConfig, setCheckoutConfig] = useState<CheckoutConfigResponse | null>(null);
   const [creditsBalance, setCreditsBalance] = useState<CreditsBalanceResponse | null>(null);
   const [creditsLedger, setCreditsLedger] = useState<CreditLedgerEntry[]>([]);
   const [notifyTargets, setNotifyTargets] = useState<NotifyTargetsResponse | null>(null);
   const [notifyDeliveries, setNotifyDeliveries] = useState<NotifyDeliveryItem[]>([]);
   const [creditsLoading, setCreditsLoading] = useState(false);
-  const [wechatEnabled, setWechatEnabled] = useState(true);
+  const [wechatEnabled, setWechatEnabled] = useState(site.wechatEnabled);
 
   const [alert, setAlert] = useState<{ kind: 'error' | 'success'; text: string } | null>(
     bindErrorParam
-      ? { kind: 'error', text: mapErrorCodeToMessage(bindErrorParam) }
+      ? { kind: 'error', text: mapErrorCodeToMessage(bindErrorParam, null, locale) }
       : null,
   );
 
@@ -98,7 +106,7 @@ export function AccountPage() {
         }
         setAlert({
           kind: 'error',
-          text: err instanceof ApiError ? err.message : zh.errors.unknown,
+          text: err instanceof ApiError ? err.message : t.errors.unknown,
         });
         setLoading(false);
         return;
@@ -108,8 +116,11 @@ export function AccountPage() {
       if (ordersRes.status === 'fulfilled') {
         setOrders(ordersRes.value);
       }
-      if (cfgRes.status === 'fulfilled' && cfgRes.value.wechat_login_enabled === false) {
-        setWechatEnabled(false);
+      if (cfgRes.status === 'fulfilled') {
+        setCheckoutConfig(cfgRes.value);
+        if (cfgRes.value.wechat_login_enabled === false || cfgRes.value.edition === 'global') {
+          setWechatEnabled(false);
+        }
       }
       if (balRes.status === 'fulfilled') {
         setCreditsBalance(balRes.value);
@@ -126,7 +137,7 @@ export function AccountPage() {
     } finally {
       setLoading(false);
     }
-  }, [navigate]);
+  }, [navigate, t.errors.unknown]);
 
   const refreshCredits = useCallback(async () => {
     setCreditsLoading(true);
@@ -175,7 +186,7 @@ export function AccountPage() {
   async function handleSendBindOtp() {
     const trimmed = bindEmail.trim();
     if (!trimmed || !trimmed.includes('@')) {
-      setAlert({ kind: 'error', text: zh.errors.invalid_email });
+      setAlert({ kind: 'error', text: t.errors.invalid_email });
       return;
     }
     setAlert(null);
@@ -186,7 +197,7 @@ export function AccountPage() {
     } catch (err) {
       setAlert({
         kind: 'error',
-        text: err instanceof ApiError ? err.message : zh.errors.unknown,
+        text: err instanceof ApiError ? err.message : t.errors.unknown,
       });
     } finally {
       setSendingBindOtp(false);
@@ -198,11 +209,11 @@ export function AccountPage() {
     const trimmedEmail = bindEmail.trim();
     const trimmedCode = bindCode.trim();
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      setAlert({ kind: 'error', text: zh.errors.invalid_email });
+      setAlert({ kind: 'error', text: t.errors.invalid_email });
       return;
     }
     if (!/^\d{6}$/.test(trimmedCode)) {
-      setAlert({ kind: 'error', text: zh.errors.otp_invalid_or_expired });
+      setAlert({ kind: 'error', text: t.errors.otp_invalid_or_expired });
       return;
     }
     setAlert(null);
@@ -213,12 +224,12 @@ export function AccountPage() {
       setBindEmail('');
       setBindCode('');
       setBindCooldown(0);
-      setAlert({ kind: 'success', text: zh.account.identities.bindSuccess });
+      setAlert({ kind: 'success', text: t.account.identities.bindSuccess });
       await loadAccount();
     } catch (err) {
       setAlert({
         kind: 'error',
-        text: err instanceof ApiError ? err.message : zh.errors.unknown,
+        text: err instanceof ApiError ? err.message : t.errors.unknown,
       });
     } finally {
       setConfirmingBind(false);
@@ -230,12 +241,12 @@ export function AccountPage() {
     setUnbindingProvider(provider);
     try {
       await unbindIdentity(provider);
-      setAlert({ kind: 'success', text: zh.account.identities.unbindSuccess });
+      setAlert({ kind: 'success', text: t.account.identities.unbindSuccess });
       await loadAccount();
     } catch (err) {
       setAlert({
         kind: 'error',
-        text: err instanceof ApiError ? err.message : zh.errors.unknown,
+        text: err instanceof ApiError ? err.message : t.errors.unknown,
       });
     } finally {
       setUnbindingProvider(null);
@@ -248,8 +259,8 @@ export function AccountPage() {
       kind: 'success',
       text:
         result.status === 'processing'
-          ? zh.account.orders.refundProcessingBanner
-          : zh.account.orders.refundSuccessBanner,
+          ? t.account.orders.refundProcessingBanner
+          : t.account.orders.refundSuccessBanner,
     });
     await loadAccount();
   }
@@ -260,13 +271,29 @@ export function AccountPage() {
   const emailIdentity = identities.find((i) => i.provider === 'email');
   const canUnbind = identities.length > 1;
   const sub = me?.subscription ?? null;
-  const subBadge = subscriptionStatusBadge(sub?.status);
+  const subBadge = subscriptionStatusBadge(sub?.status, t.account.subscription.statusLabels);
   const licenses = me?.licenses ?? [];
+
+  const isGlobalEdition =
+    BUILD_IS_GLOBAL || site.edition === 'global' || checkoutConfig?.edition === 'global';
+  const showWechatIdentityRow =
+    !BUILD_IS_GLOBAL &&
+    ((site.wechatEnabled && checkoutConfig?.edition !== 'global') || Boolean(wechatIdentity));
+  const enabledNotifyChannels =
+    notifyTargets?.enabled_notify_channels ?? checkoutConfig?.enabled_notify_channels;
+  const smsEnabled = !BUILD_IS_GLOBAL
+    ? enabledNotifyChannels
+      ? enabledNotifyChannels.includes('sms')
+      : site.smsEnabled
+    : false;
 
   const quotaTotal = sub?.quota_bytes ?? me?.cloud_quota?.quota_bytes ?? 0;
   const quotaUsed = sub?.used_bytes ?? me?.cloud_quota?.used_bytes ?? 0;
   const quotaPercent =
     quotaTotal > 0 ? Math.min(100, Math.round((quotaUsed / quotaTotal) * 100)) : 0;
+
+  const providerLabels = t.pricing.checkout.providers as Record<string, string>;
+  const orderStatusMap = t.account.orders.statusMap as Record<string, string>;
 
   return (
     <PortalLayout
@@ -276,8 +303,13 @@ export function AccountPage() {
     >
       <div className="wrap">
         <div className="page-head">
-          <p className="kicker">{zh.account.kicker}</p>
-          <h1>{zh.account.title}</h1>
+          <div style={{ marginBottom: 8 }}>
+            <span className="badge badge-accent">
+              {isGlobalEdition ? t.siteEdition.globalBadge : t.siteEdition.cnBadge}
+            </span>
+          </div>
+          <p className="kicker">{t.account.kicker}</p>
+          <h1>{t.account.title}</h1>
         </div>
 
         {alert && (
@@ -289,7 +321,7 @@ export function AccountPage() {
             <button
               type="button"
               className="alert-close"
-              aria-label="关闭提示"
+              aria-label={t.common.closeAlert}
               onClick={dismissAlert}
             >
               ×
@@ -299,102 +331,107 @@ export function AccountPage() {
 
         {loading ? (
           <div className="card">
-            <p className="card-desc">{zh.account.loading}</p>
+            <p className="card-desc">{t.account.loading}</p>
           </div>
         ) : account ? (
           <div className="account-grid">
             <div className="account-top-grid">
-              {/* 1. 账号资料 */}
-              <section className="card" aria-label={zh.account.profile.title}>
+              {/* 1. Profile */}
+              <section className="card" aria-label={t.account.profile.title}>
                 <div className="profile-row">
                   <div className="avatar-circle">
                     {account.avatar_url ? (
                       <img src={account.avatar_url} alt={account.display_name} />
                     ) : (
-                      (account.display_name || '泽').slice(0, 1)
+                      (account.display_name || t.brand.avatarFallback).slice(0, 1)
                     )}
                   </div>
                   <div style={{ flex: 1 }}>
                     <h2 className="card-title">
-                      {account.display_name || zh.account.profile.defaultName}
+                      {account.display_name || t.account.profile.defaultName}
                     </h2>
-                    <p className="card-desc">{zh.account.profile.title}</p>
+                    <p className="card-desc">{t.account.profile.title}</p>
                   </div>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={handleSignOut}>
-                    {zh.account.signOut}
+                    {t.account.signOut}
                   </button>
                 </div>
 
                 <div className="kv-list">
                   <div className="kv-item">
-                    <span className="kv-label">{zh.account.profile.accountId}</span>
+                    <span className="kv-label">{t.account.profile.accountId}</span>
                     <span className="kv-value mono">{account.id}</span>
                   </div>
                   <div className="kv-item">
-                    <span className="kv-label">{zh.account.profile.primaryEmail}</span>
+                    <span className="kv-label">{t.account.profile.primaryEmail}</span>
                     <span className="kv-value">
-                      {account.primary_email || zh.account.profile.noEmail}
+                      {account.primary_email || t.account.profile.noEmail}
                     </span>
                   </div>
                 </div>
               </section>
 
-              {/* 2. 登录方式与绑定 */}
-              <section className="card" aria-label={zh.account.identities.title}>
-                <h2 className="card-title">{zh.account.identities.title}</h2>
+              {/* 2. Sign-in methods */}
+              <section className="card" aria-label={t.account.identities.title}>
+                <h2 className="card-title">{t.account.identities.title}</h2>
                 <p className="card-desc" style={{ marginBottom: 14 }}>
-                  {zh.account.identities.subtitle}
+                  {showWechatIdentityRow
+                    ? t.account.identities.subtitle
+                    : t.account.identities.subtitleEmailOnly}
                 </p>
 
                 <div className="form-stack">
-                  {/* 微信身份 */}
-                  <div className="identity-row">
-                    <div>
-                      <strong>{zh.account.identities.wechat}</strong>
-                      <div className="field-hint">
-                        {wechatIdentity
-                          ? `${zh.account.identities.bound}${
-                              wechatIdentity.display_label
-                                ? ` · ${wechatIdentity.display_label}`
-                                : ''
-                            }`
-                          : zh.account.identities.unbound}
+                  {showWechatIdentityRow && (
+                    <div className="identity-row">
+                      <div>
+                        <strong>{t.account.identities.wechat}</strong>
+                        <div className="field-hint">
+                          {wechatIdentity
+                            ? `${t.account.identities.bound}${
+                                wechatIdentity.display_label
+                                  ? ` · ${wechatIdentity.display_label}`
+                                  : ''
+                              }`
+                            : t.account.identities.unbound}
+                        </div>
                       </div>
+                      {wechatIdentity ? (
+                        <button
+                          type="button"
+                          className="btn btn-danger-ghost btn-sm"
+                          disabled={!canUnbind || unbindingProvider === 'wechat'}
+                          title={!canUnbind ? t.account.identities.lastIdentityTip : undefined}
+                          onClick={() => handleUnbind('wechat')}
+                        >
+                          {unbindingProvider === 'wechat'
+                            ? t.account.identities.unbinding
+                            : t.account.identities.unbind}
+                        </button>
+                      ) : wechatEnabled ? (
+                        <a
+                          className="btn btn-ghost btn-sm"
+                          href={wechatLoginUrl('/app/account', 'bind')}
+                        >
+                          {t.account.identities.bindWechat}
+                        </a>
+                      ) : (
+                        <button type="button" className="btn btn-ghost btn-sm" disabled>
+                          {t.account.identities.wechatUnavailable}
+                        </button>
+                      )}
                     </div>
-                    {wechatIdentity ? (
-                      <button
-                        type="button"
-                        className="btn btn-danger-ghost btn-sm"
-                        disabled={!canUnbind || unbindingProvider === 'wechat'}
-                        title={!canUnbind ? zh.account.identities.lastIdentityTip : undefined}
-                        onClick={() => handleUnbind('wechat')}
-                      >
-                        {unbindingProvider === 'wechat'
-                          ? zh.account.identities.unbinding
-                          : zh.account.identities.unbind}
-                      </button>
-                    ) : wechatEnabled ? (
-                      <a
-                        className="btn btn-ghost btn-sm"
-                        href={wechatLoginUrl('/app/account', 'bind')}
-                      >
-                        {zh.account.identities.bindWechat}
-                      </a>
-                    ) : (
-                      <button type="button" className="btn btn-ghost btn-sm" disabled>
-                        {zh.account.identities.wechatUnavailable}
-                      </button>
-                    )}
-                  </div>
+                  )}
 
-                  {/* 邮箱身份 */}
+                  {/* Email identity */}
                   <div className="identity-row">
                     <div>
-                      <strong>{zh.account.identities.email}</strong>
+                      <strong>{t.account.identities.email}</strong>
                       <div className="field-hint">
                         {emailIdentity
-                          ? emailIdentity.display_label || account.primary_email || zh.account.identities.bound
-                          : zh.account.identities.unbound}
+                          ? emailIdentity.display_label ||
+                            account.primary_email ||
+                            t.account.identities.bound
+                          : t.account.identities.unbound}
                       </div>
                     </div>
                     {emailIdentity ? (
@@ -402,12 +439,12 @@ export function AccountPage() {
                         type="button"
                         className="btn btn-danger-ghost btn-sm"
                         disabled={!canUnbind || unbindingProvider === 'email'}
-                        title={!canUnbind ? zh.account.identities.lastIdentityTip : undefined}
+                        title={!canUnbind ? t.account.identities.lastIdentityTip : undefined}
                         onClick={() => handleUnbind('email')}
                       >
                         {unbindingProvider === 'email'
-                          ? zh.account.identities.unbinding
-                          : zh.account.identities.unbind}
+                          ? t.account.identities.unbinding
+                          : t.account.identities.unbind}
                       </button>
                     ) : (
                       <button
@@ -415,7 +452,7 @@ export function AccountPage() {
                         className="btn btn-ghost btn-sm"
                         onClick={() => setShowBindEmail((v) => !v)}
                       >
-                        {zh.account.identities.bindEmail}
+                        {t.account.identities.bindEmail}
                       </button>
                     )}
                   </div>
@@ -433,17 +470,17 @@ export function AccountPage() {
                     >
                       <div>
                         <strong style={{ fontSize: 14 }}>
-                          {zh.account.identities.bindEmailTitle}
+                          {t.account.identities.bindEmailTitle}
                         </strong>
                         <p className="field-hint" style={{ marginTop: 4 }}>
-                          {zh.account.identities.bindEmailHint}
+                          {t.account.identities.bindEmailHint}
                         </p>
                       </div>
                       <div className="input-row">
                         <input
                           className="input"
                           type="email"
-                          placeholder={zh.login.emailPlaceholder}
+                          placeholder={t.login.emailPlaceholder}
                           value={bindEmail}
                           onChange={(e) => setBindEmail(e.target.value)}
                           required
@@ -455,10 +492,10 @@ export function AccountPage() {
                           onClick={handleSendBindOtp}
                         >
                           {sendingBindOtp
-                            ? zh.login.sendingOtp
+                            ? t.login.sendingOtp
                             : bindCooldown > 0
-                              ? zh.login.resendAfter(bindCooldown)
-                              : zh.account.identities.sendCode}
+                              ? t.login.resendAfter(bindCooldown)
+                              : t.account.identities.sendCode}
                         </button>
                       </div>
                       <div className="input-row">
@@ -467,7 +504,7 @@ export function AccountPage() {
                           type="text"
                           inputMode="numeric"
                           maxLength={6}
-                          placeholder={zh.login.otpPlaceholder}
+                          placeholder={t.login.otpPlaceholder}
                           value={bindCode}
                           onChange={(e) =>
                             setBindCode(e.target.value.replace(/\D/g, '').slice(0, 6))
@@ -479,14 +516,14 @@ export function AccountPage() {
                           className="btn btn-primary btn-sm"
                           disabled={confirmingBind}
                         >
-                          {zh.account.identities.confirmBind}
+                          {t.account.identities.confirmBind}
                         </button>
                         <button
                           type="button"
                           className="btn btn-ghost btn-sm"
                           onClick={() => setShowBindEmail(false)}
                         >
-                          {zh.account.identities.cancel}
+                          {t.account.identities.cancel}
                         </button>
                       </div>
                     </form>
@@ -495,8 +532,8 @@ export function AccountPage() {
               </section>
             </div>
 
-            {/* 3. 云同步订阅 */}
-            <section className="card" aria-label={zh.account.subscription.title}>
+            {/* 3. Cloud Subscription */}
+            <section className="card" aria-label={t.account.subscription.title}>
               <div
                 style={{
                   display: 'flex',
@@ -509,14 +546,12 @@ export function AccountPage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <h2 className="card-title" style={{ marginBottom: 0 }}>
-                    {zh.account.subscription.title}
+                    {t.account.subscription.title}
                   </h2>
                   <span className={`badge ${subBadge.cls}`}>{subBadge.label}</span>
                 </div>
                 <Link to="/pricing" className="btn btn-primary btn-sm">
-                  {sub
-                    ? zh.account.subscription.renewCta
-                    : zh.account.subscription.subscribeCta}
+                  {sub ? t.account.subscription.renewCta : t.account.subscription.subscribeCta}
                 </Link>
               </div>
 
@@ -524,19 +559,19 @@ export function AccountPage() {
                 <div className="form-stack">
                   <div className="kv-list" style={{ marginTop: 0 }}>
                     <div className="kv-item">
-                      <span className="kv-label">{zh.account.subscription.planLabel}</span>
+                      <span className="kv-label">{t.account.subscription.planLabel}</span>
                       <span className="kv-value">{sub.plan_title || sub.plan_code}</span>
                     </div>
                     <div className="kv-item">
-                      <span className="kv-label">{zh.account.subscription.expiresAt}</span>
-                      <span className="kv-value">{formatDateTime(sub.expires_at)}</span>
+                      <span className="kv-label">{t.account.subscription.expiresAt}</span>
+                      <span className="kv-value">{formatDateTime(sub.expires_at, locale)}</span>
                     </div>
                     <div className="kv-item">
-                      <span className="kv-label">{zh.account.subscription.graceUntil}</span>
-                      <span className="kv-value">{formatDateTime(sub.grace_until)}</span>
+                      <span className="kv-label">{t.account.subscription.graceUntil}</span>
+                      <span className="kv-value">{formatDateTime(sub.grace_until, locale)}</span>
                     </div>
                     <div className="kv-item">
-                      <span className="kv-label">{zh.account.subscription.quotaLabel}</span>
+                      <span className="kv-label">{t.account.subscription.quotaLabel}</span>
                       <span className="kv-value">
                         {me?.cloud_quota?.used_bytes !== undefined || sub.used_bytes !== undefined
                           ? `${formatBytes(quotaUsed)} / ${formatBytes(quotaTotal)}`
@@ -544,46 +579,48 @@ export function AccountPage() {
                       </span>
                     </div>
                     <div className="kv-item">
-                      <span className="kv-label">{zh.account.subscription.devicesLabel}</span>
+                      <span className="kv-label">{t.account.subscription.devicesLabel}</span>
                       <span className="kv-value">
                         {sub.max_sync_devices ?? me?.cloud_quota?.max_sync_devices ?? 10}{' '}
-                        {zh.account.subscription.devicesUnit}
+                        {t.account.subscription.devicesUnit}
                       </span>
                     </div>
                   </div>
                   {quotaTotal > 0 && (
-                    <div className="quota-bar" aria-label="云端空间使用进度">
+                    <div className="quota-bar" aria-label={t.account.subscription.quotaProgressAria}>
                       <div className="quota-fill" style={{ width: `${quotaPercent}%` }} />
                     </div>
                   )}
                 </div>
               ) : (
-                <p className="card-desc">{zh.account.subscription.noneDesc}</p>
+                <p className="card-desc">{t.account.subscription.noneDesc}</p>
               )}
 
               <p className="field-hint" style={{ marginTop: 12 }}>
-                {zh.account.subscription.policyNote}
+                {t.account.subscription.policyNote}
               </p>
             </section>
 
-            {/* 4. 泽录积分 */}
+            {/* 4. Zeru Credits */}
             <CreditsSection
               balance={creditsBalance}
               ledger={creditsLedger}
               loading={creditsLoading}
+              smsEnabled={smsEnabled}
               onRefresh={() => void refreshCredits()}
             />
 
-            {/* 5. 提醒目标与投递回执 */}
+            {/* 5. Reminder channels */}
             <NotifyTargetsSection
               data={notifyTargets}
               deliveries={notifyDeliveries}
+              enabledChannels={enabledNotifyChannels}
               onChanged={loadAccount}
               onAlert={setAlert}
             />
 
-            {/* 6. 我的买断授权 */}
-            <section className="card" aria-label={zh.account.licenses.title}>
+            {/* 6. Perpetual Licenses */}
+            <section className="card" aria-label={t.account.licenses.title}>
               <div
                 style={{
                   display: 'flex',
@@ -595,15 +632,15 @@ export function AccountPage() {
                 }}
               >
                 <h2 className="card-title" style={{ marginBottom: 0 }}>
-                  {zh.account.licenses.title}
+                  {t.account.licenses.title}
                 </h2>
                 <Link to="/pricing" className="btn btn-ghost btn-sm">
-                  {zh.account.licenses.buyMore}
+                  {t.account.licenses.buyMore}
                 </Link>
               </div>
 
               {licenses.length === 0 ? (
-                <p className="card-desc">{zh.account.licenses.empty}</p>
+                <p className="card-desc">{t.account.licenses.empty}</p>
               ) : (
                 <div className="license-list">
                   {licenses.map((lic) => (
@@ -613,7 +650,7 @@ export function AccountPage() {
                           {lic.key_hint || lic.license_id}
                         </div>
                         <div className="field-hint">
-                          {zh.account.licenses.devices}：{lic.active_devices} / {lic.max_devices}
+                          {t.account.licenses.devices}: {lic.active_devices} / {lic.max_devices}
                         </div>
                       </div>
                       <span
@@ -622,10 +659,10 @@ export function AccountPage() {
                         }`}
                       >
                         {lic.status === 'active'
-                          ? zh.account.licenses.statusActive
+                          ? t.account.licenses.statusActive
                           : lic.status === 'refunded'
-                            ? zh.account.licenses.statusRefunded
-                            : zh.account.licenses.statusRevoked}
+                            ? t.account.licenses.statusRefunded
+                            : t.account.licenses.statusRevoked}
                       </span>
                     </div>
                   ))}
@@ -633,29 +670,29 @@ export function AccountPage() {
               )}
 
               <p className="field-hint" style={{ marginTop: 12 }}>
-                {zh.account.licenses.activateTip}
+                {t.account.licenses.activateTip}
               </p>
             </section>
 
-            {/* 5. 历史订单 */}
-            <section className="card" aria-label={zh.account.orders.title}>
+            {/* 7. Order History */}
+            <section className="card" aria-label={t.account.orders.title}>
               <h2 className="card-title" style={{ marginBottom: 12 }}>
-                {zh.account.orders.title}
+                {t.account.orders.title}
               </h2>
               {orders.length === 0 ? (
-                <p className="card-desc">{zh.account.orders.empty}</p>
+                <p className="card-desc">{t.account.orders.empty}</p>
               ) : (
                 <div className="table-wrap">
                   <table className="orders-table">
                     <thead>
                       <tr>
-                        <th>{zh.account.orders.orderNo}</th>
-                        <th>{zh.account.orders.plan}</th>
-                        <th>{zh.account.orders.provider}</th>
-                        <th>{zh.account.orders.amount}</th>
-                        <th>{zh.account.orders.status}</th>
-                        <th>{zh.account.orders.time}</th>
-                        <th>{zh.account.orders.action}</th>
+                        <th>{t.account.orders.orderNo}</th>
+                        <th>{t.account.orders.plan}</th>
+                        <th>{t.account.orders.provider}</th>
+                        <th>{t.account.orders.amount}</th>
+                        <th>{t.account.orders.status}</th>
+                        <th>{t.account.orders.time}</th>
+                        <th>{t.account.orders.action}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -664,19 +701,19 @@ export function AccountPage() {
                           <td className="mono">{ord.out_trade_no}</td>
                           <td>
                             {ord.order_kind === 'credit_pack'
-                              ? `${zh.admin.orders.creditPackTitle}${
+                              ? `${t.account.orders.creditPackTitle}${
                                   ord.credit_units
-                                    ? `（${formatCreditsUnits(ord.credit_units)} ${zh.account.credits.unitCredits}）`
+                                    ? ` (${formatCreditsUnits(ord.credit_units)} ${t.account.credits.unitCredits})`
                                     : ''
                                 }`
                               : ord.plan_title || ord.plan_code || ord.order_kind || 'Zeru Pro'}
                           </td>
-                          <td>{zh.pricing.checkout.providers[ord.provider] ?? ord.provider}</td>
+                          <td>{providerLabels[ord.provider] ?? ord.provider}</td>
                           <td>
                             <div>{formatMoney(ord.amount_minor, ord.currency)}</div>
                             {(ord.refunded_amount_minor ?? 0) > 0 && (
                               <div className="field-hint" style={{ fontSize: 11.5 }}>
-                                {zh.account.orders.refundedAmountPrefix}{' '}
+                                {t.account.orders.refundedAmountPrefix}{' '}
                                 {formatMoney(ord.refunded_amount_minor ?? 0, ord.currency)}
                               </div>
                             )}
@@ -693,11 +730,10 @@ export function AccountPage() {
                                     : 'badge-neutral'
                               }`}
                             >
-                              {zh.account.orders.statusMap[ord.payment_status] ??
-                                ord.payment_status}
+                              {orderStatusMap[ord.payment_status] ?? ord.payment_status}
                             </span>
                           </td>
-                          <td>{formatDateTime(ord.paid_at || ord.created_at)}</td>
+                          <td>{formatDateTime(ord.paid_at || ord.created_at, locale)}</td>
                           <td>
                             {ord.can_self_refund ? (
                               <button
@@ -705,7 +741,7 @@ export function AccountPage() {
                                 className="btn btn-ghost btn-sm"
                                 onClick={() => setRefundingOrder(ord)}
                               >
-                                {zh.account.orders.applyRefund}
+                                {t.account.orders.applyRefund}
                               </button>
                             ) : (
                               <span className="field-hint">—</span>

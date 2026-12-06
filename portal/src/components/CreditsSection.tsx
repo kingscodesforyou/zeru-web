@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CreditLedgerEntry, CreditsBalanceResponse } from '../api';
-import { zh } from '../i18n/zh';
+import { useI18n } from '../i18n';
 import { formatCreditsUnits, formatDateTime } from '../utils/format';
 
 interface CreditsSectionProps {
   balance: CreditsBalanceResponse | null;
   ledger: CreditLedgerEntry[];
   loading?: boolean;
+  smsEnabled?: boolean;
   onRefresh: () => void;
 }
 
@@ -15,11 +16,16 @@ export function CreditsSection({
   balance,
   ledger,
   loading = false,
+  smsEnabled,
   onRefresh,
 }: CreditsSectionProps) {
   const [tab, setTab] = useState<'ledger' | 'lots'>('ledger');
-  const c = zh.account.credits;
+  const { locale, t, site } = useI18n();
+  const c = t.account.credits;
   const lots = balance?.lots ?? [];
+  const effectiveSmsEnabled = smsEnabled ?? site.smsEnabled;
+  const ledgerKindsMap = c.ledgerKinds as Record<string, string>;
+  const lotSourcesMap = c.lotSources as Record<string, string>;
 
   return (
     <section className="card" aria-label={c.title}>
@@ -43,7 +49,7 @@ export function CreditsSection({
             )}
           </div>
           <p className="card-desc" style={{ marginTop: 4 }}>
-            {c.subtitle}
+            {effectiveSmsEnabled ? c.subtitle : c.subtitleEmailOnly}
           </p>
         </div>
 
@@ -81,7 +87,7 @@ export function CreditsSection({
               </div>
               <div className="field-hint">
                 {balance.bonus_expires_at
-                  ? `${c.expiresPrefix}：${formatDateTime(balance.bonus_expires_at)}`
+                  ? `${c.expiresPrefix}: ${formatDateTime(balance.bonus_expires_at, locale)}`
                   : c.noActiveLot}
               </div>
             </div>
@@ -94,7 +100,7 @@ export function CreditsSection({
               </div>
               <div className="field-hint">
                 {balance.purchased_expires_at
-                  ? `${c.earliestExpiresPrefix}：${formatDateTime(balance.purchased_expires_at)}`
+                  ? `${c.earliestExpiresPrefix}: ${formatDateTime(balance.purchased_expires_at, locale)}`
                   : c.noActiveLot}
               </div>
             </div>
@@ -135,20 +141,20 @@ export function CreditsSection({
                 <table className="orders-table">
                   <thead>
                     <tr>
-                      <th>时间</th>
-                      <th>类型</th>
-                      <th>说明</th>
-                      <th>变动</th>
-                      <th>结余</th>
+                      <th>{c.colTime}</th>
+                      <th>{c.colKind}</th>
+                      <th>{c.colReason}</th>
+                      <th>{c.colDelta}</th>
+                      <th>{c.colBalance}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {ledger.map((entry) => (
                       <tr key={entry.id}>
-                        <td>{formatDateTime(entry.created_at)}</td>
+                        <td>{formatDateTime(entry.created_at, locale)}</td>
                         <td>
                           <span className="badge badge-neutral">
-                            {c.ledgerKinds[entry.entry_kind] ?? entry.entry_kind}
+                            {ledgerKindsMap[entry.entry_kind] ?? entry.entry_kind}
                           </span>
                         </td>
                         <td>{entry.reason}</td>
@@ -176,10 +182,10 @@ export function CreditsSection({
               <table className="orders-table">
                 <thead>
                   <tr>
-                    <th>来源</th>
-                    <th>剩余 / 初始</th>
-                    <th>到期时间</th>
-                    <th>备注</th>
+                    <th>{c.colSource}</th>
+                    <th>{c.colRemainingInitial}</th>
+                    <th>{c.colExpires}</th>
+                    <th>{c.colNote}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -187,14 +193,14 @@ export function CreditsSection({
                     <tr key={lot.id}>
                       <td>
                         <span className="badge badge-neutral">
-                          {c.lotSources[lot.source] ?? lot.source}
+                          {lotSourcesMap[lot.source] ?? lot.source}
                         </span>
                       </td>
                       <td>
                         {formatCreditsUnits(lot.remaining_units)} /{' '}
                         {formatCreditsUnits(lot.initial_units)} {c.unitCredits}
                       </td>
-                      <td>{formatDateTime(lot.expires_at)}</td>
+                      <td>{formatDateTime(lot.expires_at, locale)}</td>
                       <td>{lot.note || '—'}</td>
                     </tr>
                   ))}
@@ -204,7 +210,7 @@ export function CreditsSection({
           )}
         </>
       ) : (
-        <p className="card-desc">{loading ? zh.account.loading : c.emptyLots}</p>
+        <p className="card-desc">{loading ? t.account.loading : c.emptyLots}</p>
       )}
     </section>
   );

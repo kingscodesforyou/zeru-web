@@ -1,4 +1,5 @@
-import { zh } from './i18n/zh';
+import { getActiveLocale, getDictionary } from './i18n';
+import type { UiLocale } from './siteConfig';
 
 // ---------------------------------------------------------------------------
 // Types (snake_case matching license-server HTTP contract)
@@ -86,7 +87,7 @@ export interface CheckoutPlan {
 export interface CheckoutConfigResponse {
   product_id: string;
   product_title: string;
-  edition: string;
+  edition: 'cn' | 'global' | string;
   amount_minor?: number | null;
   currency: string;
   max_devices?: number;
@@ -94,6 +95,8 @@ export interface CheckoutConfigResponse {
   providers: string[];
   plans?: CheckoutPlan[];
   wechat_login_enabled?: boolean;
+  enabled_notify_channels?: string[];
+  min_credit_purchase?: number;
   grace_days?: number;
   data_retention_days?: number;
 }
@@ -283,6 +286,7 @@ export interface NotifyTargetsResponse {
   targets: NotifyTargetRecord[];
   prefs: { allow_title: boolean };
   official_available: boolean;
+  enabled_notify_channels?: string[];
 }
 
 export interface BindNotifyTargetResponse {
@@ -325,14 +329,20 @@ export interface SuccessResponse {
 // Error handling & mapping
 // ---------------------------------------------------------------------------
 
-export function mapErrorCodeToMessage(code?: string | null, fallback?: string | null): string {
-  if (code && zh.errors[code]) {
-    return zh.errors[code];
+export function mapErrorCodeToMessage(
+  code?: string | null,
+  fallback?: string | null,
+  locale?: UiLocale,
+): string {
+  const dict = getDictionary(locale ?? getActiveLocale());
+  const errorsMap = dict.errors as Record<string, string>;
+  if (code && errorsMap[code]) {
+    return errorsMap[code];
   }
   if (fallback && fallback.trim().length > 0) {
     return fallback;
   }
-  return zh.errors.unknown;
+  return dict.errors.unknown;
 }
 
 export class ApiError extends Error {
@@ -340,8 +350,8 @@ export class ApiError extends Error {
   public readonly code: string;
   public readonly serverMessage: string;
 
-  constructor(status: number, code: string, serverMessage = '') {
-    const friendly = mapErrorCodeToMessage(code, serverMessage);
+  constructor(status: number, code: string, serverMessage = '', locale?: UiLocale) {
+    const friendly = mapErrorCodeToMessage(code, serverMessage, locale);
     super(friendly);
     this.name = 'ApiError';
     this.status = status;
@@ -412,8 +422,8 @@ export function safeNextPath(
   }
 
   try {
-    const parsed = new URL(trimmed, 'https://zeru.zhuriver.com');
-    if (parsed.origin !== 'https://zeru.zhuriver.com') {
+    const parsed = new URL(trimmed, 'https://zeru.local');
+    if (parsed.origin !== 'https://zeru.local') {
       return fallback;
     }
     if (parsed.pathname !== '/app' && !parsed.pathname.startsWith('/app/')) {
@@ -480,7 +490,8 @@ export async function requestJson<T>(
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'network_error', zh.errors.network_error);
+    const dict = getDictionary(getActiveLocale());
+    throw new ApiError(0, 'network_error', dict.errors.network_error);
   }
 
   const text = await response.text();

@@ -1,15 +1,35 @@
+import { BUILD_IS_GLOBAL } from '../siteConfig';
+
 export const zh = {
   brand: {
     name: '泽录',
     en: 'ZERU',
     full: '泽录 Zeru',
     tagline: '轻量、快速、本地优先的桌面便签——碎念，安放于桌面。',
+    avatarFallback: '泽',
+  },
+  common: {
+    closeAlert: '关闭提示',
+    loadingDots: '…',
+    langSwitchLabel: 'English',
+    langSwitchAria: 'Switch language to English',
+  },
+  siteEdition: {
+    cnBadge: '泽录中国大陆版',
+    globalBadge: '泽录国际版 (Global)',
+    crossRegionToGlobal:
+      '中国大陆版（zeru.zhuriver.com）与国际版独立托管，账号、买断授权、云同步订阅、泽录积分与云端数据不跨区互通。',
+    crossRegionToCn:
+      '泽录国际版（zeru.cc）与中国大陆版独立托管，账号、买断授权、云同步订阅、泽录积分与云端数据不跨区互通。',
+    goGlobalLabel: '前往国际版',
+    goCnLabel: '前往中国大陆版',
   },
   nav: {
     home: '首页',
     pricing: '定价与购买',
     account: '泽录账号',
     admin: '管理后台',
+    docs: '帮助文档',
     download: '下载桌面端',
     login: '登录',
     logout: '退出登录',
@@ -21,11 +41,14 @@ export const zh = {
     homeLink: '泽录官网首页',
     pricingLink: '定价与购买',
     accountLink: '泽录账号中心',
+    docsLink: '帮助文档',
     downloadLink: '桌面端下载',
-    email: 'server@zhuriver.com',
-    icp: '粤ICP备2026107251号-4',
-    mps: '粤公网安备44030002019037号',
-    copy: '© 2026 zhuriver · 泽录 Zeru',
+    privacyLink: '隐私政策',
+    termsLink: '服务条款',
+    refundLink: '退款政策',
+    icp: BUILD_IS_GLOBAL ? '' : '粤ICP备2026107251号-4',
+    mps: BUILD_IS_GLOBAL ? '' : '粤公网安备44030002019037号',
+    copy: BUILD_IS_GLOBAL ? '© 2026 Zeru' : '© 2026 zhuriver · 泽录 Zeru',
   },
   errors: {
     identity_already_bound:
@@ -57,8 +80,13 @@ export const zh = {
     admin_disabled: '服务端尚未配置管理员白名单，Web 管理后台处于禁用状态。',
     admin_forbidden: '当前泽录账号未列入管理员白名单，无权访问管理后台。',
     admin_wechat_login_required: '为保障管理权限安全，后台仅允许通过「微信扫码登录」进入。',
-    invalid_credits: '购买积分数量必须是 10 到 10000 之间的正整数。',
-    invalid_channel: '提醒渠道仅支持邮箱或短信。',
+    invalid_credits: BUILD_IS_GLOBAL
+      ? '购买积分数量必须是 100 到 10000 之间的正整数。'
+      : '购买积分数量必须是 10 到 10000 之间的正整数。',
+    invalid_channel: BUILD_IS_GLOBAL
+      ? '当前站点仅支持邮箱提醒渠道。'
+      : '提醒渠道仅支持邮箱或短信。',
+    channel_disabled: '当前服务区域未启用该提醒渠道。',
     invalid_phone: '请输入有效的手机号码。',
     notify_unconfigured: '官方提醒服务尚未配置，请稍后再试。',
     target_not_found: '尚未绑定对应的提醒目标，请先完成绑定。',
@@ -69,17 +97,20 @@ export const zh = {
     not_found: '请求的资源不存在。',
     network_error: '网络连接异常，请检查网络后重试。',
     unknown: '操作未能完成，请稍后重试。',
-  } as Record<string, string>,
+  },
   login: {
     kicker: 'Zeru Account',
     title: '登录泽录账号',
     subtitle:
       '一个泽录账号，统一管理您的买断授权、云同步订阅与桌面端官方云同步身份。本地便签核心功能仍保持本地优先，无需账号即可使用。',
+    subtitleGlobal:
+      '使用邮箱验证码安全登录或自动创建泽录国际版账号，统一管理您的买断授权、云同步订阅与官方云同步身份。本地便签核心功能无需账号即可使用。',
     wechatTitle: '微信扫码登录（推荐）',
     wechatDesc: '使用微信扫描二维码安全登录或自动创建泽录账号。',
     wechatCta: '微信扫码登录',
     wechatDisabled: '微信扫码登录暂未开启，请使用下方邮箱验证码登录。',
     divider: '或使用邮箱验证码无密码登录',
+    emailSectionTitle: '邮箱验证码无密码登录',
     emailLabel: '电子邮箱',
     emailPlaceholder: 'you@example.com',
     otpLabel: '6 位数字验证码',
@@ -98,6 +129,7 @@ export const zh = {
     title: '选择适合你的泽录方案',
     subtitle:
       '基础桌面便签与五种免费同步通道永久免费，免费版已含 AI 助手本地模式；如需接大模型的完整 AI 能力或官方托管多端云同步，可按需选择买断授权或云同步订阅。',
+    billingSwitchAria: '计费周期切换',
     billingMonthly: '按月付费',
     billingYearly: '按年付费（立省）',
     perMonth: '/ 月',
@@ -106,7 +138,7 @@ export const zh = {
     freeTier: {
       badge: '免费本地版',
       name: '本地优先 · 基础版',
-      price: '¥0',
+      price: BUILD_IS_GLOBAL ? '$0' : '¥0',
       period: '永久免费 · 无需登录',
       desc: '完整桌面便签体验与本地数据主权，打开即用。',
       features: [
@@ -121,7 +153,7 @@ export const zh = {
     perpetualTier: {
       badge: '买断授权',
       name: 'Zeru Pro 买断版',
-      defaultPrice: '¥98',
+      defaultPrice: BUILD_IS_GLOBAL ? '$39.99' : '¥98',
       period: '一次性付费 · 永久有效',
       desc: '永久解锁泽录全套内置 Pro AI 权益，一次购买长期陪伴。',
       features: [
@@ -137,37 +169,69 @@ export const zh = {
     cloudTier: {
       badge: '官方托管 · 推荐',
       name: '泽录云同步订阅',
-      defaultMonthlyPrice: '¥9',
-      defaultYearlyPrice: '¥90',
+      monthlyPlanTitle: '泽录云同步订阅（月付）',
+      yearlyPlanTitle: '泽录云同步订阅（年付）',
+      defaultMonthlyPrice: BUILD_IS_GLOBAL ? '$3.99' : '¥9',
+      defaultYearlyPrice: BUILD_IS_GLOBAL ? '$29.99' : '¥90',
       desc: '省心开箱即用的官方托管多端云同步 + 全套 Pro AI 权益（含定时工作流与 Agent 语义能力）。',
-      features: [
-        '官方托管多端实时云同步，告别繁琐配置',
-        '5 GB 官方云端空间配额 · 最多 10 台同步设备',
-        '每月赠送 20 泽录积分（当期有效），单独购买积分享 9 折优惠',
-        '订阅期内完整包含全套 Pro AI 权益（内置 AI 助手、定时 AI 工作流与 Agent 语义能力，不影响已有买断授权）',
-        '24 小时冷静期全额退，超期按剩余整天折算退款；到期享 7 天宽限期，冻结态数据至少保留 90 天',
-      ],
+      featureSync: '官方托管多端实时云同步，告别繁琐配置',
+      featureQuota: (quota: string, devices: number) =>
+        `${quota} 官方云端空间配额 · 最多 ${devices} 台同步设备`,
+      featureCredits: BUILD_IS_GLOBAL
+        ? '每月赠送 20 泽录积分（当期有效），用于邮箱端外提醒'
+        : '每月赠送 20 泽录积分（当期有效），单独购买积分享 9 折优惠',
+      featureCreditsGlobal: '每月赠送 20 泽录积分（当期有效），用于邮箱端外提醒',
+      featureProAi:
+        '订阅期内完整包含全套 Pro AI 权益（接入在线大模型的 AI 助手、定时 AI 工作流与 Agent 语义能力，不影响已有买断授权）',
+      featurePolicy: BUILD_IS_GLOBAL
+        ? 'Creem 整单全额退款口径（支持卡 / Apple Pay / Google Pay）；到期享 7 天宽限期，冻结态数据至少保留 90 天'
+        : '24 小时冷静期全额退，超期按剩余整天折算退款；到期享 7 天宽限期，冻结态数据至少保留 90 天',
+      featurePolicyGlobal:
+        'Creem 整单全额退款口径（支持卡 / Apple Pay / Google Pay）；到期享 7 天宽限期，冻结态数据至少保留 90 天',
       aiApiHint:
         'AI 功能需自行配置第三方大模型 API（如 OpenAI、DeepSeek 等），本产品不提供大模型服务与调用额度。',
       cta: '开通云同步订阅',
-      yearlyBadge: '年付省 ¥18',
+      yearlyBadge: BUILD_IS_GLOBAL ? '年付省 $17.89' : '年付省 ¥18',
+      yearlyBadgeGlobal: '年付省 $17.89',
     },
     credits: {
       kicker: 'Zeru Credits',
       title: '按需购买泽录积分',
-      subtitle:
-        '所有登录用户均可单独购买泽录积分用于便签短信与邮箱提醒；无需开通云同步订阅即可使用。',
-      channelCostSummary: '邮箱提醒 0.5 积分/次 · 短信提醒 1.5 积分/次 · 购买积分自充值起 1 年有效',
+      subtitle: BUILD_IS_GLOBAL
+        ? '所有登录用户均可单独购买泽录积分用于便签邮箱端外提醒；无需开通云同步订阅即可使用。'
+        : '所有登录用户均可单独购买泽录积分用于便签短信与邮箱提醒；无需开通云同步订阅即可使用。',
+      subtitleEmailOnly:
+        '所有登录用户均可单独购买泽录积分用于便签邮箱端外提醒；无需开通云同步订阅即可使用。',
+      channelCostSummary: BUILD_IS_GLOBAL
+        ? '邮箱提醒 0.5 积分/次 · 购买积分自充值起 1 年有效'
+        : '邮箱提醒 0.5 积分/次 · 短信提醒 1.5 积分/次 · 购买积分自充值起 1 年有效',
+      channelCostEmailOnly: '邮箱提醒 0.5 积分/次 · 购买积分自充值起 1 年有效',
       subscriberDiscountBadge: '云同步订阅用户已享 9 折（¥0.09 / 积分）',
-      standardRateHint: '标准定价 ¥0.1 / 积分（开通云同步订阅即享 9 折优惠，并每月赠送 20 积分）',
+      subscriberDiscountText: (unitPriceFormatted: string) =>
+        `云同步订阅用户已享 9 折（${unitPriceFormatted} / 积分）`,
+      standardRateHint: BUILD_IS_GLOBAL
+        ? '标准定价 $0.05 / 积分（100 积分 / $5 起购；云同步订阅每月赠送 20 积分）'
+        : '标准定价 ¥0.1 / 积分（开通云同步订阅即享 9 折优惠，并每月赠送 20 积分）',
+      standardRateText: (unitPriceFormatted: string) =>
+        `标准定价 ${unitPriceFormatted} / 积分（开通云同步订阅即享 9 折优惠，并每月赠送 20 积分）`,
+      standardRateNoDiscountText: (unitPriceFormatted: string) =>
+        `标准定价 ${unitPriceFormatted} / 积分（云同步订阅每月赠送 20 积分）`,
       presetLabel: '选择预设数量',
       customLabel: '或自定义购买数量（正整数）',
-      customPlaceholder: '输入 10 ~ 10000 的整数',
-      customRangeError: '购买数量必须是 10 到 10000 之间的正整数。',
+      customPlaceholder: BUILD_IS_GLOBAL
+        ? '输入 100 ~ 10000 的整数'
+        : '输入 10 ~ 10000 的整数',
+      customPlaceholderRange: (min: number, max: number) => `输入 ${min} ~ ${max} 的整数`,
+      customRangeError: BUILD_IS_GLOBAL
+        ? '购买数量必须是 100 到 10000 之间的正整数。'
+        : '购买数量必须是 10 到 10000 之间的正整数。',
+      customRangeErrorDynamic: (min: number, max: number) =>
+        `购买数量必须是 ${min} 到 ${max} 之间的正整数。`,
       validityNote: '购买的积分自支付成功起 365 天内有效；7 天内零消耗支持官网自助全额退款。',
       buyCta: '立即充值积分',
       loginRequiredHint: '购买积分需先登录泽录账号',
       unitCredits: '积分',
+      packTitle: (credits: number) => `泽录积分充值（${credits} 积分）`,
     },
     checkout: {
       title: '确认订单与支付',
@@ -179,8 +243,11 @@ export const zh = {
       providers: {
         alipay: '支付宝',
         wechat: '微信支付',
+        paddle: 'Paddle（国际卡 / PayPal）',
+        creem: 'Creem（国际卡）',
+        stripe: 'Stripe',
         mock: '测试模拟支付',
-      } as Record<string, string>,
+      },
       loginRequiredTitle: '需要登录泽录账号',
       loginRequiredDesc:
         '云同步订阅权益与云端空间将直接绑定到您的泽录账号，请先登录后再下单。',
@@ -197,12 +264,14 @@ export const zh = {
       redirectHint: '点击下方按钮前往支付页面完成付款；支付完成后本页面会自动更新状态。',
       openPayUrl: '前往支付页面',
       qrHint: '请使用对应手机 App 扫描下方二维码完成支付：',
+      qrAlt: '支付二维码',
       pollingStatus: '正在等待支付结果确认（每 2 秒自动刷新）…',
       paidTitle: '支付成功！',
       paidPerpetualDesc:
         '您的 Zeru Pro 买断授权已生成并发送至购买邮箱（如已登录泽录账号，亦已归集至账号名下）。请在桌面端「设置」中输入授权码激活。',
       paidCloudDesc: '您的泽录云同步订阅已生效，云端空间与 Pro AI 权益已同步至您的泽录账号。',
-      paidCreditPackDesc: '泽录积分已充值到账，您可在个人中心或桌面端查看余额并启用邮箱/短信提醒。',
+      paidCreditPackDesc:
+        '泽录积分已充值到账，您可在个人中心或桌面端查看余额并启用端外提醒。',
       refundedNotice: '该订单已发生退款。',
       expiredNotice: '订单已超过支付有效期，请重新发起下单。',
       goAccount: '前往泽录账号中心',
@@ -228,6 +297,7 @@ export const zh = {
     identities: {
       title: '登录方式与身份绑定',
       subtitle: '可同时绑定微信与邮箱作为登录凭据；为防止账号丢失，至少需保留一种登录方式。',
+      subtitleEmailOnly: '当前使用邮箱作为登录凭据；为防止账号丢失，至少需保留一种已绑定登录方式。',
       wechat: '微信账号',
       email: '电子邮箱',
       bound: '已绑定',
@@ -255,23 +325,28 @@ export const zh = {
         grace: '订阅宽限期',
         frozen: '只读冻结态',
         canceled: '已取消',
-      } as Record<string, string>,
+      },
       planLabel: '当前方案',
       expiresAt: '付费有效期至',
       graceUntil: '宽限期截止至',
       quotaLabel: '云端空间配额',
+      quotaProgressAria: '云端空间使用进度',
       devicesLabel: '同步设备上限',
       devicesUnit: '台设备',
       noneDesc:
         '开通泽录云同步订阅即可享官方托管多端实时同步（5 GB 空间）、全部内置 Pro AI 功能、每月赠送 20 泽录积分及购积分 9 折优惠。',
-      policyNote:
-        '说明：订阅支持购买后 24 小时冷静期内全额退款，超 24 小时可按剩余整天折算原路退款（已消耗当期赠送积分将按 0.1 元/积分折抵，不影响已有永久买断授权）；到期后提供 7 天宽限期，期满进入只读冻结态，云端数据至少留存 90 天。',
+      policyNote: BUILD_IS_GLOBAL
+        ? '说明：订阅支持购买后 24 小时冷静期内全额退款，超 24 小时可按剩余整天折算原路退款（已消耗当期赠送积分将按对应单价折抵，不影响已有永久买断授权）；到期后提供 7 天宽限期，期满进入只读冻结态，云端数据至少留存 90 天。'
+        : '说明：订阅支持购买后 24 小时冷静期内全额退款，超 24 小时可按剩余整天折算原路退款（已消耗当期赠送积分将按 0.1 元/积分折抵，不影响已有永久买断授权）；到期后提供 7 天宽限期，期满进入只读冻结态，云端数据至少留存 90 天。',
       renewCta: '续费 / 升级订阅',
       subscribeCta: '开通云同步订阅',
     },
     credits: {
       title: '泽录积分',
-      subtitle: '用于便签邮箱提醒（0.5 积分/次）与短信提醒（1.5 积分/次），按先到期先扣顺序结算。',
+      subtitle: BUILD_IS_GLOBAL
+        ? '用于便签邮箱提醒（0.5 积分/次），按先到期先扣顺序结算。'
+        : '用于便签邮箱提醒（0.5 积分/次）与短信提醒（1.5 积分/次），按先到期先扣顺序结算。',
+      subtitleEmailOnly: '用于便签邮箱提醒（0.5 积分/次），按先到期先扣顺序结算。',
       totalLabel: '当前可用总余额',
       bonusLabel: '订阅赠送积分',
       purchasedLabel: '单独购买积分',
@@ -279,7 +354,7 @@ export const zh = {
       earliestExpiresPrefix: '最早到期',
       noActiveLot: '暂无有效批次',
       lowBalanceBadge: '余额低于 3 积分',
-      lowBalanceHint: '当前可用余额已低于 3 积分，为避免错过短信或邮箱提醒，建议及时充值。',
+      lowBalanceHint: '当前可用余额已低于 3 积分，为避免错过端外提醒，建议及时充值。',
       topUpCta: '充值积分',
       refreshCta: '刷新余额',
       ledgerTab: '积分流水',
@@ -287,11 +362,20 @@ export const zh = {
       emptyLedger: '暂无积分变动记录。',
       emptyLots: '当前没有有效积分批次。',
       unitCredits: '积分',
+      colTime: '时间',
+      colKind: '类型',
+      colReason: '说明',
+      colDelta: '变动',
+      colBalance: '结余',
+      colSource: '来源',
+      colRemainingInitial: '剩余 / 初始',
+      colExpires: '到期时间',
+      colNote: '备注',
       lotSources: {
         subscription_bonus: '订阅赠送',
         purchased: '单独购买',
         admin_adjust: '后台调账',
-      } as Record<string, string>,
+      },
       ledgerKinds: {
         grant_bonus: '订阅月赠',
         purchase: '充值入账',
@@ -300,14 +384,17 @@ export const zh = {
         expire: '到期清零',
         revoke: '退款作废',
         admin_adjust: '后台调账',
-      } as Record<string, string>,
+      },
     },
     notify: {
       title: '提醒目标与投递回执',
-      subtitle: '统一管理泽录账号下用于端外提醒的收件邮箱与手机号，多台桌面设备共享。',
+      subtitle: BUILD_IS_GLOBAL
+        ? '统一管理泽录账号下用于端外提醒的收件邮箱，多台桌面设备共享。'
+        : '统一管理泽录账号下用于端外提醒的收件邮箱与手机号，多台桌面设备共享。',
+      subtitleEmailOnly: '统一管理泽录账号下用于端外提醒的收件邮箱，多台桌面设备共享。',
       unavailableNotice: '官方端外通知服务暂未配置完成，目前仅可查看状态，暂无法绑定或验证收件目标。',
       emailTitle: '提醒邮箱（0.5 积分/次）',
-      smsTitle: '提醒手机号（1.5 积分/次）',
+      smsTitle: BUILD_IS_GLOBAL ? '' : '提醒手机号（1.5 积分/次）',
       usePrimaryEmailCta: '直接使用主邮箱（免验证码）',
       bindBtn: '发送验证码',
       changeBtn: '更换目标',
@@ -315,7 +402,7 @@ export const zh = {
       verifyBtn: '确认验证',
       codePlaceholder: '输入 6 位验证码',
       emailPlaceholder: '输入接收提醒的邮箱',
-      phonePlaceholder: '输入接收提醒的手机号（如 13800138000）',
+      phonePlaceholder: BUILD_IS_GLOBAL ? '' : '输入接收提醒的手机号（如 13800138000）',
       stateActive: '已验证',
       statePending: '待验证',
       unbound: '未绑定',
@@ -328,6 +415,10 @@ export const zh = {
       prefsSaved: '账号级通知偏好已更新。',
       deliveriesTitle: '近期端外投递回执',
       deliveriesEmpty: '暂无端外通知投递记录。',
+      colChannel: '渠道',
+      colState: '状态',
+      colTime: '时间',
+      colNote: '说明',
       deliveryStates: {
         queued: '排队中',
         deferred: '勿扰推迟',
@@ -335,11 +426,11 @@ export const zh = {
         delivered: '已送达',
         dead: '发送失败',
         canceled: '已取消',
-      } as Record<string, string>,
+      },
       channels: {
         email: '邮箱',
-        sms: '短信',
-      } as Record<string, string>,
+        sms: BUILD_IS_GLOBAL ? '' : '短信',
+      },
     },
     licenses: {
       title: '我的买断授权',
@@ -368,6 +459,7 @@ export const zh = {
       refundedAmountPrefix: '已退',
       refundSuccessBanner: '退款已成功处理，资金将按原支付路径退回。',
       refundProcessingBanner: '退款申请已提交，正在等待支付渠道最终入账确认。',
+      creditPackTitle: '泽录积分充值',
       statusMap: {
         paid: '已支付',
         pending: '待支付',
@@ -375,7 +467,7 @@ export const zh = {
         partially_refunded: '部分退款',
         refunded: '已退款',
         expired: '已过期',
-      } as Record<string, string>,
+      },
     },
     refundModal: {
       title: '确认申请原路退款',
@@ -399,6 +491,8 @@ export const zh = {
       perpetualImpactNote: '买断授权退款后，对应授权码及已激活设备将立即失效。',
       creditPackImpactNote: '积分包退款后，对应未消耗的购买积分批次将立即作废。',
       consumedCreditsLabel: '已消耗赠送积分折抵',
+      formatConsumedCredits: (creditsText: string, unitLabel: string, moneyText: string) =>
+        `${creditsText} ${unitLabel}（-${moneyText}）`,
       reasonLabel: '退款原因（可选）',
       reasonPlaceholder: '例如：暂不需要云同步 / 切换其他同步方案',
       confirmCta: '确认原路退款',
@@ -415,6 +509,7 @@ export const zh = {
       '请从泽录桌面客户端「设置 → 泽录账号」点击登录，系统会自动打开携带授权票据的确认页面。',
     backToAccount: '返回泽录账号中心',
     loggedInAs: '当前登录泽录账号',
+    editionLabel: '当前站点版本',
     deviceCardTitle: '待授权桌面设备信息',
     deviceName: '设备名称',
     platform: '操作系统平台',
@@ -437,14 +532,15 @@ export const zh = {
   admin: {
     kicker: 'Operations Console',
     title: '泽录后台管理工作台',
-    subtitle: '仅限配置白名单的管理员通过微信扫码登录后访问，所有管理操作实时记入防篡改审计日志。',
-    loading: '正在校验管理员微信会话权限…',
+    subtitle: '仅限配置白名单的管理员登录后访问，所有管理操作实时记入防篡改审计日志。',
+    loading: '正在校验管理员会话权限…',
     wechatRequiredTitle: '需通过微信扫码登录才可进入后台',
     wechatRequiredDesc:
       '检测到当前账号属于管理员白名单，但本次会话通过其他方式登录。请点击下方按钮使用微信扫码重新验证身份。',
     wechatReloginCta: '使用微信扫码登录进入后台',
+    emailOtpAdminNotice: '国际版管理后台仅限管理员邮箱白名单通过邮箱验证码登录后访问。',
     forbiddenTitle: '无管理后台访问权限',
-    forbiddenDesc: '当前账号不在服务端管理员白名单内。如需运营权限，请在服务端环境变量中配置您的微信 UnionID 或账号 ID。',
+    forbiddenDesc: '当前账号不在服务端管理员白名单内。如需运营权限，请在服务端环境变量中配置您的管理员白名单。',
     backAccount: '返回个人中心',
     tabs: {
       overview: '概览看板',
@@ -459,12 +555,16 @@ export const zh = {
       subsActive: '生效中订阅',
       subsGraceFrozen: '宽限期 / 冻结',
       licensesActive: '有效买断授权',
+      revokedLabel: '已撤销',
+      refundedLabel: '已退款',
       netRevenue: '净营收（已扣退款）',
       grossPaid: '累计实收总额',
       refundedTotal: '累计已退款',
       pendingRefunds: '处理中退款',
       recentAuditsTitle: '最近审计动态',
       refresh: '刷新数据',
+      colAction: '动作',
+      colDetail: '详情',
     },
     accounts: {
       searchPlaceholder: '搜索账号 ID / 昵称 / 邮箱 / 微信 UnionID…',
@@ -499,7 +599,9 @@ export const zh = {
       statusAll: '全部状态',
       createTitle: '手动签发永久买断授权码',
       emailPlaceholder: '购买/接收人邮箱',
+      accountIdPlaceholder: 'acc_...（可选）',
       maxDevicesLabel: '设备上限',
+      colIdKey: 'ID / 授权标识',
       createBtn: '生成授权码',
       creating: '签发中…',
       createdKeyBanner: '授权码已签发（服务端仅存哈希摘要，此明文仅显示一次，请立即复制交付）：',
@@ -522,7 +624,7 @@ export const zh = {
       modalTitle: '管理员订单退款处理',
       forceLabel: '强制忽略 7 天/已用完限制（特批退款）',
       skipGatewayLabel: '跳过支付网关调用（仅线下已退后回退本地订单与权益状态）',
-      amountMinorLabel: '自定义退款金额（分，留空按试算）',
+      amountMinorLabel: '自定义退款金额（最小货币单位，留空按试算）',
       deductDaysLabel: '自定义扣减订阅天数（留空按试算）',
       reasonLabel: '管理员退款备注',
       reasonPlaceholder: '例如：用户申请特批退款 / 商户后台已退回',
@@ -536,6 +638,9 @@ export const zh = {
       actionPlaceholder: '按动作过滤（如 license_created）',
       queryPlaceholder: '搜索授权 ID / 详情 / 管理员 ID…',
       filterBtn: '筛选日志',
+      colAction: '动作',
+      colLicense: '授权 ID',
+      colDetail: '详情',
     },
     system: {
       signingTitle: 'Ed25519 签名公钥链路',
@@ -544,7 +649,9 @@ export const zh = {
       checkoutProviders: '在线支付渠道',
       wechatLogin: '微信扫码登录',
       allowlistCounts: '管理员白名单条目数（已脱敏）',
-      testEmailTitle: '企业微信邮箱 / SMTP 连通性测试',
+      enabledLabel: '已开启',
+      disabledLabel: '已关闭',
+      testEmailTitle: 'SMTP / 事务邮件连通性测试',
       testEmailPlaceholder: '输入测试收件邮箱',
       sendTestBtn: '发送测试邮件',
       testEmailSent: '测试邮件已发送。',

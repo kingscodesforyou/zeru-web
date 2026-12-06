@@ -1099,3 +1099,91 @@ section { scroll-margin-top: calc(var(--header-h) + 16px); }
   .compare-hint { display: block; }
   .compare-table th, .compare-table td { padding: 10px 12px; }
 }
+
+/* ---------- Region / Language Banner (Global edition) ---------- */
+.region-banner {
+  margin-top: var(--header-h);
+  background: var(--paper-deep);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.region-banner-inner {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.region-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 240px;
+  flex: 1;
+}
+.region-banner-copy strong {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.region-banner-copy span {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.region-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.region-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.region-banner-btn:hover {
+  border-color: var(--ink-3);
+}
+.region-banner-btn.primary {
+  background: var(--grad);
+  border-color: transparent;
+  color: #fff;
+}
+.region-banner-close {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-2);
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.region-banner-close:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+body.has-region-banner .hero {
+  padding-top: 44px;
+}
+body.has-region-banner .docs-hero {
+  padding-top: 36px;
+}

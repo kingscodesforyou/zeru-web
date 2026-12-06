@@ -9,7 +9,7 @@ import {
   type AdminLicenseRow,
 } from '../../adminApi';
 import { ApiError } from '../../api';
-import { zh } from '../../i18n/zh';
+import { useI18n } from '../../i18n';
 import { formatDateTime } from '../../utils/format';
 
 interface AdminLicensesTabProps {
@@ -17,6 +17,7 @@ interface AdminLicensesTabProps {
 }
 
 export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
+  const { locale, t } = useI18n();
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [licenses, setLicenses] = useState<AdminLicenseRow[]>([]);
@@ -36,18 +37,21 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
   const [devicesLoadingId, setDevicesLoadingId] = useState<string | null>(null);
   const [busyLicenseId, setBusyLicenseId] = useState<string | null>(null);
 
-  const loadLicenses = useCallback(async (q: string, status: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const list = await getAdminLicenses(q.trim() || undefined, status || undefined);
-      setLicenses(list);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : zh.errors.unknown);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadLicenses = useCallback(
+    async (q: string, status: string) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const list = await getAdminLicenses(q.trim() || undefined, status || undefined);
+        setLicenses(list);
+      } catch (err) {
+        setError(err instanceof ApiError ? err.message : t.errors.unknown);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [t.errors.unknown],
+  );
 
   useEffect(() => {
     void loadLicenses('', '');
@@ -63,7 +67,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
     const email = createEmail.trim();
     const maxDevices = Number.parseInt(createMaxDevices, 10);
     if (!email || !Number.isFinite(maxDevices) || maxDevices <= 0) {
-      setError(zh.errors.invalid_input);
+      setError(t.errors.invalid_input);
       return;
     }
 
@@ -83,7 +87,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
       await loadLicenses(query, statusFilter);
       onChanged?.();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setCreating(false);
     }
@@ -111,7 +115,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
       const devices = await getAdminLicenseDevices(licenseId);
       setDevicesByLicense((prev) => ({ ...prev, [licenseId]: devices }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setDevicesLoadingId(null);
     }
@@ -125,10 +129,10 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
       await deactivateAdminLicenseDevice(licenseId, activationId);
       const devices = await getAdminLicenseDevices(licenseId);
       setDevicesByLicense((prev) => ({ ...prev, [licenseId]: devices }));
-      setNotice(zh.admin.licenses.deviceDeactivated);
+      setNotice(t.admin.licenses.deviceDeactivated);
       await loadLicenses(query, statusFilter);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setBusyLicenseId(null);
     }
@@ -140,11 +144,11 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
     setNotice(null);
     try {
       await setAdminLicenseStatus(licenseId, nextStatus);
-      setNotice(zh.admin.licenses.statusChanged);
+      setNotice(t.admin.licenses.statusChanged);
       await loadLicenses(query, statusFilter);
       onChanged?.();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setBusyLicenseId(null);
     }
@@ -153,33 +157,33 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
   return (
     <div className="stack-gap">
       <div className="card">
-        <h2 className="card-title">{zh.admin.licenses.createTitle}</h2>
+        <h2 className="card-title">{t.admin.licenses.createTitle}</h2>
         {createdKey && (
           <div className="key-once-box">
             <div>
-              <div>{zh.admin.licenses.createdKeyBanner}</div>
+              <div>{t.admin.licenses.createdKeyBanner}</div>
               <code>{createdKey}</code>
             </div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleCopyKey}>
-              {copied ? zh.admin.licenses.copiedKey : zh.admin.licenses.copyKey}
+              {copied ? t.admin.licenses.copiedKey : t.admin.licenses.copyKey}
             </button>
           </div>
         )}
         <form onSubmit={handleCreate} className="admin-form-grid">
           <div className="field">
-            <label htmlFor="admin-license-email">{zh.login.emailLabel}</label>
+            <label htmlFor="admin-license-email">{t.login.emailLabel}</label>
             <input
               id="admin-license-email"
               className="input"
               type="email"
               value={createEmail}
               onChange={(e) => setCreateEmail(e.target.value)}
-              placeholder={zh.admin.licenses.emailPlaceholder}
+              placeholder={t.admin.licenses.emailPlaceholder}
               required
             />
           </div>
           <div className="field">
-            <label htmlFor="admin-license-max-devices">{zh.admin.licenses.maxDevicesLabel}</label>
+            <label htmlFor="admin-license-max-devices">{t.admin.licenses.maxDevicesLabel}</label>
             <input
               id="admin-license-max-devices"
               className="input"
@@ -192,18 +196,18 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
             />
           </div>
           <div className="field">
-            <label htmlFor="admin-license-account-id">{zh.admin.accounts.accountIdLabel}</label>
+            <label htmlFor="admin-license-account-id">{t.admin.accounts.accountIdLabel}</label>
             <input
               id="admin-license-account-id"
               className="input"
               value={createAccountId}
               onChange={(e) => setCreateAccountId(e.target.value)}
-              placeholder="acc_... (可选)"
+              placeholder={t.admin.licenses.accountIdPlaceholder}
             />
           </div>
           <div>
             <button type="submit" className="btn btn-primary" disabled={creating}>
-              {creating ? zh.admin.licenses.creating : zh.admin.licenses.createBtn}
+              {creating ? t.admin.licenses.creating : t.admin.licenses.createBtn}
             </button>
           </div>
         </form>
@@ -215,21 +219,21 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
             className="input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={zh.admin.licenses.searchPlaceholder}
-            aria-label={zh.admin.licenses.searchPlaceholder}
+            placeholder={t.admin.licenses.searchPlaceholder}
+            aria-label={t.admin.licenses.searchPlaceholder}
           />
           <select
             className="input"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="">{zh.admin.licenses.statusAll}</option>
+            <option value="">{t.admin.licenses.statusAll}</option>
             <option value="active">active</option>
             <option value="revoked">revoked</option>
             <option value="refunded">refunded</option>
           </select>
           <button type="submit" className="btn btn-secondary" disabled={loading}>
-            {zh.admin.accounts.searchBtn}
+            {t.admin.accounts.searchBtn}
           </button>
         </form>
 
@@ -237,18 +241,18 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
         {notice && <div className="alert alert-success">{notice}</div>}
 
         {loading ? (
-          <p className="muted">...</p>
+          <p className="muted">{t.common.loadingDots}</p>
         ) : (
           <div className="orders-table-wrap">
             <table className="orders-table">
               <thead>
                 <tr>
-                  <th>ID / Key</th>
-                  <th>{zh.login.emailLabel}</th>
-                  <th>{zh.admin.licenses.maxDevicesLabel}</th>
-                  <th>{zh.account.orders.status}</th>
-                  <th>{zh.account.orders.time}</th>
-                  <th>{zh.account.orders.action}</th>
+                  <th>{t.admin.licenses.colIdKey}</th>
+                  <th>{t.login.emailLabel}</th>
+                  <th>{t.admin.licenses.maxDevicesLabel}</th>
+                  <th>{t.account.orders.status}</th>
+                  <th>{t.account.orders.time}</th>
+                  <th>{t.account.orders.action}</th>
                 </tr>
               </thead>
               <tbody>
@@ -279,7 +283,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
                           {lic.status}
                         </span>
                       </td>
-                      <td>{formatDateTime(lic.purchased_at)}</td>
+                      <td>{formatDateTime(lic.purchased_at, locale)}</td>
                       <td>
                         <div className="row-actions">
                           <button
@@ -288,8 +292,8 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
                             onClick={() => void handleToggleDevices(lic.id)}
                           >
                             {isExpanded
-                              ? zh.admin.licenses.hideDevices
-                              : `${zh.admin.licenses.devicesBtn} (${lic.active_devices})`}
+                              ? t.admin.licenses.hideDevices
+                              : `${t.admin.licenses.devicesBtn} (${lic.active_devices})`}
                           </button>
                           {lic.status === 'active' ? (
                             <button
@@ -298,7 +302,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
                               disabled={busyLicenseId === lic.id}
                               onClick={() => void handleStatusChange(lic.id, 'revoked')}
                             >
-                              {zh.admin.licenses.revokeBtn}
+                              {t.admin.licenses.revokeBtn}
                             </button>
                           ) : (
                             <button
@@ -307,16 +311,16 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
                               disabled={busyLicenseId === lic.id}
                               onClick={() => void handleStatusChange(lic.id, 'active')}
                             >
-                              {zh.admin.licenses.restoreBtn}
+                              {t.admin.licenses.restoreBtn}
                             </button>
                           )}
                         </div>
                         {isExpanded && (
                           <div className="admin-subpanel">
                             {devicesLoadingId === lic.id ? (
-                              <p className="muted">...</p>
+                              <p className="muted">{t.common.loadingDots}</p>
                             ) : devices.length === 0 ? (
-                              <p className="muted">{zh.admin.licenses.noDevices}</p>
+                              <p className="muted">{t.admin.licenses.noDevices}</p>
                             ) : (
                               <div className="stack-gap-sm">
                                 {devices.map((dev) => (
@@ -335,7 +339,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
                                         void handleDeactivateDevice(lic.id, dev.activation_id)
                                       }
                                     >
-                                      {zh.admin.licenses.deactivateBtn}
+                                      {t.admin.licenses.deactivateBtn}
                                     </button>
                                   </div>
                                 ))}

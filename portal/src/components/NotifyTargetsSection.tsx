@@ -8,12 +8,14 @@ import {
   type NotifyDeliveryItem,
   type NotifyTargetsResponse,
 } from '../api';
-import { zh } from '../i18n/zh';
+import { useI18n } from '../i18n';
+import { BUILD_IS_GLOBAL } from '../siteConfig';
 import { formatDateTime } from '../utils/format';
 
 interface NotifyTargetsSectionProps {
   data: NotifyTargetsResponse | null;
   deliveries: NotifyDeliveryItem[];
+  enabledChannels?: string[];
   onChanged: () => Promise<void>;
   onAlert: (alert: { kind: 'error' | 'success'; text: string }) => void;
 }
@@ -21,13 +23,22 @@ interface NotifyTargetsSectionProps {
 export function NotifyTargetsSection({
   data,
   deliveries,
+  enabledChannels,
   onChanged,
   onAlert,
 }: NotifyTargetsSectionProps) {
-  const n = zh.account.notify;
+  const { locale, t, site } = useI18n();
+  const n = t.account.notify;
   const targets = data?.targets ?? [];
-  const emailTarget = targets.find((t) => t.channel === 'email') ?? null;
-  const smsTarget = targets.find((t) => t.channel === 'sms') ?? null;
+  const emailTarget = targets.find((item) => item.channel === 'email') ?? null;
+
+  const resolvedChannels = data?.enabled_notify_channels ?? enabledChannels;
+  const smsEnabled = !BUILD_IS_GLOBAL
+    ? resolvedChannels
+      ? resolvedChannels.includes('sms')
+      : site.smsEnabled
+    : false;
+  const smsTarget = smsEnabled ? (targets.find((item) => item.channel === 'sms') ?? null) : null;
 
   const [emailInput, setEmailInput] = useState('');
   const [emailCode, setEmailCode] = useState('');
@@ -36,6 +47,8 @@ export function NotifyTargetsSection({
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const officialAvailable = data ? data.official_available : true;
+  const deliveryStatesMap = n.deliveryStates as Record<string, string>;
+  const channelsMap = n.channels as Record<string, string>;
 
   async function handleBind(channel: 'email' | 'sms', address: string) {
     const trimmed = address.trim();
@@ -45,13 +58,16 @@ export function NotifyTargetsSection({
       const res = await bindNotifyTarget(channel, trimmed);
       onAlert({
         kind: 'success',
-        text: res.target.state === 'active' ? n.bindSuccess : res.verification?.hint || n.verificationSent,
+        text:
+          res.target.state === 'active'
+            ? n.bindSuccess
+            : res.verification?.hint || n.verificationSent,
       });
       if (channel === 'email') setEmailInput('');
       if (channel === 'sms') setSmsInput('');
       await onChanged();
     } catch (err) {
-      onAlert({ kind: 'error', text: err instanceof ApiError ? err.message : zh.errors.unknown });
+      onAlert({ kind: 'error', text: err instanceof ApiError ? err.message : t.errors.unknown });
     } finally {
       setBusyKey(null);
     }
@@ -69,7 +85,7 @@ export function NotifyTargetsSection({
       if (channel === 'sms') setSmsCode('');
       await onChanged();
     } catch (err) {
-      onAlert({ kind: 'error', text: err instanceof ApiError ? err.message : zh.errors.unknown });
+      onAlert({ kind: 'error', text: err instanceof ApiError ? err.message : t.errors.unknown });
     } finally {
       setBusyKey(null);
     }
@@ -82,7 +98,7 @@ export function NotifyTargetsSection({
       onAlert({ kind: 'success', text: n.unbindSuccess });
       await onChanged();
     } catch (err) {
-      onAlert({ kind: 'error', text: err instanceof ApiError ? err.message : zh.errors.unknown });
+      onAlert({ kind: 'error', text: err instanceof ApiError ? err.message : t.errors.unknown });
     } finally {
       setBusyKey(null);
     }
@@ -95,7 +111,7 @@ export function NotifyTargetsSection({
       onAlert({ kind: 'success', text: n.prefsSaved });
       await onChanged();
     } catch (err) {
-      onAlert({ kind: 'error', text: err instanceof ApiError ? err.message : zh.errors.unknown });
+      onAlert({ kind: 'error', text: err instanceof ApiError ? err.message : t.errors.unknown });
     } finally {
       setBusyKey(null);
     }
@@ -105,7 +121,7 @@ export function NotifyTargetsSection({
     <section className="card" aria-label={n.title}>
       <h2 className="card-title">{n.title}</h2>
       <p className="card-desc" style={{ marginBottom: 14 }}>
-        {n.subtitle}
+        {smsEnabled ? n.subtitle : n.subtitleEmailOnly}
       </p>
 
       {data && !officialAvailable && (
@@ -115,7 +131,7 @@ export function NotifyTargetsSection({
       )}
 
       <div className="notify-targets-grid">
-        {/* 邮箱目标 */}
+        {/* Email target */}
         <div className="target-card">
           <div className="target-card-head">
             <strong>{n.emailTitle}</strong>
@@ -183,7 +199,7 @@ export function NotifyTargetsSection({
                 disabled={busyKey !== null || !officialAvailable}
                 onClick={() => void handleBind('email', data.primary_email!)}
               >
-                {n.usePrimaryEmailCta}（{data.primary_email}）
+                {n.usePrimaryEmailCta} ({data.primary_email})
               </button>
             </div>
           )}
@@ -208,88 +224,90 @@ export function NotifyTargetsSection({
           </div>
         </div>
 
-        {/* 短信目标 */}
-        <div className="target-card">
-          <div className="target-card-head">
-            <strong>{n.smsTitle}</strong>
-            <span
-              className={`badge ${
-                smsTarget?.state === 'active'
-                  ? 'badge-success'
-                  : smsTarget?.state === 'pending'
-                    ? 'badge-warn'
-                    : 'badge-neutral'
-              }`}
-            >
-              {smsTarget?.state === 'active'
-                ? n.stateActive
-                : smsTarget?.state === 'pending'
-                  ? n.statePending
-                  : n.unbound}
-            </span>
-          </div>
-
-          {smsTarget && (
-            <div className="target-bound-row">
-              <span className="mono">{smsTarget.masked_address}</span>
-              <button
-                type="button"
-                className="btn btn-danger-ghost btn-sm"
-                disabled={busyKey !== null}
-                onClick={() => void handleUnbind('sms')}
+        {/* SMS target (CN edition only) */}
+        {!BUILD_IS_GLOBAL && smsEnabled && (
+          <div className="target-card">
+            <div className="target-card-head">
+              <strong>{n.smsTitle}</strong>
+              <span
+                className={`badge ${
+                  smsTarget?.state === 'active'
+                    ? 'badge-success'
+                    : smsTarget?.state === 'pending'
+                      ? 'badge-warn'
+                      : 'badge-neutral'
+                }`}
               >
-                {n.unbindBtn}
-              </button>
+                {smsTarget?.state === 'active'
+                  ? n.stateActive
+                  : smsTarget?.state === 'pending'
+                    ? n.statePending
+                    : n.unbound}
+              </span>
             </div>
-          )}
 
-          {smsTarget?.state === 'pending' && (
-            <form
-              className="input-row"
-              style={{ marginTop: 10 }}
-              onSubmit={(e) => void handleVerify(e, 'sms', smsCode)}
-            >
+            {smsTarget && (
+              <div className="target-bound-row">
+                <span className="mono">{smsTarget.masked_address}</span>
+                <button
+                  type="button"
+                  className="btn btn-danger-ghost btn-sm"
+                  disabled={busyKey !== null}
+                  onClick={() => void handleUnbind('sms')}
+                >
+                  {n.unbindBtn}
+                </button>
+              </div>
+            )}
+
+            {smsTarget?.state === 'pending' && (
+              <form
+                className="input-row"
+                style={{ marginTop: 10 }}
+                onSubmit={(e) => void handleVerify(e, 'sms', smsCode)}
+              >
+                <input
+                  className="input mono"
+                  type="text"
+                  maxLength={6}
+                  placeholder={n.codePlaceholder}
+                  value={smsCode}
+                  onChange={(e) => setSmsCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  required
+                />
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-sm"
+                  disabled={busyKey !== null}
+                >
+                  {n.verifyBtn}
+                </button>
+              </form>
+            )}
+
+            <div className="input-row" style={{ marginTop: 10 }}>
               <input
-                className="input mono"
-                type="text"
-                maxLength={6}
-                placeholder={n.codePlaceholder}
-                value={smsCode}
-                onChange={(e) => setSmsCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                required
+                className="input"
+                type="tel"
+                placeholder={n.phonePlaceholder}
+                value={smsInput}
+                disabled={!officialAvailable}
+                onChange={(e) => setSmsInput(e.target.value)}
               />
               <button
-                type="submit"
-                className="btn btn-primary btn-sm"
-                disabled={busyKey !== null}
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={busyKey !== null || !officialAvailable || !smsInput.trim()}
+                onClick={() => void handleBind('sms', smsInput)}
               >
-                {n.verifyBtn}
+                {smsTarget ? n.changeBtn : n.bindBtn}
               </button>
-            </form>
-          )}
-
-          <div className="input-row" style={{ marginTop: 10 }}>
-            <input
-              className="input"
-              type="tel"
-              placeholder={n.phonePlaceholder}
-              value={smsInput}
-              disabled={!officialAvailable}
-              onChange={(e) => setSmsInput(e.target.value)}
-            />
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              disabled={busyKey !== null || !officialAvailable || !smsInput.trim()}
-              onClick={() => void handleBind('sms', smsInput)}
-            >
-              {smsTarget ? n.changeBtn : n.bindBtn}
-            </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* 账号级通知偏好 */}
+      {/* Account-level notify prefs */}
       <div className="notify-prefs-row">
         <label className="notify-pref-toggle">
           <input
@@ -303,7 +321,7 @@ export function NotifyTargetsSection({
         <p className="field-hint">{n.allowTitleHint}</p>
       </div>
 
-      {/* 近期端外投递回执 */}
+      {/* Delivery receipts */}
       <div style={{ marginTop: 18 }}>
         <h3 style={{ fontSize: 15, marginBottom: 8 }}>{n.deliveriesTitle}</h3>
         {deliveries.length === 0 ? (
@@ -313,16 +331,16 @@ export function NotifyTargetsSection({
             <table className="orders-table">
               <thead>
                 <tr>
-                  <th>渠道</th>
-                  <th>状态</th>
-                  <th>时间</th>
-                  <th>说明</th>
+                  <th>{n.colChannel}</th>
+                  <th>{n.colState}</th>
+                  <th>{n.colTime}</th>
+                  <th>{n.colNote}</th>
                 </tr>
               </thead>
               <tbody>
                 {deliveries.map((d) => (
                   <tr key={d.id}>
-                    <td>{n.channels[d.channel] ?? d.channel}</td>
+                    <td>{channelsMap[d.channel] ?? d.channel}</td>
                     <td>
                       <span
                         className={`badge ${
@@ -335,10 +353,10 @@ export function NotifyTargetsSection({
                                 : 'badge-neutral'
                         }`}
                       >
-                        {n.deliveryStates[d.state] ?? d.state}
+                        {deliveryStatesMap[d.state] ?? d.state}
                       </span>
                     </td>
-                    <td>{formatDateTime(d.sentAt || d.scheduledAt)}</td>
+                    <td>{formatDateTime(d.sentAt || d.scheduledAt, locale)}</td>
                     <td>{d.lastError?.message || '—'}</td>
                   </tr>
                 ))}

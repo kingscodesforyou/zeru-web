@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Zeru</title>
+  <meta name="description" content="Zeru Privacy Policy: Local-first desktop storage, zero-knowledge Private notes, Cloud Subscription data handling, and regional isolation.">
+  <link rel="canonical" href="https://zeru.cc/privacy/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Privacy Policy — Zeru">
+  <meta property="og:url" content="https://zeru.cc/privacy/">
+  <meta property="og:site_name" content="Zeru">
+  <meta name="theme-color" content="#f7f4ee">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/zeru-icon.svg">
+  <link rel="alternate icon" href="../assets/img/zeru-icon.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../docs/docs.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../">
+        <img src="../assets/img/zeru-icon.svg" alt="Zeru logo">
+        Zeru
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links">
+        <a href="../#features">Features</a>
+        <a href="../#pricing">Pricing</a>
+        <a href="../docs/">Docs</a>
+        <a href="/app/account">Account</a>
+        <a class="lang-switch" href="../zh/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+      </nav>
+      <a class="btn btn-primary btn-sm header-cta" href="../#download">Download</a>
+    </div>
+  </header>
+
+  <section class="docs-hero">
+    <div class="wrap-narrow">
+      <p class="kicker">Legal · Privacy</p>
+      <h1>Privacy Policy</h1>
+      <p class="lead">Effective date: December 2026. Zeru is built Local-first so your notes stay on your own device unless you explicitly choose cloud sync or account services.</p>
+    </div>
+  </section>
+
+  <main class="docs-main wrap-narrow" style="padding-top:40px;">
+    <section class="doc-section">
+      <h2>1. Local-first Desktop Storage</h2>
+      <p>By default, Zeru stores all Sticky notes, attachments, backups, and search indexes locally on your computer. Core desktop features do not require a Zeru Account and make zero background network requests.</p>
+    </section>
+
+    <section class="doc-section">
+      <h2>2. Zero-Knowledge Private Notes</h2>
+      <p>Private notes are encrypted locally using AES-GCM with a key derived via Argon2 from your master password. Your master password never leaves your machine, Private notes are excluded from local and AI indexes, and Private notes never trigger off-device Reminder channels.</p>
+    </section>
+
+    <section class="doc-section">
+      <h2>3. Zeru Account &amp; Cloud Subscription Data</h2>
+      <p>When you sign in to Zeru Global (<code>zeru.cc</code>), we process only the information required to operate your Zeru Account, licensing, billing, and requested services:</p>
+      <ul>
+        <li><strong>Account identity:</strong> Email address used for one-time password (OTP) verification and license delivery.</li>
+        <li><strong>Cloud sync data:</strong> If you subscribe to Cloud Subscription, encrypted sync payloads and attachments are stored on our overseas object storage infrastructure solely to sync your authorized devices.</li>
+        <li><strong>Reminder targets:</strong> Verified reminder email addresses and delivery receipts when you enable the email Reminder channel. Note titles are omitted from reminder emails unless you explicitly opt in.</li>
+        <li><strong>Payment processing:</strong> Checkout, VAT/GST/sales tax calculation, and invoicing for USD orders are handled by Creem as our Merchant of Record. Zeru does not store full payment card numbers.</li>
+      </ul>
+    </section>
+
+    <section class="doc-section">
+      <h2>4. Third-Party LLM APIs</h2>
+      <p>Online AI assistant features require your own third-party LLM API key (such as OpenAI or Anthropic). Requests sent using your API key go directly according to your chosen provider's terms; Zeru never sends Private notes to AI.</p>
+    </section>
+
+    <section class="doc-section">
+      <h2>5. Regional Isolation &amp; Data Retention</h2>
+      <p>Zeru Global operates on dedicated overseas infrastructure physically isolated from Mainland China services. Frozen Cloud Subscription data is retained for at least 90 days after the 7-day grace period so you can renew or export locally. You may request account deletion or data inquiries anytime at <a class="inline-link" href="mailto:support@zeru.cc">support@zeru.cc</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-legal" style="border-top:none;padding-top:0;">
+        <a href="../">Home</a>
+        <a href="/privacy/" aria-current="page">Privacy Policy</a>
+        <a href="/terms/">Terms of Service</a>
+        <a href="/refund/">Refund Policy</a>
+        <a href="mailto:support@zeru.cc">support@zeru.cc</a>
+        <span class="copy">© 2026 Zeru</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

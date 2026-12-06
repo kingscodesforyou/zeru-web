@@ -10,7 +10,7 @@ import {
   type CreateOrderResponse,
   type OrderStatusResponse,
 } from '../api';
-import { zh } from '../i18n/zh';
+import { useI18n } from '../i18n';
 import { formatMoney } from '../utils/format';
 
 interface CheckoutModalProps {
@@ -28,6 +28,7 @@ export function CheckoutModal({
   onClose,
   onOrderPaid,
 }: CheckoutModalProps) {
+  const { t } = useI18n();
   const isSubscription = plan.kind === 'cloud_subscription';
   const isCreditPack = plan.kind === 'credit_pack';
   const requiresLogin = (isSubscription || isCreditPack) && !account;
@@ -103,16 +104,16 @@ export function CheckoutModal({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!selectedProvider) {
-      setErrorMsg(zh.errors.unsupported_provider);
+      setErrorMsg(t.errors.unsupported_provider);
       return;
     }
     const trimmedEmail = email.trim();
     if (!isSubscription && !isCreditPack && !account && (!trimmedEmail || !trimmedEmail.includes('@'))) {
-      setErrorMsg(zh.errors.invalid_email);
+      setErrorMsg(t.errors.invalid_email);
       return;
     }
     if (trimmedEmail && !trimmedEmail.includes('@')) {
-      setErrorMsg(zh.errors.invalid_email);
+      setErrorMsg(t.errors.invalid_email);
       return;
     }
 
@@ -137,7 +138,7 @@ export function CheckoutModal({
         created_at: new Date().toISOString(),
       });
     } catch (err) {
-      setErrorMsg(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setErrorMsg(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setSubmitting(false);
     }
@@ -146,24 +147,25 @@ export function CheckoutModal({
   const paymentStatus = orderStatus?.payment_status ?? 'pending';
   const showQr = Boolean(order?.qr_code);
   const showRedirect = Boolean(order?.pay_url) && order?.mode === 'redirect';
+  const providerLabels = t.pricing.checkout.providers as Record<string, string>;
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
       <div className="modal-panel">
         <div className="modal-head">
-          <h2 id="checkout-title">{zh.pricing.checkout.title}</h2>
+          <h2 id="checkout-title">{t.pricing.checkout.title}</h2>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
-            {zh.pricing.checkout.close}
+            {t.pricing.checkout.close}
           </button>
         </div>
 
         <div className="kv-list" style={{ marginTop: 0 }}>
           <div className="kv-item">
-            <span className="kv-label">{zh.pricing.checkout.selectedPlan}</span>
+            <span className="kv-label">{t.pricing.checkout.selectedPlan}</span>
             <span className="kv-value">{plan.title}</span>
           </div>
           <div className="kv-item">
-            <span className="kv-label">{zh.pricing.checkout.amountLabel}</span>
+            <span className="kv-label">{t.pricing.checkout.amountLabel}</span>
             <span className="kv-value" style={{ fontSize: 18 }}>
               {formatMoney(order?.amount_minor ?? plan.amount_minor, order?.currency ?? plan.currency)}
             </span>
@@ -173,7 +175,12 @@ export function CheckoutModal({
         {errorMsg && (
           <div className="alert alert-error" role="alert" style={{ marginBottom: 0 }}>
             <span>{errorMsg}</span>
-            <button type="button" className="alert-close" onClick={() => setErrorMsg(null)}>
+            <button
+              type="button"
+              className="alert-close"
+              aria-label={t.common.closeAlert}
+              onClick={() => setErrorMsg(null)}
+            >
               ×
             </button>
           </div>
@@ -182,11 +189,11 @@ export function CheckoutModal({
         {requiresLogin ? (
           <div className="alert alert-warn" style={{ flexDirection: 'column', marginBottom: 0 }}>
             <div>
-              <strong>{zh.pricing.checkout.loginRequiredTitle}</strong>
+              <strong>{t.pricing.checkout.loginRequiredTitle}</strong>
               <p style={{ marginTop: 4 }}>
                 {isCreditPack
-                  ? zh.pricing.checkout.loginRequiredCreditsDesc
-                  : zh.pricing.checkout.loginRequiredDesc}
+                  ? t.pricing.checkout.loginRequiredCreditsDesc
+                  : t.pricing.checkout.loginRequiredDesc}
               </p>
             </div>
             <Link
@@ -197,16 +204,16 @@ export function CheckoutModal({
                   : `/app/pricing?plan=${plan.plan_code}`,
               )}`}
             >
-              {zh.pricing.checkout.goToLogin}
+              {t.pricing.checkout.goToLogin}
             </Link>
           </div>
         ) : !order ? (
           <form className="form-stack" onSubmit={handleSubmit}>
             <div className="field">
-              <label>{zh.pricing.checkout.providerLabel}</label>
+              <label>{t.pricing.checkout.providerLabel}</label>
               {providers.length === 0 ? (
                 <p className="field-hint" style={{ color: 'var(--warn-ink)' }}>
-                  {zh.pricing.checkout.noProviders}
+                  {t.pricing.checkout.noProviders}
                 </p>
               ) : (
                 <div className="provider-grid">
@@ -217,7 +224,7 @@ export function CheckoutModal({
                       className={`provider-btn${selectedProvider === p ? ' selected' : ''}`}
                       onClick={() => setSelectedProvider(p)}
                     >
-                      {zh.pricing.checkout.providers[p] ?? p}
+                      {providerLabels[p] ?? p}
                     </button>
                   ))}
                 </div>
@@ -226,20 +233,20 @@ export function CheckoutModal({
 
             {!isSubscription && !isCreditPack && (
               <div className="field">
-                <label htmlFor="checkout-email">{zh.pricing.checkout.emailLabel}</label>
+                <label htmlFor="checkout-email">{t.pricing.checkout.emailLabel}</label>
                 <input
                   id="checkout-email"
                   className="input"
                   type="email"
-                  placeholder={zh.login.emailPlaceholder}
+                  placeholder={t.login.emailPlaceholder}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required={!account}
                 />
                 <span className="field-hint">
                   {account
-                    ? zh.pricing.checkout.emailOptionalHint
-                    : zh.pricing.checkout.emailRequiredHint}
+                    ? t.pricing.checkout.emailOptionalHint
+                    : t.pricing.checkout.emailRequiredHint}
                 </span>
               </div>
             )}
@@ -249,55 +256,55 @@ export function CheckoutModal({
               className="btn btn-primary btn-block"
               disabled={submitting || providers.length === 0}
             >
-              {submitting ? zh.pricing.checkout.creatingOrder : zh.pricing.checkout.submitOrder}
+              {submitting ? t.pricing.checkout.creatingOrder : t.pricing.checkout.submitOrder}
             </button>
           </form>
         ) : paymentStatus === 'paid' ? (
           <div className="form-stack">
             <div className="alert alert-success" style={{ flexDirection: 'column', marginBottom: 0 }}>
-              <strong>{zh.pricing.checkout.paidTitle}</strong>
+              <strong>{t.pricing.checkout.paidTitle}</strong>
               <p style={{ marginTop: 4 }}>
                 {isSubscription
-                  ? zh.pricing.checkout.paidCloudDesc
+                  ? t.pricing.checkout.paidCloudDesc
                   : isCreditPack
-                    ? zh.pricing.checkout.paidCreditPackDesc
-                    : zh.pricing.checkout.paidPerpetualDesc}
+                    ? t.pricing.checkout.paidCreditPackDesc
+                    : t.pricing.checkout.paidPerpetualDesc}
               </p>
             </div>
             <div className="kv-item">
-              <span className="kv-label">{zh.pricing.checkout.orderNoLabel}</span>
+              <span className="kv-label">{t.pricing.checkout.orderNoLabel}</span>
               <span className="kv-value mono">{order.out_trade_no}</span>
             </div>
             {account ? (
               <Link to="/account" className="btn btn-primary btn-block" onClick={onClose}>
-                {zh.pricing.checkout.goAccount}
+                {t.pricing.checkout.goAccount}
               </Link>
             ) : (
               <button type="button" className="btn btn-primary btn-block" onClick={onClose}>
-                {zh.pricing.checkout.continueBrowsing}
+                {t.pricing.checkout.continueBrowsing}
               </button>
             )}
           </div>
         ) : paymentStatus === 'refunded' ? (
           <div className="alert alert-warn" style={{ marginBottom: 0 }}>
-            <span>{zh.pricing.checkout.refundedNotice}</span>
+            <span>{t.pricing.checkout.refundedNotice}</span>
           </div>
         ) : paymentStatus === 'expired' ? (
           <div className="alert alert-error" style={{ marginBottom: 0 }}>
-            <span>{zh.pricing.checkout.expiredNotice}</span>
+            <span>{t.pricing.checkout.expiredNotice}</span>
           </div>
         ) : (
           <div className="form-stack">
             <div className="kv-item">
-              <span className="kv-label">{zh.pricing.checkout.orderNoLabel}</span>
+              <span className="kv-label">{t.pricing.checkout.orderNoLabel}</span>
               <span className="kv-value mono">{order.out_trade_no}</span>
             </div>
 
             {showQr && (
               <div className="qr-box">
-                <p className="card-desc">{zh.pricing.checkout.qrHint}</p>
+                <p className="card-desc">{t.pricing.checkout.qrHint}</p>
                 {qrDataUrl ? (
-                  <img src={qrDataUrl} alt="支付二维码" />
+                  <img src={qrDataUrl} alt={t.pricing.checkout.qrAlt} />
                 ) : (
                   <p className="mono">{order.qr_code}</p>
                 )}
@@ -306,20 +313,20 @@ export function CheckoutModal({
 
             {(showRedirect || (!showQr && order.pay_url)) && order.pay_url && (
               <>
-                <p className="card-desc">{zh.pricing.checkout.redirectHint}</p>
+                <p className="card-desc">{t.pricing.checkout.redirectHint}</p>
                 <a
                   className="btn btn-primary btn-block"
                   href={order.pay_url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {zh.pricing.checkout.openPayUrl}
+                  {t.pricing.checkout.openPayUrl}
                 </a>
               </>
             )}
 
             <p className="field-hint" style={{ textAlign: 'center' }}>
-              {zh.pricing.checkout.pollingStatus}
+              {t.pricing.checkout.pollingStatus}
             </p>
           </div>
         )}

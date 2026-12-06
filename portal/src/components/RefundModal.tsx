@@ -7,7 +7,7 @@ import {
   type RefundPreviewResponse,
   type SubmitRefundResponse,
 } from '../api';
-import { zh } from '../i18n/zh';
+import { useI18n } from '../i18n';
 import { formatCreditsUnits, formatDateTime, formatMoney } from '../utils/format';
 
 interface RefundModalProps {
@@ -17,6 +17,7 @@ interface RefundModalProps {
 }
 
 export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
+  const { locale, t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [preview, setPreview] = useState<RefundPreviewResponse | null>(null);
   const [reason, setReason] = useState('');
@@ -33,7 +34,7 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
       })
       .catch((err) => {
         if (active) {
-          setErrorMsg(err instanceof ApiError ? err.message : zh.errors.unknown);
+          setErrorMsg(err instanceof ApiError ? err.message : t.errors.unknown);
         }
       })
       .finally(() => {
@@ -42,7 +43,7 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
     return () => {
       active = false;
     };
-  }, [order.out_trade_no]);
+  }, [order.out_trade_no, t.errors.unknown]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -53,17 +54,17 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
       const result = await submitOrderRefund(order.out_trade_no, reason);
       onCompleted(result);
     } catch (err) {
-      setErrorMsg(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setErrorMsg(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setSubmitting(false);
     }
   }
 
-  const m = zh.account.refundModal;
+  const m = t.account.refundModal;
   const orderKind = preview?.order_kind ?? order.order_kind;
   const planTitle =
     orderKind === 'credit_pack'
-      ? zh.admin.orders.creditPackTitle
+      ? t.account.orders.creditPackTitle
       : order.plan_title || order.plan_code || order.order_kind || 'Zeru Pro';
   const isSubscription = orderKind === 'cloud_subscription';
   const isCreditPack = orderKind === 'credit_pack';
@@ -98,7 +99,12 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
         {errorMsg && (
           <div className="alert alert-error" role="alert" style={{ marginBottom: 0 }}>
             <span>{errorMsg}</span>
-            <button type="button" className="alert-close" onClick={() => setErrorMsg(null)}>
+            <button
+              type="button"
+              className="alert-close"
+              aria-label={t.common.closeAlert}
+              onClick={() => setErrorMsg(null)}
+            >
               ×
             </button>
           </div>
@@ -150,8 +156,11 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
                   <div className="kv-item">
                     <span className="kv-label">{m.consumedCreditsLabel}</span>
                     <span className="kv-value">
-                      {formatCreditsUnits(consumedCreditUnits)} {zh.account.credits.unitCredits}（-
-                      {formatMoney(consumedCreditUnits, preview.currency)}）
+                      {m.formatConsumedCredits(
+                        formatCreditsUnits(consumedCreditUnits),
+                        t.account.credits.unitCredits,
+                        formatMoney(consumedCreditUnits, preview.currency),
+                      )}
                     </span>
                   </div>
                 )}
@@ -174,7 +183,7 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
                         <div className="kv-item">
                           <span className="kv-label">{m.projectedExpiryLabel}</span>
                           <span className="kv-value">
-                            {formatDateTime(preview.projected_subscription_expires_at)}
+                            {formatDateTime(preview.projected_subscription_expires_at, locale)}
                           </span>
                         </div>
                       )}

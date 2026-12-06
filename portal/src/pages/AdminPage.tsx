@@ -19,7 +19,8 @@ import { PortalLayout } from '../components/PortalLayout';
 import { AdminAccountsTab } from '../components/admin/AdminAccountsTab';
 import { AdminLicensesTab } from '../components/admin/AdminLicensesTab';
 import { AdminOrdersTab } from '../components/admin/AdminOrdersTab';
-import { zh } from '../i18n/zh';
+import { useI18n } from '../i18n';
+import { BUILD_IS_GLOBAL } from '../siteConfig';
 import { formatDateTime, formatMoney } from '../utils/format';
 
 type AdminTabId = 'overview' | 'accounts' | 'licenses' | 'orders' | 'audits' | 'system';
@@ -35,6 +36,7 @@ const TABS: AdminTabId[] = [
 
 export function AdminPage() {
   const navigate = useNavigate();
+  const { locale, t, site } = useI18n();
   const [me, setMe] = useState<AccountMeResponse | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -65,24 +67,27 @@ export function AdminPage() {
       const stats = await getAdminOverview();
       setOverview(stats);
     } catch (err) {
-      setOverviewError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setOverviewError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setOverviewLoading(false);
     }
-  }, []);
+  }, [t.errors.unknown]);
 
-  const loadAudits = useCallback(async (q: string, action: string) => {
-    setAuditsLoading(true);
-    setAuditsError(null);
-    try {
-      const list = await getAdminAuditLogs(q.trim() || undefined, action.trim() || undefined);
-      setAudits(list);
-    } catch (err) {
-      setAuditsError(err instanceof ApiError ? err.message : zh.errors.unknown);
-    } finally {
-      setAuditsLoading(false);
-    }
-  }, []);
+  const loadAudits = useCallback(
+    async (q: string, action: string) => {
+      setAuditsLoading(true);
+      setAuditsError(null);
+      try {
+        const list = await getAdminAuditLogs(q.trim() || undefined, action.trim() || undefined);
+        setAudits(list);
+      } catch (err) {
+        setAuditsError(err instanceof ApiError ? err.message : t.errors.unknown);
+      } finally {
+        setAuditsLoading(false);
+      }
+    },
+    [t.errors.unknown],
+  );
 
   const loadSystem = useCallback(async () => {
     setSystemLoading(true);
@@ -91,11 +96,11 @@ export function AdminPage() {
       const info = await getAdminSystemInfo();
       setSystemInfo(info);
     } catch (err) {
-      setSystemError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setSystemError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setSystemLoading(false);
     }
-  }, []);
+  }, [t.errors.unknown]);
 
   useEffect(() => {
     let active = true;
@@ -115,7 +120,7 @@ export function AdminPage() {
           navigate(`/login?next=${encodeURIComponent('/app/admin')}`, { replace: true });
           return;
         }
-        setAuthError(err instanceof ApiError ? err.message : zh.errors.unknown);
+        setAuthError(err instanceof ApiError ? err.message : t.errors.unknown);
       } finally {
         if (active) setLoadingAuth(false);
       }
@@ -124,7 +129,7 @@ export function AdminPage() {
     return () => {
       active = false;
     };
-  }, [loadOverview, navigate]);
+  }, [loadOverview, navigate, t.errors.unknown]);
 
   const handleSelectTab = (tab: AdminTabId) => {
     setActiveTab(tab);
@@ -151,10 +156,10 @@ export function AdminPage() {
     setTestEmailNotice(null);
     try {
       await sendAdminTestEmail(target);
-      setTestEmailNotice(zh.admin.system.testEmailSent);
+      setTestEmailNotice(t.admin.system.testEmailSent);
       setTestEmailTo('');
     } catch (err) {
-      setSystemError(err instanceof ApiError ? err.message : zh.errors.unknown);
+      setSystemError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
       setTestEmailSending(false);
     }
@@ -165,7 +170,7 @@ export function AdminPage() {
       <PortalLayout account={me?.account} isAdmin={Boolean(me?.is_admin)}>
         <div className="wrap">
           <div className="card">
-            <p className="muted">{zh.admin.loading}</p>
+            <p className="muted">{t.admin.loading}</p>
           </div>
         </div>
       </PortalLayout>
@@ -183,22 +188,24 @@ export function AdminPage() {
   }
 
   if (me && me.is_admin_account && !me.is_admin) {
+    const canUseWechat = !BUILD_IS_GLOBAL && site.wechatEnabled;
     return (
       <PortalLayout account={me.account} isAdmin={false} onLoggedOut={() => setMe(null)}>
         <div className="wrap">
           <div className="card">
-            <p className="kicker">{zh.admin.kicker}</p>
-            <h1>{zh.admin.wechatRequiredTitle}</h1>
-            <p className="page-sub">{zh.admin.wechatRequiredDesc}</p>
+            <p className="kicker">{t.admin.kicker}</p>
+            <h1>{canUseWechat ? t.admin.wechatRequiredTitle : t.admin.forbiddenTitle}</h1>
+            <p className="page-sub">
+              {canUseWechat ? t.admin.wechatRequiredDesc : t.admin.emailOtpAdminNotice}
+            </p>
             <div className="row-actions">
-              <a
-                className="btn btn-primary"
-                href={wechatLoginUrl('/app/admin', 'login')}
-              >
-                {zh.admin.wechatReloginCta}
-              </a>
+              {canUseWechat && (
+                <a className="btn btn-primary" href={wechatLoginUrl('/app/admin', 'login')}>
+                  {t.admin.wechatReloginCta}
+                </a>
+              )}
               <Link className="btn btn-secondary" to="/account">
-                {zh.admin.backAccount}
+                {t.admin.backAccount}
               </Link>
             </div>
           </div>
@@ -212,11 +219,11 @@ export function AdminPage() {
       <PortalLayout account={me?.account} isAdmin={false} onLoggedOut={() => setMe(null)}>
         <div className="wrap">
           <div className="card">
-            <p className="kicker">{zh.admin.kicker}</p>
-            <h1>{zh.admin.forbiddenTitle}</h1>
-            <p className="page-sub">{zh.admin.forbiddenDesc}</p>
+            <p className="kicker">{t.admin.kicker}</p>
+            <h1>{t.admin.forbiddenTitle}</h1>
+            <p className="page-sub">{t.admin.forbiddenDesc}</p>
             <Link className="btn btn-secondary" to="/account">
-              {zh.admin.backAccount}
+              {t.admin.backAccount}
             </Link>
           </div>
         </div>
@@ -235,12 +242,12 @@ export function AdminPage() {
     >
       <div className="wrap">
         <div className="page-head">
-          <p className="kicker">{zh.admin.kicker}</p>
-          <h1>{zh.admin.title}</h1>
-          <p className="page-sub">{zh.admin.subtitle}</p>
+          <p className="kicker">{t.admin.kicker}</p>
+          <h1>{t.admin.title}</h1>
+          <p className="page-sub">{t.admin.subtitle}</p>
         </div>
 
-        <div className="admin-tabs" role="tablist" aria-label={zh.admin.title}>
+        <div className="admin-tabs" role="tablist" aria-label={t.admin.title}>
           {TABS.map((tab) => (
             <button
               key={tab}
@@ -250,7 +257,7 @@ export function AdminPage() {
               className={`admin-tab${activeTab === tab ? ' active' : ''}`}
               onClick={() => handleSelectTab(tab)}
             >
-              {zh.admin.tabs[tab]}
+              {t.admin.tabs[tab]}
             </button>
           ))}
         </div>
@@ -261,7 +268,7 @@ export function AdminPage() {
             <div className="card">
               <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
                 <h2 className="card-title" style={{ margin: 0 }}>
-                  {zh.admin.tabs.overview}
+                  {t.admin.tabs.overview}
                 </h2>
                 <button
                   type="button"
@@ -269,38 +276,43 @@ export function AdminPage() {
                   disabled={overviewLoading}
                   onClick={() => void loadOverview()}
                 >
-                  {zh.admin.overview.refresh}
+                  {t.admin.overview.refresh}
                 </button>
               </div>
               {overviewLoading && !overview ? (
-                <p className="muted">...</p>
+                <p className="muted">{t.common.loadingDots}</p>
               ) : overview ? (
                 <div className="kpi-grid">
                   <div className="kpi-card">
-                    <div className="kpi-label">{zh.admin.overview.accounts}</div>
+                    <div className="kpi-label">{t.admin.overview.accounts}</div>
                     <div className="kpi-value">{overview.total_accounts}</div>
                   </div>
                   <div className="kpi-card">
-                    <div className="kpi-label">{zh.admin.overview.subsActive}</div>
+                    <div className="kpi-label">{t.admin.overview.subsActive}</div>
                     <div className="kpi-value">{overview.active_subscriptions}</div>
                     <div className="kpi-sub">
-                      {zh.admin.overview.subsGraceFrozen}: {overview.grace_subscriptions} /{' '}
+                      {t.admin.overview.subsGraceFrozen}: {overview.grace_subscriptions} /{' '}
                       {overview.frozen_subscriptions}
                     </div>
                   </div>
                   <div className="kpi-card">
-                    <div className="kpi-label">{zh.admin.overview.licensesActive}</div>
+                    <div className="kpi-label">{t.admin.overview.licensesActive}</div>
                     <div className="kpi-value">{overview.active_licenses}</div>
                     <div className="kpi-sub">
-                      revoked {overview.revoked_licenses} · refunded {overview.refunded_licenses}
+                      {t.admin.overview.revokedLabel} {overview.revoked_licenses} ·{' '}
+                      {t.admin.overview.refundedLabel} {overview.refunded_licenses}
                     </div>
                   </div>
                   <div className="kpi-card">
-                    <div className="kpi-label">{zh.admin.overview.netRevenue}</div>
-                    <div className="kpi-value">{formatMoney(overview.net_revenue_minor)}</div>
+                    <div className="kpi-label">{t.admin.overview.netRevenue}</div>
+                    <div className="kpi-value">
+                      {formatMoney(overview.net_revenue_minor, site.currency)}
+                    </div>
                     <div className="kpi-sub">
-                      {zh.admin.overview.grossPaid} {formatMoney(overview.gross_paid_minor)} ·{' '}
-                      {zh.admin.overview.refundedTotal} {formatMoney(overview.total_refunded_minor)}
+                      {t.admin.overview.grossPaid}{' '}
+                      {formatMoney(overview.gross_paid_minor, site.currency)} ·{' '}
+                      {t.admin.overview.refundedTotal}{' '}
+                      {formatMoney(overview.total_refunded_minor, site.currency)}
                     </div>
                   </div>
                 </div>
@@ -309,14 +321,14 @@ export function AdminPage() {
 
             {overview && (
               <div className="card">
-                <h2 className="card-title">{zh.admin.overview.recentAuditsTitle}</h2>
+                <h2 className="card-title">{t.admin.overview.recentAuditsTitle}</h2>
                 <div className="orders-table-wrap">
                   <table className="orders-table">
                     <thead>
                       <tr>
-                        <th>Action</th>
-                        <th>Detail</th>
-                        <th>{zh.account.orders.time}</th>
+                        <th>{t.admin.overview.colAction}</th>
+                        <th>{t.admin.overview.colDetail}</th>
+                        <th>{t.account.orders.time}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -326,7 +338,7 @@ export function AdminPage() {
                             <code>{log.action}</code>
                           </td>
                           <td>{log.detail || log.license_id || '—'}</td>
-                          <td>{formatDateTime(log.created_at)}</td>
+                          <td>{formatDateTime(log.created_at, locale)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -350,30 +362,30 @@ export function AdminPage() {
                 className="input"
                 value={auditAction}
                 onChange={(e) => setAuditAction(e.target.value)}
-                placeholder={zh.admin.audits.actionPlaceholder}
+                placeholder={t.admin.audits.actionPlaceholder}
               />
               <input
                 className="input"
                 value={auditQuery}
                 onChange={(e) => setAuditQuery(e.target.value)}
-                placeholder={zh.admin.audits.queryPlaceholder}
+                placeholder={t.admin.audits.queryPlaceholder}
               />
               <button type="submit" className="btn btn-secondary" disabled={auditsLoading}>
-                {zh.admin.audits.filterBtn}
+                {t.admin.audits.filterBtn}
               </button>
             </form>
             {auditsError && <div className="alert alert-error">{auditsError}</div>}
             {auditsLoading ? (
-              <p className="muted">...</p>
+              <p className="muted">{t.common.loadingDots}</p>
             ) : (
               <div className="orders-table-wrap">
                 <table className="orders-table">
                   <thead>
                     <tr>
-                      <th>Action</th>
-                      <th>License</th>
-                      <th>Detail</th>
-                      <th>{zh.account.orders.time}</th>
+                      <th>{t.admin.audits.colAction}</th>
+                      <th>{t.admin.audits.colLicense}</th>
+                      <th>{t.admin.audits.colDetail}</th>
+                      <th>{t.account.orders.time}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -384,7 +396,7 @@ export function AdminPage() {
                         </td>
                         <td>{log.license_id ? <code>{log.license_id}</code> : '—'}</td>
                         <td>{log.detail || '—'}</td>
-                        <td>{formatDateTime(log.created_at)}</td>
+                        <td>{formatDateTime(log.created_at, locale)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -401,15 +413,15 @@ export function AdminPage() {
 
             {systemLoading && !systemInfo ? (
               <div className="card">
-                <p className="muted">...</p>
+                <p className="muted">{t.common.loadingDots}</p>
               </div>
             ) : systemInfo ? (
               <>
                 <div className="card">
-                  <h2 className="card-title">{zh.admin.system.signingTitle}</h2>
+                  <h2 className="card-title">{t.admin.system.signingTitle}</h2>
                   <div className="kv-list">
                     <div className="kv-row">
-                      <span>{zh.admin.system.activeKey}</span>
+                      <span>{t.admin.system.activeKey}</span>
                       <code>{systemInfo.active_key_id}</code>
                     </div>
                     {systemInfo.public_keys.map((pk) => (
@@ -422,10 +434,10 @@ export function AdminPage() {
                 </div>
 
                 <div className="card">
-                  <h2 className="card-title">{zh.admin.system.providersTitle}</h2>
+                  <h2 className="card-title">{t.admin.system.providersTitle}</h2>
                   <div className="kv-list">
                     <div className="kv-row">
-                      <span>{zh.admin.system.checkoutProviders}</span>
+                      <span>{t.admin.system.checkoutProviders}</span>
                       <span>
                         {systemInfo.checkout_providers.length > 0
                           ? systemInfo.checkout_providers.join(', ')
@@ -433,11 +445,15 @@ export function AdminPage() {
                       </span>
                     </div>
                     <div className="kv-row">
-                      <span>{zh.admin.system.wechatLogin}</span>
-                      <span>{systemInfo.wechat_login_enabled ? 'ON' : 'OFF'}</span>
+                      <span>{t.admin.system.wechatLogin}</span>
+                      <span>
+                        {systemInfo.wechat_login_enabled
+                          ? t.admin.system.enabledLabel
+                          : t.admin.system.disabledLabel}
+                      </span>
                     </div>
                     <div className="kv-row">
-                      <span>{zh.admin.system.allowlistCounts}</span>
+                      <span>{t.admin.system.allowlistCounts}</span>
                       <span>
                         WeChat {systemInfo.admin_allowlist_counts.wechat_unionids} · Account{' '}
                         {systemInfo.admin_allowlist_counts.account_ids} · Email{' '}
@@ -450,7 +466,7 @@ export function AdminPage() {
             ) : null}
 
             <div className="card">
-              <h2 className="card-title">{zh.admin.system.testEmailTitle}</h2>
+              <h2 className="card-title">{t.admin.system.testEmailTitle}</h2>
               <form onSubmit={handleSendTestEmail} className="admin-toolbar">
                 <input
                   className="input"
@@ -458,10 +474,10 @@ export function AdminPage() {
                   required
                   value={testEmailTo}
                   onChange={(e) => setTestEmailTo(e.target.value)}
-                  placeholder={zh.admin.system.testEmailPlaceholder}
+                  placeholder={t.admin.system.testEmailPlaceholder}
                 />
                 <button type="submit" className="btn btn-primary" disabled={testEmailSending}>
-                  {zh.admin.system.sendTestBtn}
+                  {t.admin.system.sendTestBtn}
                 </button>
               </form>
             </div>

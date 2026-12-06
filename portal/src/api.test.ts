@@ -15,7 +15,8 @@ import {
   wechatLoginUrl,
 } from './api';
 import { adjustAdminAccountCredits } from './adminApi';
-import { formatCreditsUnits } from './utils/format';
+import { formatCreditsUnits, formatDateTime, formatMoney } from './utils/format';
+import { en } from './i18n/en';
 import { zh } from './i18n/zh';
 
 describe('getCsrfToken', () => {
@@ -86,12 +87,37 @@ describe('error mapping', () => {
       'no_refundable_period',
       'refund_in_progress',
       'refund_provider_unavailable',
-    ];
+    ] as const;
     for (const code of expectedCodes) {
       expect(mapErrorCodeToMessage(code)).toBe(zh.errors[code]);
     }
     expect(mapErrorCodeToMessage('unknown_custom', '自定义提示')).toBe('自定义提示');
     expect(mapErrorCodeToMessage('unknown_custom', '')).toBe(zh.errors.unknown);
+  });
+
+  it('maps error codes to English when locale is en and formats USD/CNY money', () => {
+    expect(mapErrorCodeToMessage('unauthorized', null, 'en')).toBe(en.errors.unauthorized);
+    expect(mapErrorCodeToMessage('insufficient_credits', null, 'en')).toBe(
+      en.errors.insufficient_credits,
+    );
+    expect(mapErrorCodeToMessage('channel_disabled', null, 'en')).toBe(
+      en.errors.channel_disabled,
+    );
+    expect(mapErrorCodeToMessage('channel_disabled', null, 'zh-CN')).toBe(
+      zh.errors.channel_disabled,
+    );
+    expect(mapErrorCodeToMessage('unknown_custom', '', 'en')).toBe(en.errors.unknown);
+
+    expect(formatMoney(3999, 'USD')).toBe('$39.99');
+    expect(formatMoney(399, 'USD')).toBe('$3.99');
+    expect(formatMoney(450, 'USD')).toBe('$4.50');
+    expect(formatMoney(9800, 'CNY')).toBe('¥98');
+    expect(formatMoney(1683, 'CNY')).toBe('¥16.83');
+
+    const enDate = formatDateTime('2026-12-06T12:30:00Z', 'en');
+    const zhDate = formatDateTime('2026-12-06T12:30:00Z', 'zh-CN');
+    expect(enDate).toContain('2026');
+    expect(zhDate).toContain('2026');
   });
 });
 
