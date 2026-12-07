@@ -119,20 +119,11 @@ export function LoginPage() {
 
   const isGlobalEdition = BUILD_IS_GLOBAL || site.edition === 'global' || configEdition === 'global';
   const showWechatSection = !BUILD_IS_GLOBAL && site.wechatEnabled && configEdition !== 'global';
-  const editionBadge = isGlobalEdition ? t.siteEdition.globalBadge : t.siteEdition.cnBadge;
-  const crossRegionNotice = isGlobalEdition
-    ? t.siteEdition.crossRegionToCn
-    : t.siteEdition.crossRegionToGlobal;
-  const peerUrl = isGlobalEdition ? site.cnDomain : site.globalDomain;
-  const peerLabel = isGlobalEdition ? t.siteEdition.goCnLabel : t.siteEdition.goGlobalLabel;
 
   return (
     <PortalLayout>
       <div className="wrap-narrow">
         <div className="page-head center">
-          <div style={{ marginBottom: 10 }}>
-            <span className="badge badge-accent">{editionBadge}</span>
-          </div>
           <p className="kicker">{t.login.kicker}</p>
           <h1>{t.login.title}</h1>
           <p className="page-sub">
@@ -259,13 +250,6 @@ export function LoginPage() {
                 {t.login.privacyNote}{' '}
                 <Link to="/pricing">{t.login.toPricing}</Link>
               </p>
-
-              <div className="alert alert-info" style={{ marginBottom: 0, flexDirection: 'column', gap: 6 }}>
-                <span>{crossRegionNotice}</span>
-                <a href={peerUrl} rel="noopener" style={{ fontWeight: 600 }}>
-                  {peerLabel} →
-                </a>
-              </div>
             </>
           )}
         </div>

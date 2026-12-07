@@ -14,16 +14,6 @@ export const zh = {
     langSwitchLabel: 'English',
     langSwitchAria: 'Switch language to English',
   },
-  siteEdition: {
-    cnBadge: '泽录中国大陆版',
-    globalBadge: '泽录国际版 (Global)',
-    crossRegionToGlobal:
-      '中国大陆版（zeru.zhuriver.com）与国际版独立托管，账号、买断授权、云同步订阅、泽录积分与云端数据不跨区互通。',
-    crossRegionToCn:
-      '泽录国际版（zeru.cc）与中国大陆版独立托管，账号、买断授权、云同步订阅、泽录积分与云端数据不跨区互通。',
-    goGlobalLabel: '前往国际版',
-    goCnLabel: '前往中国大陆版',
-  },
   nav: {
     home: '首页',
     pricing: '定价与购买',
@@ -104,7 +94,7 @@ export const zh = {
     subtitle:
       '一个泽录账号，统一管理您的买断授权、云同步订阅与桌面端官方云同步身份。本地便签核心功能仍保持本地优先，无需账号即可使用。',
     subtitleGlobal:
-      '使用邮箱验证码安全登录或自动创建泽录国际版账号，统一管理您的买断授权、云同步订阅与官方云同步身份。本地便签核心功能无需账号即可使用。',
+      '使用邮箱验证码安全登录或自动创建泽录账号，统一管理您的买断授权、云同步订阅与官方云同步身份。本地便签核心功能无需账号即可使用。',
     wechatTitle: '微信扫码登录（推荐）',
     wechatDesc: '使用微信扫描二维码安全登录或自动创建泽录账号。',
     wechatCta: '微信扫码登录',
@@ -509,7 +499,6 @@ export const zh = {
       '请从泽录桌面客户端「设置 → 泽录账号」点击登录，系统会自动打开携带授权票据的确认页面。',
     backToAccount: '返回泽录账号中心',
     loggedInAs: '当前登录泽录账号',
-    editionLabel: '当前站点版本',
     deviceCardTitle: '待授权桌面设备信息',
     deviceName: '设备名称',
     platform: '操作系统平台',
@@ -538,7 +527,7 @@ export const zh = {
     wechatRequiredDesc:
       '检测到当前账号属于管理员白名单，但本次会话通过其他方式登录。请点击下方按钮使用微信扫码重新验证身份。',
     wechatReloginCta: '使用微信扫码登录进入后台',
-    emailOtpAdminNotice: '国际版管理后台仅限管理员邮箱白名单通过邮箱验证码登录后访问。',
+    emailOtpAdminNotice: '管理后台仅限管理员邮箱白名单通过邮箱验证码登录后访问。',
     forbiddenTitle: '无管理后台访问权限',
     forbiddenDesc: '当前账号不在服务端管理员白名单内。如需运营权限，请在服务端环境变量中配置您的管理员白名单。',
     backAccount: '返回个人中心',

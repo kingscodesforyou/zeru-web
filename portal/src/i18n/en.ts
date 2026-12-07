@@ -15,16 +15,6 @@ export const en: ZhDictionary = {
     langSwitchLabel: '简体中文',
     langSwitchAria: '切换界面语言为简体中文',
   },
-  siteEdition: {
-    cnBadge: 'Zeru Mainland China',
-    globalBadge: 'Zeru Global',
-    crossRegionToGlobal:
-      'Mainland China edition (zeru.zhuriver.com) and Zeru Global are hosted separately. Accounts, Perpetual Licenses, Cloud Subscriptions, Zeru Credits, and cloud sync data do not interoperate across editions.',
-    crossRegionToCn:
-      'Zeru Global (zeru.cc) and Mainland China edition are hosted separately. Accounts, Perpetual Licenses, Cloud Subscriptions, Zeru Credits, and cloud sync data do not interoperate across editions.',
-    goGlobalLabel: 'Visit Zeru Global',
-    goCnLabel: 'Go to Mainland China',
-  },
   nav: {
     home: 'Home',
     pricing: 'Pricing',
@@ -111,7 +101,7 @@ export const en: ZhDictionary = {
     subtitle:
       'One Zeru Account to manage your Perpetual License, Cloud Subscription, and desktop cloud sync. Core Sticky notes stay Local-first and work without an account.',
     subtitleGlobal:
-      'Sign in or create a Zeru Global account passwordlessly with an email verification code to manage your Perpetual License, Cloud Subscription, and cloud sync. Core Sticky notes stay Local-first and require no account.',
+      'Sign in or create a Zeru account passwordlessly with an email verification code to manage your Perpetual License, Cloud Subscription, and cloud sync. Core Sticky notes stay Local-first and require no account.',
     wechatTitle: 'WeChat QR Sign-in (Recommended)',
     wechatDesc: 'Scan with WeChat to sign in or create a Zeru Account.',
     wechatCta: 'Sign in with WeChat',
@@ -529,7 +519,6 @@ export const en: ZhDictionary = {
       'Start sign-in from the Zeru desktop app under Settings → Zeru Account to open this confirmation page with a valid ticket.',
     backToAccount: 'Back to Account Center',
     loggedInAs: 'Signed in as',
-    editionLabel: 'Site edition',
     deviceCardTitle: 'Desktop device requesting access',
     deviceName: 'Device name',
     platform: 'Platform',
@@ -562,7 +551,7 @@ export const en: ZhDictionary = {
       'Your account is allowlisted, but this session used another sign-in method. Re-authenticate via WeChat QR sign-in.',
     wechatReloginCta: 'Sign in with WeChat to continue',
     emailOtpAdminNotice:
-      'On Zeru Global, Admin Console access is restricted to allowlisted administrator emails signed in via email OTP.',
+      'Admin Console access is restricted to allowlisted administrator emails signed in via email OTP.',
     forbiddenTitle: 'Admin access denied',
     forbiddenDesc:
       'Your Zeru Account is not listed in the server admin allowlist.',

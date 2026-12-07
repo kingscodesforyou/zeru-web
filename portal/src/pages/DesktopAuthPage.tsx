@@ -8,13 +8,12 @@ import {
 } from '../api';
 import { PortalLayout } from '../components/PortalLayout';
 import { useI18n } from '../i18n';
-import { BUILD_IS_GLOBAL } from '../siteConfig';
 
 export function DesktopAuthPage() {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { t, site } = useI18n();
+  const { t } = useI18n();
 
   const ticketId = searchParams.get('ticket')?.trim() ?? '';
   const deviceName = searchParams.get('device')?.trim() || t.desktopAuth.unknownDevice;
@@ -26,8 +25,6 @@ export function DesktopAuthPage() {
   const [approved, setApproved] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const isGlobalEdition = BUILD_IS_GLOBAL || site.edition === 'global';
-  const editionBadge = isGlobalEdition ? t.siteEdition.globalBadge : t.siteEdition.cnBadge;
 
   useEffect(() => {
     if (!ticketId) {
@@ -77,9 +74,6 @@ export function DesktopAuthPage() {
     <PortalLayout account={account} onLoggedOut={() => setAccount(null)}>
       <div className="wrap-narrow">
         <div className="page-head center">
-          <div style={{ marginBottom: 10 }}>
-            <span className="badge badge-accent">{editionBadge}</span>
-          </div>
           <p className="kicker">{t.desktopAuth.kicker}</p>
           <h1>{t.desktopAuth.title}</h1>
         </div>
@@ -135,12 +129,6 @@ export function DesktopAuthPage() {
               <div>
                 <h2 className="card-title">{t.desktopAuth.deviceCardTitle}</h2>
                 <div className="kv-list" style={{ marginTop: 8 }}>
-                  <div className="kv-item">
-                    <span className="kv-label">{t.desktopAuth.editionLabel}</span>
-                    <span className="kv-value">
-                      <span className="badge badge-accent">{editionBadge}</span>
-                    </span>
-                  </div>
                   <div className="kv-item">
                     <span className="kv-label">{t.desktopAuth.deviceName}</span>
                     <span className="kv-value">{deviceName}</span>

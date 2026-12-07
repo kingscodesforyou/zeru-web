@@ -6,7 +6,6 @@ export interface SiteConfig {
   defaultLocale: UiLocale;
   siteDomain: string;
   supportEmail: string;
-  cnDomain: string;
   globalDomain: string;
   currency: string;
   smsEnabled: boolean;
@@ -35,7 +34,6 @@ function buildDefaultSiteConfig(): SiteConfig {
       defaultLocale: import.meta.env.VITE_DEFAULT_LOCALE === 'zh-CN' ? 'zh-CN' : 'en',
       siteDomain: import.meta.env.VITE_SITE_DOMAIN || 'https://zeru.cc',
       supportEmail: import.meta.env.VITE_SUPPORT_EMAIL || 'support@zeru.cc',
-      cnDomain: import.meta.env.VITE_CN_DOMAIN || 'https://zeru.zhuriver.com',
       globalDomain: import.meta.env.VITE_GLOBAL_DOMAIN || 'https://zeru.cc',
       currency: import.meta.env.VITE_CURRENCY || 'USD',
       smsEnabled: parseBoolEnv(import.meta.env.VITE_SMS_ENABLED, false),
@@ -49,7 +47,6 @@ function buildDefaultSiteConfig(): SiteConfig {
     defaultLocale: import.meta.env.VITE_DEFAULT_LOCALE === 'en' ? 'en' : 'zh-CN',
     siteDomain: import.meta.env.VITE_SITE_DOMAIN || 'https://zeru.zhuriver.com',
     supportEmail: import.meta.env.VITE_SUPPORT_EMAIL || 'server@zhuriver.com',
-    cnDomain: import.meta.env.VITE_CN_DOMAIN || 'https://zeru.zhuriver.com',
     globalDomain: import.meta.env.VITE_GLOBAL_DOMAIN || 'https://zeru.cc',
     currency: import.meta.env.VITE_CURRENCY || 'CNY',
     smsEnabled: parseBoolEnv(import.meta.env.VITE_SMS_ENABLED, true),

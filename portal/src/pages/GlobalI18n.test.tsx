@@ -27,7 +27,6 @@ describe('Global edition & bilingual i18n', () => {
       defaultLocale: 'en',
       siteDomain: 'https://zeru.cc',
       supportEmail: 'support@zeru.cc',
-      cnDomain: 'https://zeru.zhuriver.com',
       globalDomain: 'https://zeru.cc',
       currency: 'USD',
       smsEnabled: false,
@@ -73,8 +72,7 @@ describe('Global edition & bilingual i18n', () => {
       expect(screen.getByText(en.login.title)).toBeInTheDocument();
     });
     expect(document.documentElement.lang).toBe('en');
-    expect(screen.getByText(en.siteEdition.globalBadge)).toBeInTheDocument();
-    expect(screen.getByText(en.siteEdition.crossRegionToCn)).toBeInTheDocument();
+    expect(screen.queryByText(/Mainland|中国大陆|国际版/)).not.toBeInTheDocument();
     expect(screen.queryByText(en.login.wechatCta)).not.toBeInTheDocument();
     expect(screen.queryByText(/粤ICP备/)).not.toBeInTheDocument();
     expect(screen.getByText('support@zeru.cc')).toBeInTheDocument();
@@ -275,7 +273,7 @@ describe('Global edition & bilingual i18n', () => {
     await waitFor(() => {
       expect(screen.getByText('MacBook')).toBeInTheDocument();
     });
-    expect(screen.getAllByText(en.siteEdition.globalBadge).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Mainland|中国大陆|国际版/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: en.desktopAuth.approveCta })).toBeInTheDocument();
   });
 });

@@ -121,6 +121,11 @@ test('dist-global passes strict zero-leak assertions across all HTML and bundle 
     /提醒手机号/,
     /13800138000/,
     /notify\/targets\/sms/i,
+    /中国大陆/,
+    /大陆版/,
+    /Mainland China/i,
+    /Mainland/i,
+    /国际版/,
   ];
 
   const allFiles = walkFiles(DIST_GLOBAL).filter(isTextAsset);
@@ -186,19 +191,14 @@ test('dist-global passes strict zero-leak assertions across all HTML and bundle 
       );
     }
 
-    // Any remaining zhuriver.com occurrence in HTML must be either meta zeru-cn-url or explicit cross-region notice
+    // 国际站不再有任何跨区提示：dist-global 中不得出现 zhuriver.com
     const lines = html.split(/\r?\n/);
     for (let idx = 0; idx < lines.length; idx += 1) {
-      if (/zhuriver\.com/i.test(lines[idx])) {
-        const context = lines.slice(Math.max(0, idx - 2), idx + 3).join('\n');
-        const isAllowed =
-          /name="zeru-cn-url"/i.test(lines[idx]) ||
-          /cross-region-notice|跨区隔离|Regional isolation/i.test(context);
-        assert.ok(
-          isAllowed,
-          `Unexpected zhuriver.com reference in dist-global/${rel}:${idx + 1}: ${lines[idx]}`,
-        );
-      }
+      assert.doesNotMatch(
+        lines[idx],
+        /zhuriver\.com/i,
+        `Unexpected zhuriver.com reference in dist-global/${rel}:${idx + 1}: ${lines[idx]}`,
+      );
     }
   }
 });

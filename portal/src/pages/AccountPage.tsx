@@ -274,8 +274,6 @@ export function AccountPage() {
   const subBadge = subscriptionStatusBadge(sub?.status, t.account.subscription.statusLabels);
   const licenses = me?.licenses ?? [];
 
-  const isGlobalEdition =
-    BUILD_IS_GLOBAL || site.edition === 'global' || checkoutConfig?.edition === 'global';
   const showWechatIdentityRow =
     !BUILD_IS_GLOBAL &&
     ((site.wechatEnabled && checkoutConfig?.edition !== 'global') || Boolean(wechatIdentity));
@@ -303,11 +301,6 @@ export function AccountPage() {
     >
       <div className="wrap">
         <div className="page-head">
-          <div style={{ marginBottom: 8 }}>
-            <span className="badge badge-accent">
-              {isGlobalEdition ? t.siteEdition.globalBadge : t.siteEdition.cnBadge}
-            </span>
-          </div>
           <p className="kicker">{t.account.kicker}</p>
           <h1>{t.account.title}</h1>
         </div>

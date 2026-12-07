@@ -16,9 +16,11 @@ function htmlSiteMetadataPlugin(): Plugin {
       }
       const metaTags = [
         `<meta name="zeru-site-edition" content="${isGlobal ? 'global' : 'cn'}" />`,
-        `<meta name="zeru-cn-url" content="${cnDomain}" />`,
+        isGlobal ? null : `<meta name="zeru-cn-url" content="${cnDomain}" />`,
         `<meta name="zeru-global-url" content="${globalDomain}" />`,
-      ].join('\n  ');
+      ]
+        .filter(Boolean)
+        .join('\n  ');
       return next.replace('</head>', `  ${metaTags}\n</head>`);
     },
   };

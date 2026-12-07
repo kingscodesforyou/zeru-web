@@ -297,11 +297,6 @@ export function PricingPage() {
       ? t.pricing.credits.customPlaceholder
       : t.pricing.credits.customPlaceholderRange(minCredits, maxCredits);
 
-  const crossRegionNotice = isGlobalEdition
-    ? t.siteEdition.crossRegionToCn
-    : t.siteEdition.crossRegionToGlobal;
-  const peerUrl = isGlobalEdition ? site.cnDomain : site.globalDomain;
-  const peerLabel = isGlobalEdition ? t.siteEdition.goCnLabel : t.siteEdition.goGlobalLabel;
 
   return (
     <PortalLayout
@@ -314,11 +309,6 @@ export function PricingPage() {
     >
       <div className="wrap">
         <div className="page-head center">
-          <div style={{ marginBottom: 10 }}>
-            <span className="badge badge-accent">
-              {isGlobalEdition ? t.siteEdition.globalBadge : t.siteEdition.cnBadge}
-            </span>
-          </div>
           <p className="kicker">{t.pricing.kicker}</p>
           <h1>{t.pricing.title}</h1>
           <p className="page-sub">{t.pricing.subtitle}</p>
@@ -598,12 +588,6 @@ export function PricingPage() {
         <section className="privacy-banner" aria-label={t.pricing.privacyBanner.title}>
           <h3>{t.pricing.privacyBanner.title}</h3>
           <p>{t.pricing.privacyBanner.body}</p>
-          <p style={{ marginTop: 6 }}>
-            {crossRegionNotice}{' '}
-            <a href={peerUrl} rel="noopener" style={{ fontWeight: 600 }}>
-              {peerLabel} →
-            </a>
-          </p>
         </section>
       </div>
 

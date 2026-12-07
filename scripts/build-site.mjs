@@ -109,9 +109,11 @@ function rewriteHeadMetadata(html, options) {
   out = out.replace(/\s*<meta\s+name="zeru-(?:site-edition|cn-url|global-url)"[^>]*>/gi, '');
   const siteMeta = [
     `  <meta name="zeru-site-edition" content="${edition}">`,
-    `  <meta name="zeru-cn-url" content="${cnUrl}">`,
+    cnUrl ? `  <meta name="zeru-cn-url" content="${cnUrl}">` : null,
     `  <meta name="zeru-global-url" content="${globalUrl}">`,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
   out = out.replace('</head>', `${siteMeta}\n</head>`);
 
   return out;
@@ -301,7 +303,6 @@ function buildGlobalSite(cnConfig, globalConfig) {
 
   const sharedMeta = {
     edition: 'global',
-    cnUrl: cnDomain,
     globalUrl: globalDomain,
     ogImage: `${globalDomain}/assets/img/zeru-og.png`,
   };
