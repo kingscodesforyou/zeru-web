@@ -39,7 +39,7 @@
     var DOWNLOAD_TARGETS = {
       windows: {
         available: true,
-        url: RELEASES_BASE + "/latest/download/Zeru-Setup-win-x64.exe",
+        url: RELEASES_BASE + "/latest/download/Zeru-CN-Setup-win-x64.exe",
         labelZh: "立即下载 Windows 版",
         labelEn: "Download for Windows",
       },
