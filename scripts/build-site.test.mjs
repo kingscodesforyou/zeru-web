@@ -91,7 +91,7 @@ test('dist-global contains expected routes, hreflang, USD pricing, and legal pag
   assert.match(rootHtml, /\$39\.99/);
   assert.match(rootHtml, /\$29\.99/);
   assert.match(rootHtml, /\$3\.99/);
-  assert.match(rootHtml, /https:\/\/github\.com\/kingscodesforyou\/ZRNote\/releases/);
+  assert.match(rootHtml, /https:\/\/github\.com\/kingscodesforyou\/zeru-download\/releases/);
 
   const zhHtml = fs.readFileSync(path.join(DIST_GLOBAL, 'zh', 'index.html'), 'utf8');
   assert.match(zhHtml, /<link rel="canonical" href="https:\/\/zeru\.cc\/zh\/">/);
