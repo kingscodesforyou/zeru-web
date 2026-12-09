@@ -20,6 +20,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
   const { locale, t } = useI18n();
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
   const [licenses, setLicenses] = useState<AdminLicenseRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -38,11 +39,16 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
   const [busyLicenseId, setBusyLicenseId] = useState<string | null>(null);
 
   const loadLicenses = useCallback(
-    async (q: string, status: string) => {
+    async (q: string, status: string, licenseType = '') => {
       setLoading(true);
       setError(null);
       try {
-        const list = await getAdminLicenses(q.trim() || undefined, status || undefined);
+        const list = await getAdminLicenses(
+          q.trim() || undefined,
+          status || undefined,
+          undefined,
+          licenseType || undefined,
+        );
         setLicenses(list);
       } catch (err) {
         setError(err instanceof ApiError ? err.message : t.errors.unknown);
@@ -53,13 +59,18 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
     [t.errors.unknown],
   );
 
+  const reload = useCallback(
+    () => loadLicenses(query, statusFilter, typeFilter),
+    [loadLicenses, query, statusFilter, typeFilter],
+  );
+
   useEffect(() => {
-    void loadLicenses('', '');
+    void loadLicenses('', '', '');
   }, [loadLicenses]);
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
-    void loadLicenses(query, statusFilter);
+    void reload();
   };
 
   const handleCreate = async (e: FormEvent) => {
@@ -84,7 +95,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
       setCreatedKey(res.license_key);
       setCreateEmail('');
       setCreateAccountId('');
-      await loadLicenses(query, statusFilter);
+      await loadLicenses(query, statusFilter, typeFilter);
       onChanged?.();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t.errors.unknown);
@@ -130,7 +141,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
       const devices = await getAdminLicenseDevices(licenseId);
       setDevicesByLicense((prev) => ({ ...prev, [licenseId]: devices }));
       setNotice(t.admin.licenses.deviceDeactivated);
-      await loadLicenses(query, statusFilter);
+      await loadLicenses(query, statusFilter, typeFilter);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t.errors.unknown);
     } finally {
@@ -145,7 +156,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
     try {
       await setAdminLicenseStatus(licenseId, nextStatus);
       setNotice(t.admin.licenses.statusChanged);
-      await loadLicenses(query, statusFilter);
+      await loadLicenses(query, statusFilter, typeFilter);
       onChanged?.();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t.errors.unknown);
@@ -226,11 +237,22 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
             className="input"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label={t.admin.licenses.statusAll}
           >
             <option value="">{t.admin.licenses.statusAll}</option>
             <option value="active">active</option>
             <option value="revoked">revoked</option>
             <option value="refunded">refunded</option>
+          </select>
+          <select
+            className="input"
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label={t.admin.licenses.typeFilterLabel}
+          >
+            <option value="">{t.admin.licenses.typeAll}</option>
+            <option value="perpetual">{t.admin.licenses.typePerpetual}</option>
+            <option value="trial">{t.admin.licenses.typeTrial}</option>
           </select>
           <button type="submit" className="btn btn-secondary" disabled={loading}>
             {t.admin.accounts.searchBtn}
@@ -248,6 +270,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
               <thead>
                 <tr>
                   <th>{t.admin.licenses.colIdKey}</th>
+                  <th>{t.admin.licenses.colType}</th>
                   <th>{t.login.emailLabel}</th>
                   <th>{t.admin.licenses.maxDevicesLabel}</th>
                   <th>{t.account.orders.status}</th>
@@ -259,6 +282,7 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
                 {licenses.map((lic) => {
                   const isExpanded = expandedLicenseId === lic.id;
                   const devices = devicesByLicense[lic.id] ?? [];
+                  const isTrialLicense = lic.license_type === 'trial';
                   return (
                     <tr key={lic.id}>
                       <td>
@@ -266,6 +290,27 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
                           <code>{lic.id}</code>
                         </div>
                         <div className="muted">{lic.key_hint}</div>
+                        {lic.source_ip && (
+                          <div className="muted">
+                            {t.admin.licenses.colSourceIp}: {lic.source_ip}
+                          </div>
+                        )}
+                        {lic.os_id_hmac_prefix && (
+                          <div className="muted">
+                            {t.admin.licenses.colOsHash}: {lic.os_id_hmac_prefix}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <span
+                          className={`badge ${
+                            isTrialLicense ? 'badge-warn' : 'badge-neutral'
+                          }`}
+                        >
+                          {isTrialLicense
+                            ? t.admin.licenses.trialBadge
+                            : t.admin.licenses.perpetualBadge}
+                        </span>
                       </td>
                       <td>
                         <div>{lic.email}</div>
@@ -283,7 +328,15 @@ export function AdminLicensesTab({ onChanged }: AdminLicensesTabProps) {
                           {lic.status}
                         </span>
                       </td>
-                      <td>{formatDateTime(lic.purchased_at, locale)}</td>
+                      <td>
+                        <div>{formatDateTime(lic.purchased_at, locale)}</div>
+                        {lic.expires_at && (
+                          <div className="muted">
+                            {t.admin.licenses.colExpires}:{' '}
+                            {formatDateTime(lic.expires_at, locale)}
+                          </div>
+                        )}
+                      </td>
                       <td>
                         <div className="row-actions">
                           <button

@@ -261,9 +261,15 @@ export function AdminAccountsTab({ onChanged }: AdminAccountsTabProps) {
                     <td>
                       {row.subscription ? (
                         <div>
-                          <div>
-                            <strong>{row.subscription.plan_code}</strong> ·{' '}
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                            <strong>{row.subscription.plan_code}</strong>
                             <span className="badge badge-info">{row.subscription.status}</span>
+                            {(row.subscription.plan_code === 'cloud_trial' ||
+                              row.subscription.is_trial) && (
+                              <span className="badge badge-warn">
+                                {t.admin.accounts.trialBadge}
+                              </span>
+                            )}
                           </div>
                           <div className="muted">
                             {formatDateTime(row.subscription.expires_at, locale)}

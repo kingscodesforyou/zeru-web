@@ -63,6 +63,12 @@ export interface AdminLicenseRow {
   created_at: string;
   updated_at: string;
   revoked_at?: string | null;
+  /** 试用授权到期时间（买断授权为 null） */
+  expires_at?: string | null;
+  /** 领取/签发来源 IP，用于试用防滥用审计 */
+  source_ip?: string | null;
+  /** 服务端 os_id_hmac 前 12 位，仅用于审计排查（不可逆） */
+  os_id_hmac_prefix?: string | null;
 }
 
 export interface AdminLicenseDevice {
@@ -169,9 +175,15 @@ export async function getAdminLicenses(
   q?: string,
   status?: string,
   limit = 50,
+  licenseType?: string,
 ): Promise<AdminLicenseRow[]> {
   const res = await requestJson<{ licenses: AdminLicenseRow[] }>(
-    `/api/v1/admin/licenses${buildQuery({ q, status, limit })}`,
+    `/api/v1/admin/licenses${buildQuery({
+      q,
+      status,
+      limit,
+      license_type: licenseType,
+    })}`,
   );
   return res.licenses ?? [];
 }

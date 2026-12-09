@@ -233,6 +233,26 @@ test('dist-global passes strict zero-leak assertions across all HTML and bundle 
   }
 });
 
+test('dist-cn ships no Cloudflare Turnstile script in any HTML page', () => {
+  const htmlFiles = walkFiles(DIST_CN).filter((file) => /\.html$/i.test(file));
+  assert.ok(htmlFiles.length > 0, 'Expected HTML pages in dist-cn');
+
+  for (const filePath of htmlFiles) {
+    const rel = path.relative(DIST_CN, filePath);
+    const html = fs.readFileSync(filePath, 'utf8');
+    assert.doesNotMatch(
+      html,
+      /challenges\.cloudflare\.com/i,
+      `dist-cn/${rel} must not reference Cloudflare Turnstile in static HTML`,
+    );
+    assert.doesNotMatch(
+      html,
+      /<script[^>]+turnstile/i,
+      `dist-cn/${rel} must not embed a static Turnstile script tag`,
+    );
+  }
+});
+
 function createMockBtn({ attrs, labelText }) {
   const map = new Map(Object.entries(attrs));
   const labelEl = labelText === undefined ? null : { textContent: labelText };

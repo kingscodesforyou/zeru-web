@@ -37,6 +37,8 @@ export interface SubscriptionInfo {
   expires_at: string;
   grace_until: string;
   updated_at?: string;
+  /** 云同步订阅试用（`cloud_trial`）标记，服务端在 account/me 与 admin 列表中下发 */
+  is_trial?: boolean;
 }
 
 export interface PerpetualLicenseSummary {
@@ -50,7 +52,17 @@ export interface PerpetualLicenseSummary {
   max_devices: number;
   licensed_major_version?: number;
   purchased_at?: string | null;
+  /** `perpetual` | `trial` */
+  license_type?: string;
+  /** 试用授权到期时间（买断授权为 null） */
+  expires_at?: string | null;
 }
+
+export interface TrialSummary {
+  pro_eligible: boolean;
+  subscription_eligible: boolean;
+}
+
 
 export interface CloudQuotaSummary {
   quota_bytes: number;
@@ -68,6 +80,8 @@ export interface AccountMeResponse {
   auth_method?: 'wechat' | 'email' | string;
   is_admin_account?: boolean;
   is_admin?: boolean;
+  /** 双轨试用资格摘要（Pro 90 天 / 云同步订阅 30 天） */
+  trial_summary?: TrialSummary;
 }
 
 export interface CheckoutPlan {
@@ -99,7 +113,67 @@ export interface CheckoutConfigResponse {
   min_credit_purchase?: number;
   grace_days?: number;
   data_retention_days?: number;
+  /** 是否开放双轨试用（Pro 90 天 / 云同步订阅 30 天） */
+  trial_enabled?: boolean;
+  trial_pro_days?: number;
+  trial_subscription_days?: number;
+  /** 服务端启用 Turnstile 时下发 Site Key；为空则前端绝不加载任何外部脚本 */
+  turnstile_site_key?: string | null;
 }
+
+// ---------------------------------------------------------------------------
+// 双轨试用（Pro 90 天 / 云同步订阅 30 天）
+// ---------------------------------------------------------------------------
+
+export interface TrialEligibilityPro {
+  eligible: boolean;
+  reason?: string;
+  /** 已登录账号绑定的邮箱（可直接免 OTP 领码） */
+  bound_email?: string;
+}
+
+export interface TrialEligibilitySubscription {
+  eligible: boolean;
+  reason?: string;
+  logged_in: boolean;
+}
+
+export interface TrialEligibilityResponse {
+  turnstile_site_key: string | null;
+  pro: TrialEligibilityPro;
+  subscription: TrialEligibilitySubscription;
+}
+
+export interface ProTrialOtpResponse {
+  success?: boolean;
+  expires_in_secs: number;
+}
+
+export interface ProTrialClaimRequest {
+  email?: string;
+  otp?: string;
+  device_ticket?: string;
+  turnstile_token?: string;
+}
+
+export interface ProTrialClaimResponse {
+  success?: boolean;
+  license_key: string;
+  key_hint?: string;
+  expires_at: string;
+  emailed: boolean;
+}
+
+export interface SubscriptionTrialClaimRequest {
+  device_ticket?: string;
+  turnstile_token?: string;
+}
+
+export interface SubscriptionTrialClaimResponse {
+  success?: boolean;
+  subscription: SubscriptionInfo;
+}
+
 
 export interface CreateOrderRequest {
   provider: string;
@@ -526,6 +600,7 @@ export async function requestJson<T>(
 
 export async function getAccountMe(): Promise<AccountMeResponse> {
   const raw = await requestJson<Record<string, unknown>>('/api/v1/account/me');
+  const trialSummary = normalizeTrialSummary(raw.trial_summary);
   // Normalize gracefully if backend returns nested { account, ... } or top-level profile fields
   if (raw.account && typeof raw.account === 'object') {
     return {
@@ -537,6 +612,7 @@ export async function getAccountMe(): Promise<AccountMeResponse> {
       auth_method: (raw.auth_method as string | undefined) ?? undefined,
       is_admin_account: Boolean(raw.is_admin_account),
       is_admin: Boolean(raw.is_admin),
+      trial_summary: trialSummary,
     };
   }
   return {
@@ -555,8 +631,19 @@ export async function getAccountMe(): Promise<AccountMeResponse> {
     auth_method: (raw.auth_method as string | undefined) ?? undefined,
     is_admin_account: Boolean(raw.is_admin_account),
     is_admin: Boolean(raw.is_admin),
+    trial_summary: trialSummary,
   };
 }
+
+function normalizeTrialSummary(raw: unknown): TrialSummary | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const record = raw as Record<string, unknown>;
+  return {
+    pro_eligible: Boolean(record.pro_eligible),
+    subscription_eligible: Boolean(record.subscription_eligible),
+  };
+}
+
 
 export async function logout(): Promise<SuccessResponse> {
   return requestJson<SuccessResponse>('/api/v1/auth/logout', { method: 'POST' });
@@ -606,12 +693,28 @@ export async function unbindIdentity(provider: string): Promise<SuccessResponse>
   );
 }
 
-export async function approveDesktopTicket(ticketId: string): Promise<SuccessResponse> {
+export interface ApproveDesktopTicketOptions {
+  claim_subscription_trial?: boolean;
+  turnstile_token?: string;
+}
+
+export async function approveDesktopTicket(
+  ticketId: string,
+  options?: ApproveDesktopTicketOptions,
+): Promise<SuccessResponse> {
+  const body =
+    options && (options.claim_subscription_trial || options.turnstile_token)
+      ? {
+          claim_subscription_trial: Boolean(options.claim_subscription_trial),
+          turnstile_token: options.turnstile_token,
+        }
+      : undefined;
   return requestJson<SuccessResponse>(
     `/api/v1/auth/desktop/tickets/${encodeURIComponent(ticketId)}/approve`,
-    { method: 'POST' },
+    { method: 'POST', body },
   );
 }
+
 
 export async function getCheckoutConfig(): Promise<CheckoutConfigResponse> {
   return requestJson<CheckoutConfigResponse>('/api/v1/checkout/config');
@@ -737,3 +840,69 @@ export async function getNotifyDeliveries(limit = 20): Promise<NotifyDeliveryIte
   );
   return Array.isArray(res.deliveries) ? res.deliveries : [];
 }
+
+// ---------------------------------------------------------------------------
+// 双轨试用接口（DESIGN.md §5.1）
+// ---------------------------------------------------------------------------
+
+export async function getTrialEligibility(
+  options?: string | { deviceTicket?: string; desktopTicket?: string },
+): Promise<TrialEligibilityResponse> {
+  const params = new URLSearchParams();
+  if (typeof options === 'string') {
+    if (options.trim()) params.set('device_ticket', options.trim());
+  } else if (options) {
+    if (options.deviceTicket?.trim()) params.set('device_ticket', options.deviceTicket.trim());
+    if (options.desktopTicket?.trim()) params.set('desktop_ticket', options.desktopTicket.trim());
+  }
+  const qs = params.toString();
+  const query = qs ? `?${qs}` : '';
+  const raw = await requestJson<TrialEligibilityResponse>(
+    `/api/v1/trials/eligibility${query}`,
+  );
+  return {
+    turnstile_site_key: raw?.turnstile_site_key ?? null,
+    pro: {
+      eligible: Boolean(raw?.pro?.eligible),
+      reason: raw?.pro?.reason ?? undefined,
+      bound_email: raw?.pro?.bound_email ?? undefined,
+    },
+    subscription: {
+      eligible: Boolean(raw?.subscription?.eligible),
+      reason: raw?.subscription?.reason ?? undefined,
+      logged_in: Boolean(raw?.subscription?.logged_in),
+    },
+  };
+}
+
+export async function requestProTrialOtp(
+  email: string,
+  turnstileToken?: string,
+): Promise<ProTrialOtpResponse> {
+  return requestJson<ProTrialOtpResponse>('/api/v1/trials/pro/request-otp', {
+    method: 'POST',
+    body: turnstileToken ? { email, turnstile_token: turnstileToken } : { email },
+  });
+}
+
+export async function claimProTrial(
+  payload: ProTrialClaimRequest,
+): Promise<ProTrialClaimResponse> {
+  return requestJson<ProTrialClaimResponse>('/api/v1/trials/pro/claim', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function claimSubscriptionTrial(
+  payload: SubscriptionTrialClaimRequest = {},
+): Promise<SubscriptionTrialClaimResponse> {
+  const body: Record<string, string> = {};
+  if (payload.device_ticket) body.device_ticket = payload.device_ticket;
+  if (payload.turnstile_token) body.turnstile_token = payload.turnstile_token;
+  return requestJson<SubscriptionTrialClaimResponse>('/api/v1/trials/subscription/claim', {
+    method: 'POST',
+    body,
+  });
+}
+

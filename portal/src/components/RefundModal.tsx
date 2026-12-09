@@ -17,7 +17,7 @@ interface RefundModalProps {
 }
 
 export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
-  const { locale, t } = useI18n();
+  const { locale, t, site } = useI18n();
   const [loading, setLoading] = useState(true);
   const [preview, setPreview] = useState<RefundPreviewResponse | null>(null);
   const [reason, setReason] = useState('');
@@ -122,7 +122,7 @@ export function RefundModal({ order, onClose, onCompleted }: RefundModalProps) {
                     {preview.refund_kind === 'full' ? m.refundKindFull : m.refundKindProrated}
                     {preview.is_cooling_off && (
                       <span className="badge badge-success" style={{ marginLeft: 8 }}>
-                        {m.coolingOffTag}
+                        {site.edition === 'global' ? m.fullOrderTag : m.coolingOffTag}
                       </span>
                     )}
                     {!preview.is_cooling_off && preview.is_future_period && (

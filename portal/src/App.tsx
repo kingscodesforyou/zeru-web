@@ -6,6 +6,7 @@ import { DesktopAuthPage } from './pages/DesktopAuthPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PricingPage } from './pages/PricingPage';
+import { TrialPage } from './pages/TrialPage';
 import type { UiLocale } from './siteConfig';
 
 interface AppRoutesProps {
@@ -19,6 +20,7 @@ export function AppRoutes({ initialLocale }: AppRoutesProps = {}) {
         <Route path="/" element={<Navigate to="/account" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/trial" element={<TrialPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/auth/desktop" element={<DesktopAuthPage />} />

@@ -2,11 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
   approveDesktopTicket,
+  claimProTrial,
+  claimSubscriptionTrial,
   createOrder,
   getAccountMe,
   getCsrfToken,
   getOrderRefundPreview,
+  getTrialEligibility,
   mapErrorCodeToMessage,
+  requestProTrialOtp,
   safeNextPath,
   submitOrderRefund,
   toRouterPath,
@@ -14,7 +18,7 @@ import {
   updateNotifyPrefs,
   wechatLoginUrl,
 } from './api';
-import { adjustAdminAccountCredits } from './adminApi';
+import { adjustAdminAccountCredits, getAdminLicenses } from './adminApi';
 import { formatCreditsUnits, formatDateTime, formatMoney } from './utils/format';
 import { en } from './i18n/en';
 import { zh } from './i18n/zh';
@@ -87,6 +91,17 @@ describe('error mapping', () => {
       'no_refundable_period',
       'refund_in_progress',
       'refund_provider_unavailable',
+      'trial_device_used',
+      'trial_email_used',
+      'trial_account_used',
+      'trial_already_owned',
+      'trial_ip_limited',
+      'trial_turnstile_required',
+      'trial_turnstile_failed',
+      'trial_turnstile_unavailable',
+      'trial_ticket_invalid',
+      'trial_deactivate_not_allowed',
+      'perpetual_already_active',
     ] as const;
     for (const code of expectedCodes) {
       expect(mapErrorCodeToMessage(code)).toBe(zh.errors[code]);
@@ -298,5 +313,137 @@ describe('fetch credentials & CSRF header injection', () => {
     expect(adjInit.method).toBe('POST');
     expect((adjInit.headers as Record<string, string>)['X-Zeru-CSRF']).toBe('csrf_secret_xyz');
     expect(adjInit.body).toBe(JSON.stringify({ units: 200, reason: '补偿', expiresDays: 90 }));
+  });
+});
+
+describe('trial licensing API contract', () => {
+  const originalFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    document.cookie = 'zeru_csrf=csrf_trial_token; path=/';
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    document.cookie = 'zeru_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    vi.restoreAllMocks();
+  });
+
+  it('reads eligibility with the device ticket and normalizes missing reason fields', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          turnstile_site_key: '0x4AAAA-site',
+          pro: { eligible: true, bound_email: 'a@example.com' },
+          subscription: { eligible: false, reason: 'trial_account_used', logged_in: true },
+        }),
+        { status: 200 },
+      ),
+    );
+    globalThis.fetch = fetchMock;
+
+    const res = await getTrialEligibility('dtk_1');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/v1/trials/eligibility?device_ticket=dtk_1',
+      expect.objectContaining({ method: 'GET', credentials: 'include' }),
+    );
+    expect(res.turnstile_site_key).toBe('0x4AAAA-site');
+    expect(res.pro).toMatchObject({ eligible: true, bound_email: 'a@example.com' });
+    expect(res.pro.reason).toBeUndefined();
+    expect(res.subscription).toMatchObject({
+      eligible: false,
+      reason: 'trial_account_used',
+      logged_in: true,
+    });
+
+    const bare = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ pro: {}, subscription: {} }), { status: 200 }),
+    );
+    globalThis.fetch = bare;
+    const empty = await getTrialEligibility();
+    expect(bare.mock.calls[0][0]).toBe('/api/v1/trials/eligibility');
+    expect(empty.turnstile_site_key).toBeNull();
+    expect(empty.pro.eligible).toBe(false);
+    expect(empty.subscription.logged_in).toBe(false);
+  });
+
+  it('posts OTP, Pro claim and subscription claim with CSRF and only sends defined fields', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(new Response(JSON.stringify({ success: true }), { status: 200 })),
+      );
+    globalThis.fetch = fetchMock;
+
+    await requestProTrialOtp('trial@example.com');
+    await requestProTrialOtp('trial@example.com', 'turnstile-token-1');
+    await claimProTrial({
+      email: 'trial@example.com',
+      otp: '123456',
+      device_ticket: 'dtk_2',
+    });
+    await claimSubscriptionTrial({});
+
+    const [otpUrl, otpInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(otpUrl).toBe('/api/v1/trials/pro/request-otp');
+    expect(otpInit.method).toBe('POST');
+    expect((otpInit.headers as Record<string, string>)['X-Zeru-CSRF']).toBe('csrf_trial_token');
+    expect(otpInit.body).toBe(JSON.stringify({ email: 'trial@example.com' }));
+
+    const [, otpTurnstileInit] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(otpTurnstileInit.body).toBe(
+      JSON.stringify({ email: 'trial@example.com', turnstile_token: 'turnstile-token-1' }),
+    );
+
+    const [claimUrl, claimInit] = fetchMock.mock.calls[2] as [string, RequestInit];
+    expect(claimUrl).toBe('/api/v1/trials/pro/claim');
+    expect((claimInit.headers as Record<string, string>)['X-Zeru-CSRF']).toBe('csrf_trial_token');
+    expect(JSON.parse(String(claimInit.body))).toEqual({
+      email: 'trial@example.com',
+      otp: '123456',
+      device_ticket: 'dtk_2',
+    });
+
+    const [subUrl, subInit] = fetchMock.mock.calls[3] as [string, RequestInit];
+    expect(subUrl).toBe('/api/v1/trials/subscription/claim');
+    expect(JSON.parse(String(subInit.body))).toEqual({});
+  });
+
+  it('sends claim_subscription_trial only when desktop approval asks for the trial', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(new Response(JSON.stringify({ success: true }), { status: 200 })),
+      );
+    globalThis.fetch = fetchMock;
+
+    await approveDesktopTicket('dlt_plain');
+    await approveDesktopTicket('dlt_trial', {
+      claim_subscription_trial: true,
+      turnstile_token: 'tf-token',
+    });
+
+    const [plainUrl, plainInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(plainUrl).toBe('/api/v1/auth/desktop/tickets/dlt_plain/approve');
+    expect(plainInit.body).toBeUndefined();
+
+    const [, trialInit] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(JSON.parse(String(trialInit.body))).toEqual({
+      claim_subscription_trial: true,
+      turnstile_token: 'tf-token',
+    });
+  });
+
+  it('passes license_type to the admin license listing', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ licenses: [] }), { status: 200 }),
+    );
+    globalThis.fetch = fetchMock;
+
+    await getAdminLicenses('foo', 'active', 20, 'trial');
+    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain('/api/v1/admin/licenses?');
+    expect(decodeURIComponent(String(url))).toContain('license_type=trial');
+    expect(decodeURIComponent(String(url))).toContain('status=active');
   });
 });

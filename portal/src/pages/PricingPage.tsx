@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   getAccountMe,
   getCheckoutConfig,
@@ -14,6 +14,7 @@ import { PortalLayout } from '../components/PortalLayout';
 import { useI18n } from '../i18n';
 import type { ZhDictionary } from '../i18n/zh';
 import { BUILD_IS_GLOBAL, type SiteConfig } from '../siteConfig';
+import { commandPath } from '../utils/commandLink';
 import { formatBytes, formatMoney } from '../utils/format';
 
 function buildFallbackPlans(
@@ -97,6 +98,9 @@ export function PricingPage() {
 
   const [account, setAccount] = useState<AccountProfile | null>(null);
   const [isActiveSubscriber, setIsActiveSubscriber] = useState(false);
+  const [hasSubscription, setHasSubscription] = useState(false);
+  const [proTrialEligible, setProTrialEligible] = useState(true);
+  const [subTrialEligible, setSubTrialEligible] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [config, setConfig] = useState<CheckoutConfigResponse | null>(null);
   const [creditsPricing, setCreditsPricing] = useState<CreditsPricingResponse>(() =>
@@ -128,10 +132,19 @@ export function PricingPage() {
       if (meRes.status === 'fulfilled') {
         setAccount(meRes.value.account);
         setIsAdmin(Boolean(meRes.value.is_admin));
-        activeSub = meRes.value.subscription?.status === 'active';
+        const sub = meRes.value.subscription;
+        activeSub = Boolean(
+          sub && sub.status === 'active' && !sub.is_trial && sub.plan_code !== 'cloud_trial',
+        );
+        setHasSubscription(Boolean(sub));
+        setProTrialEligible(meRes.value.trial_summary?.pro_eligible !== false);
+        setSubTrialEligible(meRes.value.trial_summary?.subscription_eligible !== false);
       } else {
         setAccount(null);
         setIsAdmin(false);
+        setHasSubscription(false);
+        setProTrialEligible(true);
+        setSubTrialEligible(true);
       }
       if (creditsRes.status === 'fulfilled') {
         setCreditsPricing(creditsRes.value);
@@ -171,6 +184,8 @@ export function PricingPage() {
   const minCredits =
     config?.min_credit_purchase ?? creditsPricing.min_credits ?? site.minCredits;
   const maxCredits = creditsPricing.max_credits ?? 10000;
+  /** 服务端显式关闭试用（trial_enabled === false）时隐藏入口；未下发时按开放处理 */
+  const trialAvailable = config?.trial_enabled !== false;
 
   const plansByCode = useMemo(() => {
     const map = buildFallbackPlans(isGlobalEdition, activeCurrency, t);
@@ -391,6 +406,19 @@ export function PricingPage() {
             >
               {t.pricing.perpetualTier.cta}
             </button>
+            {trialAvailable && proTrialEligible && (
+              <div>
+                <Link
+                  to={commandPath('@command:trial?type=pro')}
+                  className="btn btn-ghost btn-block btn-sm"
+                >
+                  {t.pricing.perpetualTier.trialCta}
+                </Link>
+                <p className="field-hint" style={{ marginTop: 6, textAlign: 'center' }}>
+                  {t.pricing.perpetualTier.trialHint}
+                </p>
+              </div>
+            )}
           </article>
 
           {/* 3. Cloud Subscription */}
@@ -451,6 +479,19 @@ export function PricingPage() {
             >
               {t.pricing.cloudTier.cta}
             </button>
+            {!hasSubscription && trialAvailable && subTrialEligible && (
+              <div>
+                <Link
+                  to={commandPath('@command:trial?type=subscription')}
+                  className="btn btn-ghost btn-block btn-sm"
+                >
+                  {t.pricing.cloudTier.trialCta}
+                </Link>
+                <p className="field-hint" style={{ marginTop: 6, textAlign: 'center' }}>
+                  {t.pricing.cloudTier.trialHint}
+                </p>
+              </div>
+            )}
           </article>
         </div>
 

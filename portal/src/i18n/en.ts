@@ -91,6 +91,30 @@ export const en: ZhDictionary = {
       'Part of this credit pack has already been consumed and cannot be self-refunded. Contact support for assistance.',
     account_not_found: 'Zeru Account not found.',
     invalid_desktop_token: 'Desktop session token is invalid. Please sign in again.',
+    trial_device_used:
+      'This device has already used the same trial, or was already bound to another Zeru Account. Each device can enjoy each trial once.',
+    trial_email_used:
+      'This email has already claimed the Pro Trial License. Each email can claim it once; you can purchase a Perpetual License instead.',
+    trial_account_used:
+      'This Zeru Account has already claimed the Cloud Subscription Trial. Each account can claim it once.',
+    trial_already_owned: 'This account already owns the corresponding paid entitlement, so a trial is not needed.',
+    trial_ip_limited:
+      'Too many trial claims from this network. Please try again later or switch networks.',
+    trial_turnstile_required: 'Please complete the human verification before continuing.',
+    trial_turnstile_failed: 'Human verification failed. Please refresh the page and try again.',
+    trial_turnstile_unavailable:
+      'Human verification is temporarily unavailable. Please try again later.',
+    trial_ticket_invalid:
+      'This trial request has expired (valid for 15 minutes and single-use). Please start again from the Zeru desktop app.',
+    trial_deactivate_not_allowed:
+      'A Pro Trial License is bound to a single device and cannot be unbound or transferred. Manage devices after purchasing a Perpetual License.',
+    perpetual_already_active:
+      'This device already holds an active Pro Perpetual License; a trial cannot override paid entitlement.',
+    email_send_failed: 'Failed to send verification email. Please try again later.',
+    ticket_already_handled: 'This desktop sign-in ticket has already been handled. Start a new request from the desktop app.',
+    trial_disabled: 'Trials are currently unavailable.',
+    not_logged_in: 'Please sign in to your Zeru Account to claim the Cloud Subscription Trial.',
+    license_expired: 'This trial activation key has expired. Purchase a paid plan to continue.',
     not_found: 'The requested resource does not exist.',
     network_error: 'Network error. Please check your connection and try again.',
     unknown: 'Something went wrong. Please try again later.',
@@ -153,17 +177,20 @@ export const en: ZhDictionary = {
       badge: 'Perpetual License',
       name: 'Zeru Pro Perpetual',
       defaultPrice: '$39.99',
-      period: 'One-time · Lifetime (excl. tax)',
-      desc: 'Permanently unlock full online LLM capabilities and Scheduled AI workflows.',
+      period: 'One-time · Current major version (excl. tax)',
+      desc: 'Unlock full online LLM capabilities and Scheduled AI workflows within the current major version (1.x); a future major version requires a new purchase.',
       features: [
         'Includes everything in Free Local (including local semantic search)',
         'Built-in AI assistant with online LLM: semantic Q&A, deep rewriting, batch organize & smart filing (Plan → Preview → Execute → Undo)',
         'Scheduled AI workflows (create-only, Workflow Inbox review) & Agent semantic tools',
-        'Activate online once, use offline forever (2 rebindable devices; 7-day self-service full refund)',
+        'Activate online once, then work offline — valid throughout the current major version (1.x) (2 rebindable devices; 7-day self-service full refund)',
       ],
       aiApiHint:
         'Online AI features require your own third-party LLM API key (e.g. OpenAI, Anthropic, DeepSeek); Zeru does not supply model access or token quotas.',
       cta: 'Get Perpetual License',
+      trialCta: 'Try it free for 3 months',
+      trialHint:
+        'Enter your email to receive a 90-day Pro Trial activation key; after it expires you fall back to Free Local with no data loss.',
     },
     cloudTier: {
       badge: 'Managed Cloud · Recommended',
@@ -190,6 +217,9 @@ export const en: ZhDictionary = {
       aiApiHint:
         'Online AI features require your own third-party LLM API key (e.g. OpenAI, Anthropic, DeepSeek); Zeru does not supply model access or token quotas.',
       cta: 'Start Cloud Subscription',
+      trialCta: 'Try free for 1 month',
+      trialHint:
+        'Sign in to your Zeru Account to activate a 30-day Cloud Subscription Trial; on expiry it drops to read-only freeze and your data stays intact.',
       yearlyBadge: BUILD_IS_GLOBAL ? 'Save $17.89/yr' : 'Save ¥18/yr',
       yearlyBadgeGlobal: 'Save $17.89/yr',
     },
@@ -336,12 +366,22 @@ export const en: ZhDictionary = {
       quotaProgressAria: 'Cloud storage usage',
       devicesLabel: 'Max synced devices',
       devicesUnit: 'devices',
-      noneDesc:
-        'Subscribe to Zeru Cloud Subscription for 5 GB managed real-time sync, the full Pro AI suite, 20 bonus Zeru Credits/month, and 10% off credit packs.',
-      policyNote:
-        'Policy: Full refund within 24h cooling-off, then prorated by remaining whole days (consumed bonus credits are deducted at unit rate; existing Perpetual Licenses remain unaffected). Includes a 7-day grace period and at least 90 days of frozen data retention.',
+      noneDesc: BUILD_IS_GLOBAL
+        ? 'Subscribe to Zeru Cloud Subscription for 5 GB managed real-time sync, the full Pro AI suite, and 20 bonus Zeru Credits each month for email reminders.'
+        : 'Subscribe to Zeru Cloud Subscription for 5 GB managed real-time sync, the full Pro AI suite, 20 bonus Zeru Credits/month, and 10% off credit packs.',
+      policyNote: BUILD_IS_GLOBAL
+        ? 'Policy: Creem refunds Cloud Subscriptions on a full-order basis only; prorated mid-cycle refunds are not available. Consumed bonus credits are deducted at the applicable unit rate. Refunds never affect an existing Perpetual License. Includes a 7-day grace period and at least 90 days of frozen data retention.'
+        : 'Policy: Full refund within 24h cooling-off, then prorated by remaining whole days (consumed bonus credits are deducted at unit rate; existing Perpetual Licenses remain unaffected). Includes a 7-day grace period and at least 90 days of frozen data retention.',
       renewCta: 'Renew / Upgrade',
       subscribeCta: 'Subscribe to Cloud',
+      upgradeCta: 'Upgrade to paid subscription',
+      trialBadge: 'Trial',
+      trialExpiredBadge: 'Trial expired',
+      trialExpiresAt: 'Trial ends',
+      trialUpgradeHint:
+        'Upgrading during the trial extends the new paid period from the trial end date, so remaining trial days are never lost.',
+      trialFrozenHint:
+        'The trial has no grace period: it drops straight to read-only freeze, data is retained for at least 90 days, and renewing restores read-write immediately.',
     },
     credits: {
       title: 'Zeru Credits',
@@ -445,12 +485,23 @@ export const en: ZhDictionary = {
       keyHint: 'License hint',
       status: 'Status',
       devices: 'Activated devices',
-      statusActive: 'Active (Lifetime)',
+      statusActive: 'Active (Perpetual License)',
+      statusTrialActive: 'Active (Trial)',
+      statusExpired: 'Expired',
       statusRevoked: 'Revoked',
       statusRefunded: 'Refunded',
       activateTip:
         'Activation: Open Zeru desktop → Settings → License & Account, and enter your full license key to activate online once.',
       buyMore: 'Buy Perpetual License',
+      trialBadge: 'Pro Trial',
+      trialExpiresAt: 'Trial ends',
+      trialNote:
+        'A trial license binds to one device and cannot be unbound or transferred; entering a Perpetual License key upgrades it in place.',
+    },
+    trialEntry: {
+      hint: 'Still deciding? Try it for free first: a 90-day Pro Trial activation key or a 30-day Cloud Subscription Trial — both fall back to Free Local with no data loss.',
+      proCta: 'Try Pro for 3 months',
+      subscriptionCta: 'Try Cloud sync for 1 month',
     },
     orders: {
       title: 'Order History',
@@ -486,6 +537,7 @@ export const en: ZhDictionary = {
       refundKindFull: 'Full refund',
       refundKindProrated: 'Prorated partial refund',
       coolingOffTag: '24h cooling-off full refund',
+      fullOrderTag: 'Full-order refund via Creem',
       futurePeriodTag: 'Unstarted period full refund',
       originalAmountLabel: 'Original paid amount',
       alreadyRefundedLabel: 'Already refunded',
@@ -532,6 +584,107 @@ export const en: ZhDictionary = {
     successTitle: 'Approved! Return to the Zeru desktop app.',
     successDesc:
       'Your desktop app will finish signing in within a few seconds. You may safely close this tab.',
+    trialIntentTitle: 'Start a free 30-day Cloud trial',
+    trialIntentHint: BUILD_IS_GLOBAL
+      ? 'Approving activates a 30-day Cloud Subscription Trial for this Zeru Account and grants the cloud sync credential to this desktop device. The trial excludes monthly bonus credits and drops to read-only freeze when it ends.'
+      : 'Approving activates a 30-day Cloud Subscription Trial for this Zeru Account and grants the cloud sync credential to this desktop device. The trial excludes monthly bonus credits and credit-pack discounts, and drops to read-only freeze when it ends.',
+    trialIntentApproveCta: 'Start 30-day Cloud trial & authorize device',
+    trialIntentApproving: 'Activating trial and approving...',
+    trialIneligibleNotice:
+      'This account is not eligible for a Cloud Subscription Trial. You can still approve desktop sign-in.',
+    trialSuccessTitle: 'Trial activated — desktop approved!',
+    trialSuccessDesc:
+      'Switch back to the Zeru desktop app in a few seconds; it will pull the trial credentials automatically. You can review the trial end date in the Zeru Account Center.',
+    turnstileHint: 'Complete the human verification before approving.',
+  },
+  trial: {
+    kicker: 'Free Trial',
+    title: 'Try Zeru Pro and Cloud sync for free',
+    subtitle:
+      'The two trials are independent and each can be claimed once per lifetime: the Pro trial gives you an activation key for the desktop app, while the Cloud Subscription Trial activates instantly once signed in.',
+    tabs: {
+      pro: 'Pro 90-day trial',
+      subscription: 'Cloud trial 30 days',
+    },
+    tabsAria: 'Switch trial type',
+    loading: 'Checking trial eligibility...',
+    eligibilityError: 'Could not check trial eligibility. Please refresh and try again.',
+    eligibilityRetry: 'Retry eligibility check',
+    copyFailed: 'Copy failed. Please select the activation key text and copy it manually.',
+    turnstileHint: 'Complete the human verification below to continue.',
+    pro: {
+      title: 'Pro Trial License (90 days)',
+      desc: 'Unlocks all five built-in Pro AI capabilities with your own LLM API key, and works fully offline once activated.',
+      benefits: [
+        'AI assistant, batch organize, smart categorize, Agent semantic tools and Scheduled AI workflows unlocked',
+        '90-day validity counted from the moment the key is issued, so you never lose days while storing it',
+        'Expiry degrades gracefully to Free Local: every note and workflow result is kept, workflow configs stay but stop firing',
+      ],
+      ineligibleTitle: 'This device or account is not eligible for the Pro trial',
+      ineligibleDesc:
+        'Each device and each email can enjoy the Pro trial once. You can still buy a Perpetual License to unlock everything permanently.',
+      goPricing: 'Buy Pro Perpetual License',
+      emailLabel: 'Email to receive the activation key',
+      emailPlaceholder: 'you@example.com',
+      sendOtp: 'Send code',
+      sendingOtp: 'Sending...',
+      resendAfter: (seconds: number) => `Resend in ${seconds}s`,
+      otpLabel: '6-digit verification code',
+      otpPlaceholder: 'Enter 6-digit code',
+      otpSentNotice:
+        'A code valid for 10 minutes has been sent to that email. Check your spam folder if you do not see it.',
+      claimCta: 'Claim 90-day Pro activation key',
+      claiming: 'Issuing...',
+      loggedInHint: (email: string) =>
+        `Signed in to your Zeru Account — the activation key will be issued to ${email} without another verification code.`,
+      boundEmailMissing: 'No email is linked to this account yet. Enter an email and verify it first.',
+      successTitle: 'Success! Here is your Pro Trial activation key',
+      keyLabel: 'Activation key',
+      copyKey: 'Copy activation key',
+      copiedKey: 'Copied',
+      expiresAt: 'Valid until',
+      emailedNotice: 'The key has also been emailed to you for safekeeping.',
+      activateGuide:
+        'Switch back to the Zeru desktop app → Settings → License & Account, paste the key above to activate; it then works fully offline.',
+      deviceTicketNote:
+        'This request carried a desktop device ticket, so you can paste the key back in the app right away.',
+      toPricing: 'View Pro Perpetual License',
+      toAccount: 'Go to Zeru Account Center',
+    },
+    subscription: {
+      title: 'Cloud Subscription Trial (30 days)',
+      desc: 'Activate with one click once signed in; the desktop app picks up managed cloud sync automatically when you sign in with the same account.',
+      benefitsTitle: 'Included during the trial',
+      benefits: [
+        'Managed cloud sync: 5 GB storage, 10 devices, 10 MB per attachment',
+        'Full Pro AI suite (bring your own third-party LLM API key)',
+        'Sync across multiple devices of your own account',
+      ],
+      excludedTitle: 'Not included',
+      excluded: BUILD_IS_GLOBAL
+        ? ['20 bonus Zeru Credits per month']
+        : ['20 bonus Zeru Credits per month', '10% discount on credit packs'],
+      expiryNote:
+        'No grace period: the subscription drops straight to read-only freeze, cloud data is retained for at least 90 days, and renewing restores read-write immediately.',
+      loginRequiredTitle: 'Sign in to claim the free trial',
+      loginRequiredDesc:
+        'The Cloud Subscription Trial is attached to your account; sign in with the same account in the desktop app to activate it.',
+      loginCta: 'Sign in to claim',
+      claimCta: 'Activate 30-day free trial',
+      claiming: 'Activating...',
+      ineligibleTitle: 'This account is not eligible for a Cloud trial',
+      ineligibleDesc:
+        'Each Zeru Account can claim the Cloud Subscription Trial once; accounts that own or previously bought a paid subscription cannot claim it again.',
+      goAccount: 'View current subscription',
+      goPricing: 'Buy a paid Cloud Subscription',
+      successTitle: 'Your Cloud Subscription Trial is active!',
+      expiresAt: 'Trial ends',
+      toAccount: 'Go to Zeru Account Center',
+      downloadHint:
+        'Sign in with the same account in the Zeru desktop app to enable managed cloud sync; you can also review storage and devices in the Account Center.',
+      deviceTicketNote:
+        'This activation is bound to your current desktop device; sign in with the same account in the app to sync.',
+    },
   },
   notFound: {
     code: '404',
@@ -607,10 +760,21 @@ export const en: ZhDictionary = {
       adjustSuccess: 'Credits adjusted and recorded in ledger.',
       lotsTitle: 'Active credit lots',
       ledgerTitle: 'Recent ledger entries',
+      trialBadge: 'Trial',
     },
     licenses: {
       searchPlaceholder: 'Search license ID / email / account ID / order...',
       statusAll: 'All statuses',
+      typeFilterLabel: 'License type',
+      typeAll: 'All licenses',
+      typePerpetual: 'Perpetual',
+      typeTrial: 'Trial',
+      trialBadge: 'Trial',
+      perpetualBadge: 'Perpetual',
+      colType: 'Type',
+      colExpires: 'Expires at',
+      colSourceIp: 'Source IP',
+      colOsHash: 'Device hash prefix',
       createTitle: 'Issue Perpetual License Key',
       emailPlaceholder: 'Recipient email',
       accountIdPlaceholder: 'acc_... (optional)',

@@ -5,7 +5,7 @@ function htmlSiteMetadataPlugin(): Plugin {
   const isGlobal = process.env.VITE_SITE_EDITION === 'global';
   const defaultLocale = process.env.VITE_DEFAULT_LOCALE || (isGlobal ? 'en' : 'zh-CN');
   const cnDomain = process.env.VITE_CN_DOMAIN || 'https://zeru.zhuriver.com';
-  const globalDomain = process.env.VITE_GLOBAL_DOMAIN || 'https://zeru.app';
+  const globalDomain = process.env.VITE_GLOBAL_DOMAIN || 'https://zeru.cc';
 
   return {
     name: 'zeru-html-site-metadata',

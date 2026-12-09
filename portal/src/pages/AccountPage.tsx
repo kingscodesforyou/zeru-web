@@ -31,6 +31,7 @@ import { RefundModal } from '../components/RefundModal';
 import { useI18n } from '../i18n';
 import type { ZhDictionary } from '../i18n/zh';
 import { BUILD_IS_GLOBAL } from '../siteConfig';
+import { commandPath } from '../utils/commandLink';
 import { formatBytes, formatCreditsUnits, formatDateTime, formatMoney } from '../utils/format';
 
 function subscriptionStatusBadge(
@@ -272,7 +273,15 @@ export function AccountPage() {
   const canUnbind = identities.length > 1;
   const sub = me?.subscription ?? null;
   const subBadge = subscriptionStatusBadge(sub?.status, t.account.subscription.statusLabels);
+  const subIsTrial = Boolean(sub && (sub.plan_code === 'cloud_trial' || sub.is_trial));
+  const subTrialExpired = subIsTrial && sub?.status === 'frozen';
   const licenses = me?.licenses ?? [];
+  const hasTrialLicense = licenses.some((lic) => lic.license_type === 'trial');
+  const trialAvailable = checkoutConfig?.trial_enabled !== false;
+  const showProTrialEntry =
+    trialAvailable && licenses.length === 0 && me?.trial_summary?.pro_eligible !== false;
+  const showSubTrialEntry =
+    trialAvailable && !sub && me?.trial_summary?.subscription_eligible !== false;
 
   const showWechatIdentityRow =
     !BUILD_IS_GLOBAL &&
@@ -542,9 +551,20 @@ export function AccountPage() {
                     {t.account.subscription.title}
                   </h2>
                   <span className={`badge ${subBadge.cls}`}>{subBadge.label}</span>
+                  {subIsTrial && (
+                    <span className={`badge ${subTrialExpired ? 'badge-danger' : 'badge-warn'}`}>
+                      {subTrialExpired
+                        ? t.account.subscription.trialExpiredBadge
+                        : t.account.subscription.trialBadge}
+                    </span>
+                  )}
                 </div>
                 <Link to="/pricing" className="btn btn-primary btn-sm">
-                  {sub ? t.account.subscription.renewCta : t.account.subscription.subscribeCta}
+                  {subIsTrial
+                    ? t.account.subscription.upgradeCta
+                    : sub
+                      ? t.account.subscription.renewCta
+                      : t.account.subscription.subscribeCta}
                 </Link>
               </div>
 
@@ -556,13 +576,19 @@ export function AccountPage() {
                       <span className="kv-value">{sub.plan_title || sub.plan_code}</span>
                     </div>
                     <div className="kv-item">
-                      <span className="kv-label">{t.account.subscription.expiresAt}</span>
+                      <span className="kv-label">
+                        {subIsTrial
+                          ? t.account.subscription.trialExpiresAt
+                          : t.account.subscription.expiresAt}
+                      </span>
                       <span className="kv-value">{formatDateTime(sub.expires_at, locale)}</span>
                     </div>
-                    <div className="kv-item">
-                      <span className="kv-label">{t.account.subscription.graceUntil}</span>
-                      <span className="kv-value">{formatDateTime(sub.grace_until, locale)}</span>
-                    </div>
+                    {!subIsTrial && (
+                      <div className="kv-item">
+                        <span className="kv-label">{t.account.subscription.graceUntil}</span>
+                        <span className="kv-value">{formatDateTime(sub.grace_until, locale)}</span>
+                      </div>
+                    )}
                     <div className="kv-item">
                       <span className="kv-label">{t.account.subscription.quotaLabel}</span>
                       <span className="kv-value">
@@ -584,6 +610,16 @@ export function AccountPage() {
                       <div className="quota-fill" style={{ width: `${quotaPercent}%` }} />
                     </div>
                   )}
+                  {subIsTrial && (
+                    <>
+                      <p className="field-hint" style={{ marginTop: 0 }}>
+                        {t.account.subscription.trialUpgradeHint}
+                      </p>
+                      <p className="field-hint" style={{ marginTop: 0 }}>
+                        {t.account.subscription.trialFrozenHint}
+                      </p>
+                    </>
+                  )}
                 </div>
               ) : (
                 <p className="card-desc">{t.account.subscription.noneDesc}</p>
@@ -592,6 +628,32 @@ export function AccountPage() {
               <p className="field-hint" style={{ marginTop: 12 }}>
                 {t.account.subscription.policyNote}
               </p>
+
+              {(showProTrialEntry || showSubTrialEntry) && (
+                <div className="stack-gap-sm" style={{ marginTop: 14 }}>
+                  <p className="field-hint" style={{ margin: 0 }}>
+                    {t.account.trialEntry.hint}
+                  </p>
+                  <div className="row-actions">
+                    {showProTrialEntry && (
+                      <Link
+                        to={commandPath('@command:trial?type=pro')}
+                        className="btn btn-ghost btn-sm"
+                      >
+                        {t.account.trialEntry.proCta}
+                      </Link>
+                    )}
+                    {showSubTrialEntry && (
+                      <Link
+                        to={commandPath('@command:trial?type=subscription')}
+                        className="btn btn-ghost btn-sm"
+                      >
+                        {t.account.trialEntry.subscriptionCta}
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
             </section>
 
             {/* 4. Zeru Credits */}
@@ -636,30 +698,61 @@ export function AccountPage() {
                 <p className="card-desc">{t.account.licenses.empty}</p>
               ) : (
                 <div className="license-list">
-                  {licenses.map((lic) => (
-                    <div key={lic.license_id} className="license-item">
-                      <div>
-                        <div className="mono" style={{ fontWeight: 700 }}>
-                          {lic.key_hint || lic.license_id}
+                  {licenses.map((lic) => {
+                    const isTrialLicense = lic.license_type === 'trial';
+                    const isTrialExpired = Boolean(
+                      isTrialLicense &&
+                        lic.expires_at &&
+                        new Date(lic.expires_at).getTime() <= Date.now(),
+                    );
+                    const badgeCls =
+                      lic.status === 'active'
+                        ? isTrialExpired
+                          ? 'badge-danger'
+                          : 'badge-success'
+                        : 'badge-danger';
+                    const statusLabel =
+                      lic.status === 'active'
+                        ? isTrialLicense
+                          ? isTrialExpired
+                            ? t.account.licenses.statusExpired
+                            : t.account.licenses.statusTrialActive
+                          : t.account.licenses.statusActive
+                        : lic.status === 'refunded'
+                          ? t.account.licenses.statusRefunded
+                          : t.account.licenses.statusRevoked;
+                    return (
+                      <div key={lic.license_id} className="license-item">
+                        <div>
+                          <div className="mono" style={{ fontWeight: 700 }}>
+                            {lic.key_hint || lic.license_id}
+                          </div>
+                          <div className="field-hint">
+                            {t.account.licenses.devices}: {lic.active_devices} / {lic.max_devices}
+                          </div>
+                          {isTrialLicense && lic.expires_at && (
+                            <div className="field-hint">
+                              {t.account.licenses.trialExpiresAt}:{' '}
+                              {formatDateTime(lic.expires_at, locale)}
+                            </div>
+                          )}
                         </div>
-                        <div className="field-hint">
-                          {t.account.licenses.devices}: {lic.active_devices} / {lic.max_devices}
+                        <div className="row-actions" style={{ alignItems: 'center' }}>
+                          {isTrialLicense && (
+                            <span className="badge badge-warn">{t.account.licenses.trialBadge}</span>
+                          )}
+                          <span className={`badge ${badgeCls}`}>{statusLabel}</span>
                         </div>
                       </div>
-                      <span
-                        className={`badge ${
-                          lic.status === 'active' ? 'badge-success' : 'badge-danger'
-                        }`}
-                      >
-                        {lic.status === 'active'
-                          ? t.account.licenses.statusActive
-                          : lic.status === 'refunded'
-                            ? t.account.licenses.statusRefunded
-                            : t.account.licenses.statusRevoked}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
+              )}
+
+              {hasTrialLicense && (
+                <p className="field-hint" style={{ marginTop: 8 }}>
+                  {t.account.licenses.trialNote}
+                </p>
               )}
 
               <p className="field-hint" style={{ marginTop: 12 }}>
