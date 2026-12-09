@@ -617,7 +617,7 @@ export const en: ZhDictionary = {
       desc: 'Unlocks all five built-in Pro AI capabilities with your own LLM API key, and works fully offline once activated.',
       benefits: [
         'AI assistant, batch organize, smart categorize, Agent semantic tools and Scheduled AI workflows unlocked',
-        '90-day validity counted from the moment the key is issued, so you never lose days while storing it',
+        '90-day validity counted from the moment the key is issued',
         'Expiry degrades gracefully to Free Local: every note and workflow result is kept, workflow configs stay but stop firing',
       ],
       ineligibleTitle: 'This device or account is not eligible for the Pro trial',
