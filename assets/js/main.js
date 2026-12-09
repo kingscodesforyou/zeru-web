@@ -31,56 +31,73 @@
 
   /* 自动识别用户系统并匹配对应安装包直链 */
   function setupDownloadSelector() {
-    var btn = document.querySelector('[data-download-btn="primary"]');
-    if (!btn) return;
-    var labelEl = btn.querySelector("[data-download-label]") || btn;
+    var btns = Array.prototype.slice.call(document.querySelectorAll("[data-download-btn]"));
+    if (btns.length === 0) return;
 
-    var RELEASES_BASE = "https://github.com/kingscodesforyou/zeru-download/releases";
-    var DOWNLOAD_TARGETS = {
-      windows: {
-        available: true,
-        url: RELEASES_BASE + "/latest/download/Zeru-CN-Setup-win-x64.exe",
-        labelZh: "立即下载 Windows 版",
-        labelEn: "Download for Windows",
-      },
-      macos_arm64: {
-        available: false,
-        url: RELEASES_BASE + "/latest/download/Zeru-macOS-arm64.dmg",
-        labelZh: "macOS (Apple Silicon) 即将发布 · 查看 Releases",
-        labelEn: "macOS (Apple Silicon) coming soon · View Releases",
-      },
-      macos_x64: {
-        available: false,
-        url: RELEASES_BASE + "/latest/download/Zeru-macOS-x64.dmg",
-        labelZh: "macOS (Intel) 即将发布 · 查看 Releases",
-        labelEn: "macOS (Intel) coming soon · View Releases",
-      },
-      linux: {
-        available: false,
-        url: RELEASES_BASE + "/latest/download/Zeru-Linux-x64.AppImage",
-        labelZh: "Linux 版即将发布 · 查看 Releases",
-        labelEn: "Linux coming soon · View Releases",
-      },
-      fallback: {
-        available: false,
-        url: RELEASES_BASE,
-        labelZh: "查看桌面端全部版本 (Releases)",
-        labelEn: "View Desktop Releases",
-      },
+    var PLATFORM_LABELS = {
+      windows: { zh: "下载 Windows 版", en: "Download for Windows" },
+      macos_arm64: { zh: "下载 macOS 版", en: "Download for macOS" },
+      macos_x64: { zh: "下载 macOS (Intel) 版", en: "Download for macOS (Intel)" },
+      linux: { zh: "下载 Linux 版", en: "Download for Linux" },
+      fallback: { zh: "下载桌面版", en: "Download Desktop" },
+    };
+
+    var URL_ATTRS = {
+      windows: "data-url-windows",
+      macos_arm64: "data-url-macos-arm64",
+      macos_x64: "data-url-macos-x64",
+      linux: "data-url-linux",
+      fallback: "data-url-windows",
     };
 
     var isEn = /^en\b/i.test(document.documentElement.lang || "");
+    var dynamicUrlsByBtn = new Array(btns.length);
+    var currentPlatform = detectPlatformSync();
+
+    function extractPlatformUrlsFromRelease(release) {
+      var assets = release && Array.isArray(release.assets) ? release.assets : [];
+      var map = {};
+      assets.forEach(function (asset) {
+        var name = String((asset && asset.name) || "");
+        var url = String((asset && asset.browser_download_url) || "");
+        if (!name || !url) return;
+        if (/^zeru[-_]?cn.*(?:x64-setup|setup-win-x64)\.exe$/i.test(name)) {
+          map.windows = url;
+        } else if (/^zeru[-_]?cn.*(?:aarch64|arm64).*\.dmg$/i.test(name)) {
+          map.macos_arm64 = url;
+        } else if (/^zeru[-_]?cn.*(?:x64|x86_64).*\.dmg$/i.test(name)) {
+          map.macos_x64 = url;
+        } else if (/^zeru[-_]?cn.*(?:amd64|x86_64|x64).*\.AppImage$/i.test(name)) {
+          map.linux = url;
+        }
+      });
+      return map;
+    }
+
+    function resolveBtnUrl(btn, idx, key) {
+      var dynamicMap = dynamicUrlsByBtn[idx];
+      var lookupKey = key === "fallback" ? "windows" : key;
+      if (dynamicMap && dynamicMap[lookupKey]) {
+        return dynamicMap[lookupKey];
+      }
+      var attr = URL_ATTRS[key] || URL_ATTRS.fallback;
+      return btn.getAttribute(attr) || btn.getAttribute("data-url-windows") || "";
+    }
 
     function applyPlatform(key) {
-      var target = DOWNLOAD_TARGETS[key] || DOWNLOAD_TARGETS.fallback;
-      if (target.available) {
-        btn.setAttribute("href", target.url);
-        btn.removeAttribute("rel");
-      } else {
-        btn.setAttribute("href", RELEASES_BASE);
-        btn.setAttribute("rel", "noopener");
-      }
-      labelEl.textContent = isEn ? target.labelEn : target.labelZh;
+      currentPlatform = key;
+      var labels = PLATFORM_LABELS[key] || PLATFORM_LABELS.fallback;
+      btns.forEach(function (btn, idx) {
+        var url = resolveBtnUrl(btn, idx, key);
+        if (url) {
+          btn.setAttribute("href", url);
+          btn.removeAttribute("rel");
+        }
+        var labelEl = btn.querySelector("[data-download-label]");
+        if (labelEl) {
+          labelEl.textContent = isEn ? labels.en : labels.zh;
+        }
+      });
     }
 
     function detectPlatformSync() {
@@ -99,11 +116,10 @@
       return "fallback";
     }
 
-    var detected = detectPlatformSync();
-    applyPlatform(detected);
+    applyPlatform(currentPlatform);
 
     if (
-      detected === "macos_arm64" &&
+      currentPlatform === "macos_arm64" &&
       navigator.userAgentData &&
       typeof navigator.userAgentData.getHighEntropyValues === "function"
     ) {
@@ -115,6 +131,27 @@
           }
         })
         .catch(function () {});
+    }
+
+    if (typeof fetch === "function") {
+      btns.forEach(function (btn, idx) {
+        var apiUrl = btn.getAttribute("data-release-api");
+        if (!apiUrl) return;
+        fetch(apiUrl, { headers: { Accept: "application/json" } })
+          .then(function (res) {
+            if (!res || !res.ok) return null;
+            return res.json();
+          })
+          .then(function (release) {
+            if (!release) return;
+            var map = extractPlatformUrlsFromRelease(release);
+            if (Object.keys(map).length > 0) {
+              dynamicUrlsByBtn[idx] = map;
+              applyPlatform(currentPlatform);
+            }
+          })
+          .catch(function () {});
+      });
     }
   }
 

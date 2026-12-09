@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -48,10 +49,26 @@ test('dist-cn contains expected routes, metadata, and synced Zeru_web/app', () =
   assert.match(rootHtml, /粤ICP备2026107251号-4/);
   assert.match(rootHtml, /gitee\.com/);
   assert.match(rootHtml, /server@zhuriver\.com/);
+  assert.match(
+    rootHtml,
+    /data-download-btn="primary"[^>]*href="https:\/\/gitee\.com\/value-bucm\/zeru-download\/releases\/download\/v1\.0\.0\/Zeru-cn_1\.0\.0_x64-setup\.exe"/,
+  );
+  assert.match(rootHtml, /<span data-download-label>下载 Windows 版<\/span>/);
+  assert.match(
+    rootHtml,
+    /data-download-btn="backup"[^>]*href="https:\/\/github\.com\/kingscodesforyou\/zeru-download\/releases\/latest\/download\/Zeru-CN-Setup-win-x64\.exe"/,
+  );
+  assert.match(rootHtml, /备用通道/);
 
   const enHtml = fs.readFileSync(path.join(DIST_CN, 'en', 'index.html'), 'utf8');
   assert.match(enHtml, /<link rel="canonical" href="https:\/\/zeru\.zhuriver\.com\/en\/">/);
   assert.match(enHtml, /<meta name="zeru-site-edition" content="cn">/);
+  assert.match(
+    enHtml,
+    /data-download-btn="primary"[^>]*href="https:\/\/gitee\.com\/value-bucm\/zeru-download\/releases\/download\/v1\.0\.0\/Zeru-cn_1\.0\.0_x64-setup\.exe"/,
+  );
+  assert.match(enHtml, /<span data-download-label>Download for Windows<\/span>/);
+  assert.match(enHtml, /Backup Channel/);
 
   const docsHtml = fs.readFileSync(path.join(DIST_CN, 'docs', 'index.html'), 'utf8');
   assert.match(docsHtml, /<link rel="canonical" href="https:\/\/zeru\.zhuriver\.com\/docs\/">/);
@@ -92,10 +109,21 @@ test('dist-global contains expected routes, hreflang, USD pricing, and legal pag
   assert.match(rootHtml, /\$29\.99/);
   assert.match(rootHtml, /\$3\.99/);
   assert.match(rootHtml, /https:\/\/github\.com\/kingscodesforyou\/zeru-download\/releases/);
+  assert.match(
+    rootHtml,
+    /data-download-btn="primary"[^>]*href="https:\/\/github\.com\/kingscodesforyou\/zeru-download\/releases\/latest\/download\/Zeru-Global-Setup-win-x64\.exe"/,
+  );
+  assert.doesNotMatch(rootHtml, /class="btn btn-primary"[^>]*>(?:(?!<\/a>)[\s\S])*?GitHub Releases(?:(?!<\/a>)[\s\S])*?<\/a>/);
 
   const zhHtml = fs.readFileSync(path.join(DIST_GLOBAL, 'zh', 'index.html'), 'utf8');
   assert.match(zhHtml, /<link rel="canonical" href="https:\/\/zeru\.cc\/zh\/">/);
   assert.match(zhHtml, /<link rel="alternate" hreflang="en" href="https:\/\/zeru\.cc\/">/);
+  assert.match(
+    zhHtml,
+    /data-download-btn="primary"[^>]*href="https:\/\/github\.com\/kingscodesforyou\/zeru-download\/releases\/latest\/download\/Zeru-Global-Setup-win-x64\.exe"/,
+  );
+  assert.match(zhHtml, /data-download-btn="primary"(?:(?!<\/a>)[\s\S])*?>\s*(?:<svg[\s\S]*?<\/svg>\s*)?下载\s*<\/a>/);
+  assert.doesNotMatch(zhHtml, /class="btn btn-primary"[^>]*>(?:(?!<\/a>)[\s\S])*?GitHub Releases(?:(?!<\/a>)[\s\S])*?<\/a>/);
 
   const docsHtml = fs.readFileSync(path.join(DIST_GLOBAL, 'docs', 'index.html'), 'utf8');
   assert.match(docsHtml, /<link rel="canonical" href="https:\/\/zeru\.cc\/docs\/">/);
@@ -201,4 +229,188 @@ test('dist-global passes strict zero-leak assertions across all HTML and bundle 
       );
     }
   }
+});
+
+function createMockBtn({ attrs, labelText }) {
+  const map = new Map(Object.entries(attrs));
+  const labelEl = labelText === undefined ? null : { textContent: labelText };
+  return {
+    getAttribute(name) {
+      return map.has(name) ? map.get(name) : null;
+    },
+    setAttribute(name, value) {
+      map.set(name, String(value));
+    },
+    removeAttribute(name) {
+      map.delete(name);
+    },
+    querySelector(sel) {
+      if (sel === '[data-download-label]') return labelEl;
+      return null;
+    },
+    getLabel() {
+      return labelEl ? labelEl.textContent : null;
+    },
+  };
+}
+
+async function runMainJs({ lang, platform, ua, uaData, btns, fetchImpl }) {
+  const code = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'js', 'main.js'), 'utf8');
+  const context = {
+    window: {
+      scrollY: 0,
+      addEventListener() {},
+      matchMedia() {
+        return { matches: true };
+      },
+    },
+    document: {
+      documentElement: { lang },
+      querySelector(sel) {
+        if (sel === '[data-download-btn]') return btns[0] ?? null;
+        return null;
+      },
+      querySelectorAll(sel) {
+        if (sel === '[data-download-btn]') return btns;
+        return [];
+      },
+    },
+    navigator: {
+      platform,
+      userAgent: ua,
+      userAgentData: uaData,
+    },
+    fetch: fetchImpl,
+  };
+  vm.runInNewContext(code, context);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+}
+
+test('main.js auto-selects OS direct downloads for CN (Gitee primary + GitHub backup) and Global', async () => {
+  const makeCnButtons = () => [
+    createMockBtn({
+      attrs: {
+        'data-download-btn': 'primary',
+        'data-release-api': 'https://gitee.com/api/v5/repos/value-bucm/zeru-download/releases/latest',
+        'data-url-windows': 'https://gitee.com/value-bucm/zeru-download/releases/download/v1.0.0/Zeru-cn_1.0.0_x64-setup.exe',
+        'data-url-macos-arm64': 'https://gitee.com/value-bucm/zeru-download/releases/download/v1.0.0/Zeru-cn_1.0.0_aarch64.dmg',
+        'data-url-macos-x64': 'https://gitee.com/value-bucm/zeru-download/releases/download/v1.0.0/Zeru-cn_1.0.0_x64.dmg',
+        'data-url-linux': 'https://gitee.com/value-bucm/zeru-download/releases/download/v1.0.0/Zeru-cn_1.0.0_amd64.AppImage',
+        href: 'https://gitee.com/value-bucm/zeru-download/releases/download/v1.0.0/Zeru-cn_1.0.0_x64-setup.exe',
+      },
+      labelText: '下载 Windows 版',
+    }),
+    createMockBtn({
+      attrs: {
+        'data-download-btn': 'backup',
+        'data-url-windows': 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-Setup-win-x64.exe',
+        'data-url-macos-arm64': 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-macos-arm64.dmg',
+        'data-url-macos-x64': 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-macos-x64.dmg',
+        'data-url-linux': 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-linux-x64.AppImage',
+        href: 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-Setup-win-x64.exe',
+        rel: 'noopener',
+      },
+    }),
+  ];
+
+  // macOS Intel via userAgentData.getHighEntropyValues + dynamic Gitee v1.1.0 API response
+  const cnMacBtns = makeCnButtons();
+  await runMainJs({
+    lang: 'zh-CN',
+    platform: 'MacIntel',
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+    uaData: {
+      platform: 'macOS',
+      mobile: false,
+      getHighEntropyValues: async () => ({ architecture: 'x86' }),
+    },
+    btns: cnMacBtns,
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({
+        assets: [
+          {
+            name: 'Zeru-cn_1.1.0_x64.dmg',
+            browser_download_url: 'https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.0/Zeru-cn_1.1.0_x64.dmg',
+          },
+        ],
+      }),
+    }),
+  });
+  assert.equal(cnMacBtns[0].getLabel(), '下载 macOS (Intel) 版');
+  assert.equal(
+    cnMacBtns[0].getAttribute('href'),
+    'https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.0/Zeru-cn_1.1.0_x64.dmg',
+  );
+  assert.equal(
+    cnMacBtns[1].getAttribute('href'),
+    'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-macos-x64.dmg',
+  );
+  assert.equal(cnMacBtns[1].getAttribute('rel'), null);
+
+  // Linux fallback when API fails
+  const cnLinuxBtns = makeCnButtons();
+  await runMainJs({
+    lang: 'zh-CN',
+    platform: 'Linux x86_64',
+    ua: 'Mozilla/5.0 (X11; Linux x86_64)',
+    uaData: null,
+    btns: cnLinuxBtns,
+    fetchImpl: async () => {
+      throw new Error('network error');
+    },
+  });
+  assert.equal(cnLinuxBtns[0].getLabel(), '下载 Linux 版');
+  assert.equal(
+    cnLinuxBtns[0].getAttribute('href'),
+    'https://gitee.com/value-bucm/zeru-download/releases/download/v1.0.0/Zeru-cn_1.0.0_amd64.AppImage',
+  );
+  assert.equal(
+    cnLinuxBtns[1].getAttribute('href'),
+    'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-linux-x64.AppImage',
+  );
+
+  // Mobile fallback should NOT jump to releases webpage
+  const cnMobileBtns = makeCnButtons();
+  await runMainJs({
+    lang: 'zh-CN',
+    platform: 'iPhone',
+    ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',
+    uaData: { mobile: true },
+    btns: cnMobileBtns,
+    fetchImpl: null,
+  });
+  assert.equal(cnMobileBtns[0].getLabel(), '下载桌面版');
+  assert.equal(
+    cnMobileBtns[0].getAttribute('href'),
+    'https://gitee.com/value-bucm/zeru-download/releases/download/v1.0.0/Zeru-cn_1.0.0_x64-setup.exe',
+  );
+  assert.equal(
+    cnMobileBtns[1].getAttribute('href'),
+    'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-Setup-win-x64.exe',
+  );
+
+  // Global ZH macOS button keeps static label and points directly to Zeru-Global-macos-arm64.dmg
+  const globalZhBtn = createMockBtn({
+    attrs: {
+      'data-download-btn': 'primary',
+      'data-url-windows': 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-Setup-win-x64.exe',
+      'data-url-macos-arm64': 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-macos-arm64.dmg',
+      'data-url-macos-x64': 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-macos-x64.dmg',
+      'data-url-linux': 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-linux-x64.AppImage',
+      href: 'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-Setup-win-x64.exe',
+    },
+  });
+  await runMainJs({
+    lang: 'zh-CN',
+    platform: 'MacIntel',
+    ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+    uaData: null,
+    btns: [globalZhBtn],
+    fetchImpl: null,
+  });
+  assert.equal(
+    globalZhBtn.getAttribute('href'),
+    'https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-macos-arm64.dmg',
+  );
 });

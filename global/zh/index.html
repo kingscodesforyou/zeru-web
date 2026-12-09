@@ -532,9 +532,9 @@
           <h2>下载泽录</h2>
           <p class="dl-sub">当前版本 v0.1.5 · 支持 Windows、macOS 与 Linux。无需注册，安装即用。</p>
           <div class="dl-actions">
-            <a class="btn btn-primary" href="https://github.com/kingscodesforyou/zeru-download/releases" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-              GitHub Releases
+            <a class="btn btn-primary" data-download-btn="primary" data-url-windows="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-Setup-win-x64.exe" data-url-macos-arm64="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-macos-arm64.dmg" data-url-macos-x64="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-macos-x64.dmg" data-url-linux="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-linux-x64.AppImage" href="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-Setup-win-x64.exe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              下载
             </a>
           </div>
           <p class="dl-note">已安装用户可通过应用内自动更新升级（Ed25519 签名校验）。<br>发布物同时包含 <code>zeru-cli</code>、<code>zeru-mcp</code>、<code>zeru-cloud</code> 工具归档，供 AI 接入与自建云端使用。</p>
@@ -556,17 +556,41 @@
         <h2>常见问题</h2>
       </div>
       <div class="faq-list">
+        <details class="faq-item reveal">
+          <summary><span class="qmark">Q</span>泽录和 Notion 这类在线协作工具比，功能是不是少一些？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">它们是很棒的团队协作与知识库工具；泽录做的不是同一件事。泽录是一个装在你自己电脑上的个人便签和 Agent 工作台：本地优先、核心功能永久免费、买断一次终身可用，还能通过 MCP / CLI 让 AI 安全地帮你打理。如果你要的是多人协作、在线文档和企业后台，那些工具更适合你；如果你想要的是一个安静、可靠、完全归你的思考角落，泽录正合适。</p>
+        </details>
         <details class="faq-item reveal d1">
-          <summary><span class="qmark">Q</span>我的数据存在哪里？会被上传吗？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">全部数据保存在你自己的电脑上，以原子写入的开放格式存储；核心桌面便签功能无需注册登录、零网络依赖，仅在你主动开启同步或登录泽录账号时才按需连接服务。</p>
+          <summary><span class="qmark">Q</span>我的数据存在哪里？会不会被上传？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">全部数据保存在你自己的电脑上，以原子写入的开放格式存储；核心桌面便签功能无需注册登录、零网络依赖，仅在你主动开启同步或登录泽录账号时才按需连接服务，绝无静默上传。</p>
         </details>
         <details class="faq-item reveal d1">
           <summary><span class="qmark">Q</span>AI 能看到我的私密便签吗？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
           <p class="faq-body">不能。私密便签及其子树对 AI 永不可见，不进入搜索索引；私密库采用零知识加密（主密码不出本机），锁定态下任何人、任何 AI 都读不到。</p>
         </details>
         <details class="faq-item reveal d2">
-          <summary><span class="qmark">Q</span>泽录积分怎么用？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">邮箱提醒渠道每次投递消耗 0.5 泽录积分。云同步订阅每月赠送 20 积分，另支持按需购买积分包（$0.05/积分，最低 100 积分 / $5 起购，无订阅折扣）。</p>
+          <summary><span class="qmark">Q</span>AI 会不会改坏我的便签？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">不会。AI 操作有三档权限（Read / Write / Full），批量操作先预览再执行，Full 档逐次二次确认；所有操作记入防篡改的审计日志，支持一键撤销，乐观锁保证并发修改不会互相覆盖。</p>
+        </details>
+        <details class="faq-item reveal d3">
+          <summary><span class="qmark">Q</span>免费版能用内置 AI 助手吗？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">可以，但只有本地模式：以离线规则完成摘要、提取待办、推荐已有标签、查重与检索定位，不调用大模型、无需 API Key，数据不出本机。语义问答、深度润色、智能分类与批量整理需要 Zeru Pro（买断授权永久有效，或云同步订阅期内可用）。只有接入在线大模型时才需要自行配置第三方 API Key，本产品不提供大模型服务与调用额度。</p>
+        </details>
+        <details class="faq-item reveal d3">
+          <summary><span class="qmark">Q</span>多台设备之间怎么同步？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">可选用 5 种免费自建/本地同步通道（本地文件夹、局域网直连 TLS 配对、WebDAV、S3、或自部署 zeru-cloud），也可按需开通官方托管「泽录云同步订阅」。私密便签始终在本地零知识加密；冲突自动生成副本，绝不静默覆盖。</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary><span class="qmark">Q</span>支持哪些操作系统？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">Windows 10/11 获得完整支持（桌面嵌入态、老板键等全部能力）；macOS（Apple Silicon / Intel）与 Linux x64 提供核心功能。移动端与 Web 端在路线图中。</p>
+        </details>
+        <details class="faq-item reveal d1">
+          <summary><span class="qmark">Q</span>换电脑或卸载后，数据会丢吗？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">不会。支持自动备份、升级前强制备份与历史快照回滚；随时可全量导出为 JSON / Markdown / TXT，在新电脑上一键导入，数据永远是可迁移的开放格式。</p>
+        </details>
+        <details class="faq-item reveal d2">
+          <summary><span class="qmark">Q</span>提醒渠道和泽录积分怎么用？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">泽录提供端外邮箱提醒渠道（每次投递消耗 0.5 泽录积分）。云同步订阅每月赠送 20 积分，另支持按需购买积分包（$0.05/积分，最低 100 积分 / $5 起购，无订阅折扣）。私密便签受零知识保护，不会触发端外提醒。</p>
         </details>
       </div>
     </div>
