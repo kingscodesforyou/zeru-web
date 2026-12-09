@@ -59,6 +59,8 @@ test('dist-cn contains expected routes, metadata, and synced Zeru_web/app', () =
     /data-download-btn="backup"[^>]*href="https:\/\/github\.com\/kingscodesforyou\/zeru-download\/releases\/latest\/download\/Zeru-CN-Setup-win-x64\.exe"/,
   );
   assert.match(rootHtml, /备用通道/);
+  assert.match(rootHtml, /assets\/js\/main\.js\?v=[a-f0-9]{8}/);
+  assert.match(rootHtml, /assets\/css\/style\.css\?v=[a-f0-9]{8}/);
 
   const enHtml = fs.readFileSync(path.join(DIST_CN, 'en', 'index.html'), 'utf8');
   assert.match(enHtml, /<link rel="canonical" href="https:\/\/zeru\.zhuriver\.com\/en\/">/);

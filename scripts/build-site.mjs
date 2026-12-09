@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,6 +56,36 @@ function copyDir(src, dest) {
       fs.copyFileSync(srcPath, destPath);
     }
   }
+}
+
+function computeFileHash(filePath) {
+  const buf = fs.readFileSync(filePath);
+  return crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
+}
+
+function getAssetHashes() {
+  return {
+    mainJs: computeFileHash(path.join(ROOT_DIR, 'assets', 'js', 'main.js')),
+    styleCss: computeFileHash(path.join(ROOT_DIR, 'assets', 'css', 'style.css')),
+    docsCss: computeFileHash(path.join(ROOT_DIR, 'docs', 'docs.css')),
+  };
+}
+
+function injectAssetVersions(html, assetHashes) {
+  let out = html;
+  out = out.replace(
+    /(\bsrc="(?:\.\.\/)*assets\/js\/main\.js)(?:\?v=[^"]*)?"/gi,
+    `$1?v=${assetHashes.mainJs}"`,
+  );
+  out = out.replace(
+    /(\bhref="(?:\.\.\/)*assets\/css\/style\.css)(?:\?v=[^"]*)?"/gi,
+    `$1?v=${assetHashes.styleCss}"`,
+  );
+  out = out.replace(
+    /(\bhref="docs\.css)(?:\?v=[^"]*)?"/gi,
+    `$1?v=${assetHashes.docsCss}"`,
+  );
+  return out;
 }
 
 function rewriteHeadMetadata(html, options) {
@@ -115,6 +146,10 @@ function rewriteHeadMetadata(html, options) {
     .filter(Boolean)
     .join('\n');
   out = out.replace('</head>', `${siteMeta}\n</head>`);
+
+  if (options.assetHashes) {
+    out = injectAssetVersions(out, options.assetHashes);
+  }
 
   return out;
 }
@@ -217,7 +252,7 @@ function buildPortal(siteConfig, cnDomain, globalDomain, outDirRelative) {
   }
 }
 
-function buildCnSite(cnConfig, globalConfig) {
+function buildCnSite(cnConfig, globalConfig, assetHashes) {
   const distCn = path.join(ROOT_DIR, 'dist-cn');
   const cnDomain = normalizeDomain(cnConfig.domain);
   const globalDomain = normalizeDomain(globalConfig.domain);
@@ -239,6 +274,7 @@ function buildCnSite(cnConfig, globalConfig) {
       edition: 'cn',
       cnUrl: cnDomain,
       globalUrl: globalDomain,
+      assetHashes,
     },
   );
   fs.writeFileSync(path.join(distCn, 'index.html'), cnRootHtml, 'utf8');
@@ -258,6 +294,7 @@ function buildCnSite(cnConfig, globalConfig) {
       edition: 'cn',
       cnUrl: cnDomain,
       globalUrl: globalDomain,
+      assetHashes,
     },
   );
   fs.writeFileSync(path.join(distCn, 'en', 'index.html'), cnEnHtml, 'utf8');
@@ -281,6 +318,7 @@ function buildCnSite(cnConfig, globalConfig) {
       edition: 'cn',
       cnUrl: cnDomain,
       globalUrl: globalDomain,
+      assetHashes,
     },
   );
   fs.writeFileSync(path.join(distCn, 'docs', 'index.html'), cnDocsHtml, 'utf8');
@@ -293,7 +331,7 @@ function buildCnSite(cnConfig, globalConfig) {
   console.log('[build-site] Synced Zeru_web/app/ with dist-cn/app/');
 }
 
-function buildGlobalSite(cnConfig, globalConfig) {
+function buildGlobalSite(cnConfig, globalConfig, assetHashes) {
   const distGlobal = path.join(ROOT_DIR, 'dist-global');
   const cnDomain = normalizeDomain(cnConfig.domain);
   const globalDomain = normalizeDomain(globalConfig.domain);
@@ -305,6 +343,7 @@ function buildGlobalSite(cnConfig, globalConfig) {
     edition: 'global',
     globalUrl: globalDomain,
     ogImage: `${globalDomain}/assets/img/zeru-og.png`,
+    assetHashes,
   };
 
   // / (English default)
@@ -419,11 +458,13 @@ function main() {
   }
   cnConfig.domain = normalizeDomain(cnConfig.domain);
 
+  const assetHashes = getAssetHashes();
+
   if (site === 'cn' || site === 'all') {
-    buildCnSite(cnConfig, globalConfig);
+    buildCnSite(cnConfig, globalConfig, assetHashes);
   }
   if (site === 'global' || site === 'all') {
-    buildGlobalSite(cnConfig, globalConfig);
+    buildGlobalSite(cnConfig, globalConfig, assetHashes);
   }
 
   console.log(`[build-site] Done (${site}).`);
