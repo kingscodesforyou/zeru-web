@@ -133,9 +133,7 @@ export function PricingPage() {
         setAccount(meRes.value.account);
         setIsAdmin(Boolean(meRes.value.is_admin));
         const sub = meRes.value.subscription;
-        activeSub = Boolean(
-          sub && sub.status === 'active' && !sub.is_trial && sub.plan_code !== 'cloud_trial',
-        );
+        activeSub = Boolean(sub && sub.status === 'active');
         setHasSubscription(Boolean(sub));
         setProTrialEligible(meRes.value.trial_summary?.pro_eligible !== false);
         setSubTrialEligible(meRes.value.trial_summary?.subscription_eligible !== false);

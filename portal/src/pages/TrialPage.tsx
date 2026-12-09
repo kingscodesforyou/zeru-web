@@ -553,18 +553,6 @@ export function TrialPage() {
             </ul>
           </div>
 
-          <div>
-            <strong style={{ fontSize: 13.5 }}>{t.trial.subscription.excludedTitle}</strong>
-            <ul className="trial-benefits trial-benefits-muted">
-              {t.trial.subscription.excluded.map((item) => (
-                <li key={item}>
-                  <span className="dot-cross">—</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           <p className="field-hint">{t.trial.subscription.expiryNote}</p>
           {activeDeviceTicket && <p className="field-hint">{t.trial.subscription.deviceTicketNote}</p>}
 

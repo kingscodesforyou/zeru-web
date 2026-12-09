@@ -226,7 +226,7 @@ describe('Trial flow (/app/trial)', () => {
       ).toBeInTheDocument();
     });
 
-    expect(screen.getByText(zh.trial.subscription.excluded[0])).toBeInTheDocument();
+    expect(screen.getByText(zh.trial.subscription.benefits[2])).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: zh.trial.subscription.claimCta }));
 
     await waitFor(() => {

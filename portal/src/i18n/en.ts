@@ -586,8 +586,8 @@ export const en: ZhDictionary = {
       'Your desktop app will finish signing in within a few seconds. You may safely close this tab.',
     trialIntentTitle: 'Start a free 30-day Cloud trial',
     trialIntentHint: BUILD_IS_GLOBAL
-      ? 'Approving activates a 30-day Cloud Subscription Trial for this Zeru Account and grants the cloud sync credential to this desktop device. The trial excludes monthly bonus credits and drops to read-only freeze when it ends.'
-      : 'Approving activates a 30-day Cloud Subscription Trial for this Zeru Account and grants the cloud sync credential to this desktop device. The trial excludes monthly bonus credits and credit-pack discounts, and drops to read-only freeze when it ends.',
+      ? 'Approving activates a 30-day Cloud Subscription Trial for this Zeru Account and grants the cloud sync credential to this desktop device. The trial includes 20 bonus Zeru Credits for the month and drops to read-only freeze when it ends.'
+      : 'Approving activates a 30-day Cloud Subscription Trial for this Zeru Account and grants the cloud sync credential to this desktop device. The trial includes 20 bonus Zeru Credits and 10% off credit packs, and drops to read-only freeze when it ends.',
     trialIntentApproveCta: 'Start 30-day Cloud trial & authorize device',
     trialIntentApproving: 'Activating trial and approving...',
     trialIneligibleNotice:
@@ -655,15 +655,19 @@ export const en: ZhDictionary = {
       title: 'Cloud Subscription Trial (30 days)',
       desc: 'Activate with one click once signed in; the desktop app picks up managed cloud sync automatically when you sign in with the same account.',
       benefitsTitle: 'Included during the trial',
-      benefits: [
-        'Managed cloud sync: 5 GB storage, 10 devices, 10 MB per attachment',
-        'Full Pro AI suite (bring your own third-party LLM API key)',
-        'Sync across multiple devices of your own account',
-      ],
-      excludedTitle: 'Not included',
-      excluded: BUILD_IS_GLOBAL
-        ? ['20 bonus Zeru Credits per month']
-        : ['20 bonus Zeru Credits per month', '10% discount on credit packs'],
+      benefits: BUILD_IS_GLOBAL
+        ? [
+            'Managed cloud sync: 5 GB storage, 10 devices, 10 MB per attachment',
+            'Full Pro AI suite (bring your own third-party LLM API key)',
+            '20 bonus Zeru Credits per month for email reminders',
+            'Sync across multiple devices of your own account',
+          ]
+        : [
+            'Managed cloud sync: 5 GB storage, 10 devices, 10 MB per attachment',
+            'Full Pro AI suite (bring your own third-party LLM API key)',
+            '20 bonus Zeru Credits per month & 10% off credit packs',
+            'Sync across multiple devices of your own account',
+          ],
       expiryNote:
         'No grace period: the subscription drops straight to read-only freeze, cloud data is retained for at least 90 days, and renewing restores read-write immediately.',
       loginRequiredTitle: 'Sign in to claim the free trial',
