@@ -40,8 +40,12 @@ function ensureDir(dirPath) {
 }
 
 function cleanDir(dirPath) {
-  fs.rmSync(dirPath, { recursive: true, force: true });
-  fs.mkdirSync(dirPath, { recursive: true });
+  // Keep the directory itself: on Windows an editor or watcher may hold a handle
+  // on the folder, which makes rmSync(dir) fail with EPERM even when it is empty.
+  ensureDir(dirPath);
+  for (const entry of fs.readdirSync(dirPath)) {
+    fs.rmSync(path.join(dirPath, entry), { recursive: true, force: true });
+  }
 }
 
 function copyDir(src, dest) {
@@ -252,6 +256,34 @@ function buildPortal(siteConfig, cnDomain, globalDomain, outDirRelative) {
   }
 }
 
+function buildDemo(siteConfig, outDirRelative) {
+  const demoDir = path.join(ROOT_DIR, 'demo-app');
+  const env = {
+    ...process.env,
+    VITE_SITE_EDITION: siteConfig.edition,
+    VITE_DEFAULT_LOCALE: siteConfig.defaultLocale,
+    VITE_OUT_DIR: outDirRelative,
+  };
+
+  console.log(`[build-site] Building live demo (${siteConfig.edition}) -> ${outDirRelative}`);
+  const result =
+    process.platform === 'win32'
+      ? spawnSync('cmd.exe', ['/d', '/s', '/c', 'pnpm', '--dir', demoDir, 'build'], {
+          cwd: ROOT_DIR,
+          env,
+          stdio: 'inherit',
+        })
+      : spawnSync('pnpm', ['--dir', demoDir, 'build'], {
+          cwd: ROOT_DIR,
+          env,
+          stdio: 'inherit',
+        });
+
+  if (result.status !== 0) {
+    throw new Error(`Live demo build failed for site "${siteConfig.edition}" (exit ${result.status})`);
+  }
+}
+
 function buildCnSite(cnConfig, globalConfig, assetHashes) {
   const distCn = path.join(ROOT_DIR, 'dist-cn');
   const cnDomain = normalizeDomain(cnConfig.domain);
@@ -329,6 +361,13 @@ function buildCnSite(cnConfig, globalConfig, assetHashes) {
   cleanDir(rootAppDir);
   copyDir(path.join(distCn, 'app'), rootAppDir);
   console.log('[build-site] Synced Zeru_web/app/ with dist-cn/app/');
+
+  // /demo/ -> dist-cn/demo/ and sync Zeru_web/demo/
+  buildDemo(cnConfig, '../dist-cn/demo');
+  const rootDemoDir = path.join(ROOT_DIR, 'demo');
+  cleanDir(rootDemoDir);
+  copyDir(path.join(distCn, 'demo'), rootDemoDir);
+  console.log('[build-site] Synced Zeru_web/demo/ with dist-cn/demo/');
 }
 
 function buildGlobalSite(cnConfig, globalConfig, assetHashes) {
@@ -442,6 +481,9 @@ function buildGlobalSite(cnConfig, globalConfig, assetHashes) {
 
   // /app/ -> dist-global/app/
   buildPortal(globalConfig, cnDomain, globalDomain, '../dist-global/app');
+
+  // /demo/ -> dist-global/demo/
+  buildDemo(globalConfig, '../dist-global/demo');
 }
 
 function main() {

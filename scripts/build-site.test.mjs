@@ -35,6 +35,8 @@ test('dist-cn contains expected routes, metadata, and synced Zeru_web/app', () =
     'docs/index.html',
     'docs/docs.css',
     'app/index.html',
+    'demo/index.html',
+    'demo/zeru-icon.svg',
     'assets/css/style.css',
     'assets/js/main.js',
   ];
@@ -79,6 +81,14 @@ test('dist-cn contains expected routes, metadata, and synced Zeru_web/app', () =
   const rootAppHtml = fs.readFileSync(path.join(ROOT_DIR, 'app', 'index.html'), 'utf8');
   assert.equal(distCnAppHtml, rootAppHtml, 'Zeru_web/app/index.html must match dist-cn/app/index.html');
   assert.match(distCnAppHtml, /<meta name="zeru-site-edition" content="cn" \/>/);
+
+  const cnDemoHtml = fs.readFileSync(path.join(DIST_CN, 'demo', 'index.html'), 'utf8');
+  const rootDemoHtml = fs.readFileSync(path.join(ROOT_DIR, 'demo', 'index.html'), 'utf8');
+  assert.equal(cnDemoHtml, rootDemoHtml, 'Zeru_web/demo/index.html must match dist-cn/demo/index.html');
+  assert.match(cnDemoHtml, /<html lang="zh-CN">/);
+  assert.match(cnDemoHtml, /<meta name="zeru-site-edition" content="cn" \/>/);
+  assert.match(cnDemoHtml, /<title>在线体验 — 泽录 Zeru<\/title>/);
+  assert.match(cnDemoHtml, /<base href="\/demo\/" \/>/);
 });
 
 test('dist-global contains expected routes, hreflang, USD pricing, and legal pages', () => {
@@ -93,6 +103,8 @@ test('dist-global contains expected routes, hreflang, USD pricing, and legal pag
     'terms/index.html',
     'refund/index.html',
     'app/index.html',
+    'demo/index.html',
+    'demo/zeru-icon.svg',
     'assets/css/style.css',
     'assets/js/main.js',
   ];
@@ -139,6 +151,13 @@ test('dist-global contains expected routes, hreflang, USD pricing, and legal pag
   assert.match(portalHtml, /<html lang="en">/);
   assert.match(portalHtml, /<meta name="zeru-site-edition" content="global" \/>/);
   assert.doesNotMatch(portalHtml, /泽录/);
+
+  const globalDemoHtml = fs.readFileSync(path.join(DIST_GLOBAL, 'demo', 'index.html'), 'utf8');
+  assert.match(globalDemoHtml, /<html lang="en">/);
+  assert.match(globalDemoHtml, /<meta name="zeru-site-edition" content="global" \/>/);
+  assert.match(globalDemoHtml, /<title>Live Demo — Zeru<\/title>/);
+  assert.doesNotMatch(globalDemoHtml, /泽录/);
+  assert.match(globalDemoHtml, /<base href="\/demo\/" \/>/);
 });
 
 test('dist-global passes strict zero-leak assertions across all HTML and bundle files', () => {
@@ -161,6 +180,23 @@ test('dist-global passes strict zero-leak assertions across all HTML and bundle 
   const allFiles = walkFiles(DIST_GLOBAL).filter(isTextAsset);
   assert.ok(allFiles.length > 0, 'Expected text assets in dist-global');
 
+  // The standalone demo ships both language packs, but no single-site or production data.
+  const demoAssets = fs.readdirSync(path.join(DIST_GLOBAL, 'demo', 'assets'));
+  const demoJsFiles = demoAssets.filter((file) => file.endsWith('.js'));
+  const demoCss = demoAssets.find((file) => file.endsWith('.css'));
+  assert.ok(demoJsFiles.length > 0, 'Expected a demo JS bundle');
+  assert.ok(demoCss, 'Expected a demo CSS bundle');
+  const demoSources = [
+    fs.readFileSync(path.join(DIST_GLOBAL, 'demo', 'index.html'), 'utf8'),
+    ...demoJsFiles.map((file) => fs.readFileSync(path.join(DIST_GLOBAL, 'demo', 'assets', file), 'utf8')),
+    fs.readFileSync(path.join(DIST_GLOBAL, 'demo', 'assets', demoCss), 'utf8'),
+  ].join('\n');
+  assert.match(demoSources, /周五 · 需求评审/);
+  assert.match(demoSources, /Friday · Design review/);
+  assert.doesNotMatch(demoSources, /https?:\/\/(?:[^"\s]*\.)?(?:zhuriver\.com|zeru\.cc|gitee\.com|github\.com)/i);
+  assert.doesNotMatch(demoSources, /\/api\/v1|\/cloud\//i);
+  assert.doesNotMatch(demoSources, /\/checkout|stripe|alipay|wechatpay|secret[_-]?key/i);
+
   for (const filePath of allFiles) {
     const rel = path.relative(DIST_GLOBAL, filePath);
     const content = fs.readFileSync(filePath, 'utf8');
@@ -182,6 +218,7 @@ test('dist-global passes strict zero-leak assertions across all HTML and bundle 
     'terms/index.html',
     'refund/index.html',
     'app/index.html',
+    'demo/index.html',
   ];
   for (const rel of englishHtmlFiles) {
     const content = fs.readFileSync(path.join(DIST_GLOBAL, rel), 'utf8');
