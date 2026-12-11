@@ -9,6 +9,7 @@
   "showIcp": true,
   "smsEnabled": true,
   "wechatEnabled": true,
+  "emailLoginEnabled": true,
   "currency": "CNY",
   "minCredits": 10,
   "githubReleasesUrl": "https://github.com/kingscodesforyou/zeru-download/releases"

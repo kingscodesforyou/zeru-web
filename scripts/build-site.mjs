@@ -233,6 +233,7 @@ function buildPortal(siteConfig, cnDomain, globalDomain, outDirRelative) {
     VITE_CURRENCY: siteConfig.currency,
     VITE_SMS_ENABLED: String(siteConfig.smsEnabled),
     VITE_WECHAT_ENABLED: String(siteConfig.wechatEnabled),
+    VITE_EMAIL_LOGIN_ENABLED: String(siteConfig.emailLoginEnabled ?? siteConfig.edition === 'cn'),
     VITE_MIN_CREDITS: String(siteConfig.minCredits),
     VITE_OUT_DIR: outDirRelative,
   };
