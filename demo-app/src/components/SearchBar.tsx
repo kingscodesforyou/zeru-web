@@ -21,8 +21,8 @@ export function SearchBar({ value, parsed, privateBlocked, onChange }: SearchBar
   };
 
   const sample = locale === 'en'
-    ? { tag: 'Work/Meetings', path: 'Projects', phrase: 'design review', exclude: 'draft' }
-    : { tag: '工作/会议', path: '项目', phrase: '需求评审', exclude: '草稿' };
+    ? { tag: 'Work/Meetings', path: 'Website', phrase: 'design review', exclude: 'draft' }
+    : { tag: '工作/会议', path: '官网', phrase: '需求评审', exclude: '草稿' };
 
   const helpItems: { syntax: string; text: string }[] = [
     { syntax: `tag:${sample.tag}`, text: t('search.helpTag') },

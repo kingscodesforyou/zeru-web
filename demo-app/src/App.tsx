@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { AiPanel } from './components/AiPanel';
 import { CalendarView } from './components/CalendarView';
+import { NoteContextMenu, TagContextMenu } from './components/ContextMenu';
 import { Icon, type IconName } from './components/Icon';
 import { NoteEditor } from './components/NoteEditor';
 import { NoteList } from './components/NoteList';
-import { NoteTree } from './components/NoteTree';
+import { PrivacyUnlockModal } from './components/PrivacyUnlockModal';
 import { SearchBar } from './components/SearchBar';
 import { Sidebar } from './components/Sidebar';
 import { TimelineView } from './components/TimelineView';
@@ -29,13 +30,36 @@ const EMPTY_SEARCH: ParsedSearch = {
   highlightTerms: [],
 };
 
-const DEFAULT_EXPANDED = ['work', 'work-projects', 'reading', 'ideas', 'life'];
+const DEFAULT_EXPANDED = ['work', 'work-website', 'reading', 'ideas', 'life'];
 
 const LAYOUTS: { id: DemoLayout; icon: IconName }[] = [
   { id: 'split', icon: 'split' },
   { id: 'timeline', icon: 'timeline' },
   { id: 'calendar', icon: 'calendar' },
 ];
+
+interface AiHighlights {
+  noteIds: Set<string>;
+  tags: Set<string>;
+  archived: boolean;
+}
+
+const EMPTY_HIGHLIGHTS: AiHighlights = {
+  noteIds: new Set(),
+  tags: new Set(),
+  archived: false,
+};
+
+function expandTagAncestors(tags: string[]): Set<string> {
+  const result = new Set<string>();
+  for (const tag of tags) {
+    const parts = tag.split('/');
+    for (let i = 1; i <= parts.length; i += 1) {
+      result.add(parts.slice(0, i).join('/'));
+    }
+  }
+  return result;
+}
 
 export function App() {
   const { locale, setLocale, t } = useI18n();
@@ -46,18 +70,44 @@ export function App() {
   const [searchInput, setSearchInput] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>('meeting');
   const [privateUnlocked, setPrivateUnlocked] = useState(false);
+  const [unlockModalOpen, setUnlockModalOpen] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(DEFAULT_EXPANDED));
+  const [expandedTags, setExpandedTags] = useState<Set<string>>(() => new Set());
+  const [listSort, setListSort] = useState<'updated' | 'created'>('updated');
+  const [noteMenu, setNoteMenu] = useState<{ x: number; y: number; note: DemoNote } | null>(null);
+  const [tagMenu, setTagMenu] = useState<{ x: number; y: number; tag: string } | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiHistory, setAiHistory] = useState<AiHistoryEntry[]>([]);
+  const [aiHighlights, setAiHighlights] = useState<AiHighlights>(EMPTY_HIGHLIGHTS);
   const [toast, setToast] = useState<string | null>(null);
   const [monthAnchor, setMonthAnchor] = useState(() => new Date());
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 2400);
+    const timer = window.setTimeout(() => setToast(null), 2800);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  const notifyDesktopOnly = () => {
+    setToast(t('demo.limitedNotice'));
+  };
+
+  useEffect(
+    () => () => {
+      if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    },
+    [],
+  );
+
+  const flashHighlights = (next: AiHighlights) => {
+    setAiHighlights(next);
+    if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => {
+      setAiHighlights(EMPTY_HIGHLIGHTS);
+    }, 2800);
+  };
 
   const parsed = useMemo(
     () => (searchInput.trim() ? parseSearch(searchInput, locale) : null),
@@ -65,40 +115,47 @@ export function App() {
   );
   const searching = Boolean(parsed);
 
-  const { notes: listNotes, privateBlocked } = useMemo(
+  const { notes: rawListNotes, privateBlocked } = useMemo(
     () =>
       runSearch(notes, parsed ?? EMPTY_SEARCH, {
         privateUnlocked,
+        includeLockedPrivate: !searching && !activeTag,
         view,
         tag: activeTag ?? undefined,
       }),
-    [notes, parsed, privateUnlocked, view, activeTag],
+    [notes, parsed, privateUnlocked, searching, activeTag, view],
   );
 
+  const listNotes = useMemo(() => {
+    if (parsed?.filters.sort || listSort === 'updated') return rawListNotes;
+    return [...rawListNotes].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }, [rawListNotes, parsed, listSort]);
+
   const counts = useMemo(() => {
-    const visible = notes.filter((note) => privateUnlocked || !note.isPrivate);
     return {
-      all: visible.filter((note) => note.status === 'active').length,
-      favorites: visible.filter((note) => note.status === 'active' && note.favorite).length,
+      all: notes.filter((note) => note.status === 'active').length,
+      favorites: notes.filter((note) => note.status === 'active' && note.favorite).length,
       archived: notes.filter((note) => note.status === 'archived').length,
       private: notes.filter((note) => note.status === 'active' && note.isPrivate).length,
+      trashed: notes.filter((note) => note.status === 'trashed').length,
+      total: notes.length,
     };
-  }, [notes, privateUnlocked]);
+  }, [notes]);
 
-  const visibleNotes = useMemo(
+  const unlockedNotes = useMemo(
     () => notes.filter((note) => privateUnlocked || !note.isPrivate),
     [notes, privateUnlocked],
   );
 
   const tagTree = useMemo(
-    () => buildTagTree(visibleNotes.filter((note) => note.status === 'active')),
-    [visibleNotes],
+    () => buildTagTree(unlockedNotes.filter((note) => note.status === 'active')),
+    [unlockedNotes],
   );
 
-  const allTags = useMemo(() => collectTagPaths(visibleNotes), [visibleNotes]);
+  const allTags = useMemo(() => collectTagPaths(unlockedNotes), [unlockedNotes]);
 
   const treeNotes = useMemo(() => {
-    const base = visibleNotes.filter((note) => {
+    const base = notes.filter((note) => {
       if (view === 'archived') return note.status === 'archived';
       if (view === 'private') return note.status === 'active' && note.isPrivate;
       if (view === 'favorites') return note.status === 'active' && note.favorite;
@@ -116,8 +173,8 @@ export function App() {
         guard += 1;
       }
     }
-    return visibleNotes.filter((note) => ids.has(note.id));
-  }, [visibleNotes, view, notes]);
+    return notes.filter((note) => ids.has(note.id) && note.status !== 'trashed');
+  }, [notes, view]);
 
   useEffect(() => {
     if (!listNotes.length) {
@@ -133,9 +190,9 @@ export function App() {
   const selectedPath = selectedId ? getNotePath(notes, selectedId) : [];
   const selectedLocked = Boolean(selectedNote?.isPrivate && !privateUnlocked);
 
-  const expandAncestors = (id: string) => {
+  const expandAncestors = (id: string, sourceNotes = notes) => {
     const ids = new Set(expanded);
-    const byId = new Map(notes.map((note) => [note.id, note]));
+    const byId = new Map(sourceNotes.map((note) => [note.id, note]));
     let parent = byId.get(id)?.parentId ?? null;
     let guard = 0;
     while (parent && guard < 20) {
@@ -147,6 +204,16 @@ export function App() {
   };
 
   const selectNote = (id: string) => {
+    const target = notes.find((note) => note.id === id);
+    if (target && !listNotes.some((note) => note.id === id)) {
+      if (target.status === 'archived') {
+        setView('archived');
+      } else {
+        setView('all');
+      }
+      setActiveTag(null);
+      setSearchInput('');
+    }
     setSelectedId(id);
     expandAncestors(id);
   };
@@ -156,6 +223,15 @@ export function App() {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
       else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleTagExpanded = (path: string) => {
+    setExpandedTags((current) => {
+      const next = new Set(current);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
       return next;
     });
   };
@@ -182,18 +258,22 @@ export function App() {
       createdAt: now,
       updatedAt: now,
     };
-    setNotes((current) => [note, ...current]);
+    const nextNotes = [note, ...notes];
+    setNotes(nextNotes);
     setView('all');
     setActiveTag(null);
     setSearchInput('');
     setSelectedId(note.id);
-    if (parentId) expandAncestors(note.id);
+    if (parentId) expandAncestors(note.id, nextNotes);
     setToast(t('toast.created'));
   };
 
   const togglePrivate = (note: DemoNote) => {
-    updateNote(note.id, { isPrivate: !note.isPrivate });
-    if (!note.isPrivate) setToast(t('privacy.hidden', { count: 1 }));
+    const nextPrivate = !note.isPrivate;
+    updateNote(note.id, { isPrivate: nextPrivate });
+    if (nextPrivate && !privateUnlocked) {
+      setToast(t('privacy.toastLocked'));
+    }
   };
 
   const toggleArchive = (note: DemoNote) => {
@@ -221,9 +301,12 @@ export function App() {
     setActiveTag(null);
     setSearchInput('');
     setPrivateUnlocked(false);
+    setUnlockModalOpen(false);
     setAiHistory([]);
+    setAiHighlights(EMPTY_HIGHLIGHTS);
     setSelectedDay(null);
     setExpanded(new Set(DEFAULT_EXPANDED));
+    setExpandedTags(new Set());
   };
 
   const resetDemo = () => {
@@ -234,47 +317,105 @@ export function App() {
     setActiveTag(null);
     setSearchInput('');
     setPrivateUnlocked(false);
+    setUnlockModalOpen(false);
+    setAiOpen(false);
     setAiHistory([]);
+    setAiHighlights(EMPTY_HIGHLIGHTS);
     setSelectedDay(null);
     setMonthAnchor(new Date());
     setExpanded(new Set(DEFAULT_EXPANDED));
+    setExpandedTags(new Set());
     setToast(t('toast.reset'));
   };
 
-  const applyPlan = (plan: AiPlan) => {
+  const applyPlan = (plan: AiPlan): string => {
     const { notes: nextNotes, run } = applyAiPlan(notes, plan);
     setNotes(nextNotes);
     setAiHistory((current) => [{ run, undone: false }, ...current]);
+
+    const changedIds = new Set<string>();
+    const changedTags: string[] = [];
+    let archived = false;
+    for (const op of plan.operations) {
+      changedIds.add(op.after.id);
+      if (op.kind === 'archive') archived = true;
+      for (const tag of op.after.tags) {
+        if (!op.before?.tags.includes(tag)) changedTags.push(tag);
+      }
+    }
+    const expandedTagSet = expandTagAncestors(changedTags);
+    if (expandedTagSet.size > 0) {
+      setExpandedTags((current) => {
+        const next = new Set(current);
+        for (const tagPath of expandedTagSet) next.add(tagPath);
+        return next;
+      });
+    }
+    flashHighlights({
+      noteIds: changedIds,
+      tags: expandedTagSet,
+      archived,
+    });
+
     const created = plan.operations.find((operation) => operation.kind === 'create');
     if (created) {
       setSelectedId(created.after.id);
       setView('all');
       setSearchInput('');
       setActiveTag(null);
-      setLayout('split');
-      expandAncestors(created.after.id);
+      expandAncestors(created.after.id, nextNotes);
     }
     setToast(t('ai.applied'));
+    return run.id;
   };
 
   const undoRun = (runId: string) => {
     const entry = aiHistory.find((item) => item.run.id === runId);
     if (!entry || entry.undone) return;
-    setNotes((current) => undoAiRun(current, entry.run));
+    const restoredNotes = undoAiRun(notes, entry.run);
+    setNotes(restoredNotes);
     setAiHistory((current) =>
       current.map((item) => (item.run.id === runId ? { ...item, undone: true } : item)),
     );
+    const affected = new Set(
+      entry.run.affectedIds.filter((id) => restoredNotes.some((n) => n.id === id)),
+    );
+    flashHighlights({ noteIds: affected, tags: new Set(), archived: false });
     setToast(t('ai.undone'));
   };
 
-  const togglePrivateLock = () => {
-    setPrivateUnlocked((current) => !current);
-    if (privateUnlocked) {
-      setSelectedId((current) => {
-        const note = current ? notes.find((item) => item.id === current) : undefined;
-        return note?.isPrivate ? null : current;
-      });
-    }
+  const unlockWithPassword = (password: string): boolean => {
+    if (password.trim() !== t('privacy.demoPassword')) return false;
+    setPrivateUnlocked(true);
+    setUnlockModalOpen(false);
+    setToast(t('privacy.toastUnlocked'));
+    return true;
+  };
+
+  const lockPrivate = () => {
+    setPrivateUnlocked(false);
+    setToast(t('privacy.toastLocked'));
+  };
+
+  const moveToRoot = (note: DemoNote) => {
+    updateNote(note.id, { parentId: null });
+    setToast(t('ctx.moveToRoot'));
+  };
+
+  const openNoteContextMenu = (event: ReactMouseEvent, note: DemoNote) => {
+    setTagMenu(null);
+    setNoteMenu({ x: event.clientX, y: event.clientY, note });
+  };
+
+  const openTagContextMenu = (event: ReactMouseEvent, tag: string) => {
+    setNoteMenu(null);
+    setTagMenu({ x: event.clientX, y: event.clientY, tag });
+  };
+
+  const toggleSmartTodo = () => {
+    setView('all');
+    setActiveTag(null);
+    setSearchInput((current) => (current.trim() === 'is:todo' ? '' : 'is:todo'));
   };
 
   const viewTitle = activeTag
@@ -322,6 +463,10 @@ export function App() {
           }}
         />
 
+        <div className="demo-limit-notice" role="note">
+          <span>{t('demo.limitedNotice')}</span>
+        </div>
+
         <div className="header-actions">
           <button
             type="button"
@@ -356,33 +501,42 @@ export function App() {
         </div>
       </header>
 
-      <main className={`workspace layout-${layout}`}>
+      <main className={`workspace layout-${layout}${aiOpen ? ' ai-open' : ''}`}>
         <Sidebar
           view={view}
           counts={counts}
+          treeNotes={treeNotes}
+          selectedId={selectedId}
+          expanded={expanded}
           tags={tagTree}
           activeTag={activeTag}
+          expandedTags={expandedTags}
           privateUnlocked={privateUnlocked}
           privateCount={counts.private}
+          highlightedIds={aiHighlights.noteIds}
+          highlightedTags={aiHighlights.tags}
+          highlightedArchived={aiHighlights.archived}
+          todoSmartActive={searchInput.trim() === 'is:todo'}
           onViewChange={changeView}
+          onToggleExpanded={toggleExpanded}
+          onToggleTagExpanded={toggleTagExpanded}
+          onSelectNote={selectNote}
+          onAddChildNote={(parentId) => createNote(parentId)}
           onTagChange={(tag) => {
             setActiveTag(tag);
             setSearchInput('');
           }}
-          onTogglePrivate={togglePrivateLock}
+          onSelectSmartTodo={toggleSmartTodo}
+          onNoteContextMenu={openNoteContextMenu}
+          onTagContextMenu={openTagContextMenu}
+          onOpenUnlockModal={() => setUnlockModalOpen(true)}
+          onLockPrivate={lockPrivate}
           onNewNote={() => createNote(null)}
+          onDesktopOnly={notifyDesktopOnly}
         />
 
         {layout === 'split' && (
           <div className="split-stage">
-            <NoteTree
-              notes={treeNotes}
-              selectedId={selectedId}
-              expanded={expanded}
-              onToggle={toggleExpanded}
-              onSelect={selectNote}
-              onAddChild={(parentId) => createNote(parentId)}
-            />
             <NoteList
               notes={listNotes}
               selectedId={selectedId}
@@ -390,14 +544,21 @@ export function App() {
               highlightTerms={parsed?.highlightTerms ?? []}
               searching={searching}
               privateBlocked={privateBlocked}
+              privateUnlocked={privateUnlocked}
+              sortBy={listSort}
+              highlightedIds={aiHighlights.noteIds}
+              onSortChange={setListSort}
               onSelect={selectNote}
-              onUnlockPrivate={togglePrivateLock}
+              onUnlockPrivate={() => setUnlockModalOpen(true)}
+              onNoteContextMenu={openNoteContextMenu}
+              onDesktopOnly={notifyDesktopOnly}
             />
             <EditorSlot
               note={selectedNote}
               locked={selectedLocked}
               path={selectedPath}
               allTags={allTags}
+              highlighted={Boolean(selectedNote && aiHighlights.noteIds.has(selectedNote.id))}
               onPatch={(patch) => selectedNote && updateNote(selectedNote.id, patch)}
               onAddTag={(tag) => selectedNote && updateNote(selectedNote.id, { tags: [...selectedNote.tags, tag] })}
               onRemoveTag={(tag) =>
@@ -405,21 +566,32 @@ export function App() {
               }
               onToggleFavorite={() => selectedNote && updateNote(selectedNote.id, { favorite: !selectedNote.favorite })}
               onTogglePrivate={() => selectedNote && togglePrivate(selectedNote)}
+              onLockPrivate={lockPrivate}
               onToggleArchive={() => selectedNote && toggleArchive(selectedNote)}
               onDelete={() => selectedNote && deleteNote(selectedNote)}
-              onUnlock={togglePrivateLock}
+              onUnlockWithPassword={unlockWithPassword}
+              onDesktopOnly={notifyDesktopOnly}
+              onNotify={setToast}
             />
           </div>
         )}
 
         {layout === 'timeline' && (
           <div className="timeline-stage">
-            <TimelineView notes={listNotes} selectedId={selectedId} onSelect={selectNote} />
+            <TimelineView
+              notes={listNotes}
+              selectedId={selectedId}
+              privateUnlocked={privateUnlocked}
+              highlightedIds={aiHighlights.noteIds}
+              onSelect={selectNote}
+              onNoteContextMenu={openNoteContextMenu}
+            />
             <EditorSlot
               note={selectedNote}
               locked={selectedLocked}
               path={selectedPath}
               allTags={allTags}
+              highlighted={Boolean(selectedNote && aiHighlights.noteIds.has(selectedNote.id))}
               onPatch={(patch) => selectedNote && updateNote(selectedNote.id, patch)}
               onAddTag={(tag) => selectedNote && updateNote(selectedNote.id, { tags: [...selectedNote.tags, tag] })}
               onRemoveTag={(tag) =>
@@ -427,9 +599,12 @@ export function App() {
               }
               onToggleFavorite={() => selectedNote && updateNote(selectedNote.id, { favorite: !selectedNote.favorite })}
               onTogglePrivate={() => selectedNote && togglePrivate(selectedNote)}
+              onLockPrivate={lockPrivate}
               onToggleArchive={() => selectedNote && toggleArchive(selectedNote)}
               onDelete={() => selectedNote && deleteNote(selectedNote)}
-              onUnlock={togglePrivateLock}
+              onUnlockWithPassword={unlockWithPassword}
+              onDesktopOnly={notifyDesktopOnly}
+              onNotify={setToast}
             />
           </div>
         )}
@@ -441,15 +616,18 @@ export function App() {
               monthAnchor={monthAnchor}
               selectedDay={selectedDay}
               selectedId={selectedId}
+              privateUnlocked={privateUnlocked}
               onMonthChange={setMonthAnchor}
               onSelectDay={setSelectedDay}
               onSelectNote={selectNote}
+              onNoteContextMenu={openNoteContextMenu}
             />
             <EditorSlot
               note={selectedNote}
               locked={selectedLocked}
               path={selectedPath}
               allTags={allTags}
+              highlighted={Boolean(selectedNote && aiHighlights.noteIds.has(selectedNote.id))}
               onPatch={(patch) => selectedNote && updateNote(selectedNote.id, patch)}
               onAddTag={(tag) => selectedNote && updateNote(selectedNote.id, { tags: [...selectedNote.tags, tag] })}
               onRemoveTag={(tag) =>
@@ -457,21 +635,81 @@ export function App() {
               }
               onToggleFavorite={() => selectedNote && updateNote(selectedNote.id, { favorite: !selectedNote.favorite })}
               onTogglePrivate={() => selectedNote && togglePrivate(selectedNote)}
+              onLockPrivate={lockPrivate}
               onToggleArchive={() => selectedNote && toggleArchive(selectedNote)}
               onDelete={() => selectedNote && deleteNote(selectedNote)}
-              onUnlock={togglePrivateLock}
+              onUnlockWithPassword={unlockWithPassword}
+              onDesktopOnly={notifyDesktopOnly}
+              onNotify={setToast}
             />
           </div>
         )}
+
+        <AiPanel
+          open={aiOpen}
+          notes={notes}
+          history={aiHistory}
+          onClose={() => setAiOpen(false)}
+          onApply={applyPlan}
+          onUndo={undoRun}
+          onDesktopOnly={notifyDesktopOnly}
+        />
       </main>
 
-      <AiPanel
-        open={aiOpen}
-        notes={notes}
-        history={aiHistory}
-        onClose={() => setAiOpen(false)}
-        onApply={applyPlan}
-        onUndo={undoRun}
+      <footer className="demo-status-bar">
+        <div className="demo-status-left">
+          <span>
+            {t('status.summary', {
+              total: counts.total,
+              active: counts.all,
+              archived: counts.archived,
+              trashed: counts.trashed,
+            })}
+          </span>
+          <span className="demo-status-sep">·</span>
+          <span>{t('status.ready')}</span>
+        </div>
+        <div className="demo-status-right">
+          <button type="button" onClick={notifyDesktopOnly}>{t('status.import')}</button>
+          <button type="button" onClick={notifyDesktopOnly}>{t('status.export')}</button>
+          <button type="button" onClick={notifyDesktopOnly}>{t('status.migrate')}</button>
+          <button type="button" onClick={notifyDesktopOnly}>{t('status.stats')}</button>
+          <button type="button" onClick={notifyDesktopOnly}>{t('status.sync')}</button>
+          <button type="button" onClick={notifyDesktopOnly}>{t('status.settings')}</button>
+        </div>
+      </footer>
+
+      {noteMenu && (
+        <NoteContextMenu
+          x={noteMenu.x}
+          y={noteMenu.y}
+          note={noteMenu.note}
+          privateUnlocked={privateUnlocked}
+          onClose={() => setNoteMenu(null)}
+          onCreateChild={(parentId) => createNote(parentId)}
+          onToggleFavorite={(target) => updateNote(target.id, { favorite: !target.favorite })}
+          onToggleArchive={toggleArchive}
+          onTogglePrivate={togglePrivate}
+          onUnlockPrivate={() => setUnlockModalOpen(true)}
+          onMoveToRoot={moveToRoot}
+          onDelete={deleteNote}
+          onDesktopOnly={notifyDesktopOnly}
+        />
+      )}
+
+      {tagMenu && (
+        <TagContextMenu
+          x={tagMenu.x}
+          y={tagMenu.y}
+          onClose={() => setTagMenu(null)}
+          onDesktopOnly={notifyDesktopOnly}
+        />
+      )}
+
+      <PrivacyUnlockModal
+        open={unlockModalOpen}
+        onUnlock={unlockWithPassword}
+        onClose={() => setUnlockModalOpen(false)}
       />
 
       {toast && (
@@ -480,7 +718,6 @@ export function App() {
           {toast}
         </div>
       )}
-
     </div>
   );
 }
@@ -490,29 +727,45 @@ function EditorSlot({
   locked,
   path,
   allTags,
+  highlighted,
   onPatch,
   onAddTag,
   onRemoveTag,
   onToggleFavorite,
   onTogglePrivate,
+  onLockPrivate,
   onToggleArchive,
   onDelete,
-  onUnlock,
+  onUnlockWithPassword,
+  onDesktopOnly,
+  onNotify,
 }: {
   note: DemoNote | undefined;
   locked: boolean;
   path: string[];
   allTags: string[];
+  highlighted: boolean;
   onPatch: (patch: Partial<DemoNote>) => void;
   onAddTag: (tag: string) => void;
   onRemoveTag: (tag: string) => void;
   onToggleFavorite: () => void;
   onTogglePrivate: () => void;
+  onLockPrivate: () => void;
   onToggleArchive: () => void;
   onDelete: () => void;
-  onUnlock: () => void;
+  onUnlockWithPassword: (password: string) => boolean;
+  onDesktopOnly: () => void;
+  onNotify: (msg: string) => void;
 }) {
   const { t, locale } = useI18n();
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const demoPassword = t('privacy.demoPassword');
+
+  useEffect(() => {
+    setPassword('');
+    setError('');
+  }, [note?.id, locked]);
 
   if (!note) {
     return (
@@ -529,18 +782,86 @@ function EditorSlot({
   }
 
   if (locked) {
+    const parentPath = path.slice(0, -1).join(' / ');
+    const submit = () => {
+      const ok = onUnlockWithPassword(password);
+      if (!ok) {
+        setError(t('privacy.wrongPassword', { password: demoPassword }));
+      }
+    };
+
     return (
-      <div className="editor-pane panel editor-empty">
-        <div className="empty-state">
-          <span className="empty-mark">
-            <Icon name="lock" size={26} />
-          </span>
-          <p className="empty-title">{t('editor.lockedTitle')}</p>
-          <p className="empty-body">{t('editor.lockedBody')}</p>
-          <button type="button" className="btn-soft" onClick={onUnlock}>
-            <Icon name="unlock" size={15} />
-            {t('privacy.unlock')}
-          </button>
+      <div className="editor-pane panel editor-locked-pane">
+        <div className="editor-topbar">
+          <div className="editor-location">
+            <Icon name="lock" size={14} />
+            <span>{parentPath ? t('editor.parent', { path: parentPath }) : t('views.private')}</span>
+            <span className="privacy-pill">
+              <Icon name="lock" size={11} />
+              {t('privacy.locked')}
+            </span>
+          </div>
+        </div>
+
+        <div className="editor-locked-stage">
+          <div className="locked-skeleton" aria-hidden="true">
+            <div className="locked-skeleton-title" />
+            <div className="locked-skeleton-line w85" />
+            <div className="locked-skeleton-line w70" />
+            <div className="locked-skeleton-line w92" />
+            <div className="locked-skeleton-line w60" />
+          </div>
+
+          <div className="preview-locked">
+            <span className="empty-mark locked-mark">
+              <Icon name="lock" size={24} />
+            </span>
+            <p className="empty-title">{note.title || t('editor.lockedTitle')}</p>
+            <p className="empty-body">{t('editor.lockedBody')}</p>
+
+            <div className="demo-pw-hint">
+              <span>{t('privacy.passwordHint', { password: demoPassword })}</span>
+              <button
+                type="button"
+                className="text-btn"
+                onClick={() => {
+                  setPassword(demoPassword);
+                  setError('');
+                }}
+              >
+                {t('privacy.fillPassword')}
+              </button>
+            </div>
+
+            <form
+              className="preview-locked-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                submit();
+              }}
+            >
+              <input
+                type="password"
+                value={password}
+                placeholder={t('privacy.passwordPlaceholder', { password: demoPassword })}
+                aria-label={t('privacy.passwordPlaceholder', { password: demoPassword })}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  if (error) setError('');
+                }}
+              />
+              <button type="submit" className="btn-primary">
+                <Icon name="unlock" size={14} />
+                {t('privacy.unlockBtn')}
+              </button>
+            </form>
+
+            {error && (
+              <p className="privacy-error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -552,13 +873,17 @@ function EditorSlot({
       note={note}
       path={path}
       allTags={allTags}
+      highlighted={highlighted}
       onPatch={onPatch}
       onAddTag={onAddTag}
       onRemoveTag={onRemoveTag}
       onToggleFavorite={onToggleFavorite}
       onTogglePrivate={onTogglePrivate}
+      onLockPrivate={onLockPrivate}
       onToggleArchive={onToggleArchive}
       onDelete={onDelete}
+      onDesktopOnly={onDesktopOnly}
+      onNotify={onNotify}
     />
   );
 }

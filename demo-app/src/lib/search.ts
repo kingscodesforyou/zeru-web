@@ -256,11 +256,12 @@ export function runSearch(
   options: SearchOptions & { view?: DemoView; tag?: string },
 ): SearchResult {
   const view = options.view ?? 'all';
+  const includeLockedPrivate = Boolean(options.includeLockedPrivate);
   const wantsPrivate = parsed.filters.flags.includes('private') || view === 'private';
-  const privateBlocked = wantsPrivate && !options.privateUnlocked;
+  const privateBlocked = wantsPrivate && !options.privateUnlocked && !includeLockedPrivate;
 
   let candidates = notes.filter((note) => matchesScope(note, parsed.filters, view));
-  if (!options.privateUnlocked) {
+  if (!options.privateUnlocked && !includeLockedPrivate) {
     candidates = candidates.filter((note) => !note.isPrivate);
   }
   if (privateBlocked) return { notes: [], privateBlocked };

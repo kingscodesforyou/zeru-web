@@ -10,7 +10,7 @@ export interface DemoNote {
   id: string;
   parentId: string | null;
   title: string;
-  /** Tiptap HTML. Empty for folders. */
+  /** Tiptap HTML. */
   content: string;
   tags: string[];
   favorite: boolean;
@@ -75,6 +75,7 @@ export interface ParsedSearch {
 
 export interface SearchOptions {
   privateUnlocked: boolean;
+  includeLockedPrivate?: boolean;
 }
 
 export interface SearchResult {

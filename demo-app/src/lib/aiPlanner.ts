@@ -85,7 +85,7 @@ function clone(note: DemoNote): DemoNote {
   return { ...note, tags: [...note.tags] };
 }
 
-function findFirstFolder(notes: DemoNote[]): DemoNote | undefined {
+function findFirstParentNote(notes: DemoNote[]): DemoNote | undefined {
   const ids = new Set(notes.map((note) => note.parentId).filter(Boolean));
   return notes.find((note) => !note.parentId && ids.has(note.id) && !note.isPrivate && note.status === 'active');
 }
@@ -146,7 +146,7 @@ export function createAiPlan(
       extractPendingTasks(note.content).map((text) => ({ text, from: note.title })),
     );
     if (pending.length) {
-      const parent = findFirstFolder(notes);
+      const parent = findFirstParentNote(notes);
       const title = isEn(locale)
         ? `AI to-do digest · ${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
         : `AI 待办汇总 · ${now.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })}`;
@@ -215,6 +215,83 @@ export function createAiPlan(
   return {
     prompt,
     summary: summarize(locale, 'suggest', operations.length),
+    operations,
+    skippedPrivate,
+  };
+}
+
+export function createDemoShowcasePlan(
+  notes: DemoNote[],
+  locale: DemoLocale,
+  now = new Date(),
+): AiPlan {
+  const visible = notes.filter((note) => note.status === 'active' && !note.isPrivate);
+  const skippedPrivate = notes.filter((note) => note.isPrivate && note.status === 'active').length;
+  const operations: AiOperation[] = [];
+  const timestamp = now.toISOString();
+
+  // 1. Collect unfinished tasks into a new child note
+  const pending = visible.flatMap((note) =>
+    extractPendingTasks(note.content).map((text) => ({ text, from: note.title })),
+  );
+  if (pending.length) {
+    const parent = findFirstParentNote(notes);
+    const title = isEn(locale)
+      ? `AI to-do digest · ${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+      : `AI 待办汇总 · ${now.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })}`;
+    const create: DemoNote = {
+      id: noteId(),
+      parentId: parent?.id ?? null,
+      title,
+      content: `<p>${
+        isEn(locale)
+          ? 'Collected from your visible notes. Private notes stayed isolated.'
+          : '从当前可见的便签中汇总，未读取任何私密便签。'
+      }</p>${makeTaskList(pending.map((item) => item.text))}`,
+      tags: [isEn(locale) ? 'AI/Digest' : 'AI/汇总'],
+      favorite: false,
+      isPrivate: false,
+      status: 'active',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      aiGenerated: true,
+    };
+    operations.push({ id: opId(), kind: 'create', title: create.title, before: null, after: create });
+  }
+
+  // 2. Add follow-up tag to meeting/review notes
+  const targetTag = isEn(locale) ? 'Work/Follow-up' : '工作/跟进';
+  const meetingTargets = visible.filter((note) => {
+    const haystack = `${note.title}\n${note.tags.join(' ')}`;
+    return /会议|meeting|评审|review/i.test(haystack) && !note.tags.includes(targetTag);
+  });
+  for (const note of meetingTargets) {
+    const before = clone(note);
+    const after = { ...clone(note), tags: [...note.tags, targetTag], updatedAt: timestamp };
+    operations.push({ id: opId(), kind: 'update', title: note.title, before, after });
+  }
+
+  // 3. Archive completed checklists
+  const completedTargets = visible.filter(
+    (note) => countAllTasks(note.content) > 0 && countPendingTasks(note.content) === 0,
+  );
+  for (const note of completedTargets) {
+    const before = clone(note);
+    const after = { ...clone(note), status: 'archived' as const, updatedAt: timestamp };
+    operations.push({ id: opId(), kind: 'archive', title: note.title, before, after });
+  }
+
+  const prompt = isEn(locale)
+    ? 'Collect all unfinished to-dos into a new note, add a "Work/Follow-up" tag to meeting notes, and archive completed checklists.'
+    : '帮我把未完成的待办汇总成一条新便签，给会议便签补上「工作/跟进」标签，顺便归档已完成的检查清单。';
+
+  const summary = isEn(locale)
+    ? `Tidy workspace: ${operations.length} operations`
+    : `整理工作区：共 ${operations.length} 项变更`;
+
+  return {
+    prompt,
+    summary,
     operations,
     skippedPrivate,
   };

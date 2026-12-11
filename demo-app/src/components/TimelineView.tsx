@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type MouseEvent } from 'react';
 import type { DemoNote } from '../types';
 import { useI18n } from '../i18n';
 import { countPendingTasks, htmlToText } from '../lib/noteTree';
@@ -8,11 +8,17 @@ import { Icon } from './Icon';
 export function TimelineView({
   notes,
   selectedId,
+  privateUnlocked,
+  highlightedIds,
   onSelect,
+  onNoteContextMenu,
 }: {
   notes: DemoNote[];
   selectedId: string | null;
+  privateUnlocked: boolean;
+  highlightedIds?: Set<string>;
   onSelect: (id: string) => void;
+  onNoteContextMenu?: (event: MouseEvent, note: DemoNote) => void;
 }) {
   const { t, locale } = useI18n();
 
@@ -67,28 +73,48 @@ export function TimelineView({
                 </div>
                 <div className="timeline-cards">
                   {group.items.map((note) => {
-                    const pending = countPendingTasks(note.content);
-                    const preview = htmlToText(note.content).replace(/\s+/g, ' ').slice(0, 110);
+                    const isLocked = note.isPrivate && !privateUnlocked;
+                    const pending = isLocked ? 0 : countPendingTasks(note.content);
+                    const preview = isLocked
+                      ? ''
+                      : htmlToText(note.content).replace(/\s+/g, ' ').slice(0, 110);
+                    const flashed = highlightedIds?.has(note.id) ?? false;
                     return (
                       <button
                         key={note.id}
                         type="button"
-                        className={`timeline-card${selectedId === note.id ? ' active' : ''}`}
+                        className={`timeline-card${selectedId === note.id ? ' active' : ''}${isLocked ? ' locked-card' : ''}${flashed ? ' ai-flash' : ''}`}
                         onClick={() => onSelect(note.id)}
+                        onContextMenu={(event) => {
+                          if (!onNoteContextMenu) return;
+                          event.preventDefault();
+                          event.stopPropagation();
+                          onNoteContextMenu(event, note);
+                        }}
                       >
                         <span className="timeline-time">
                           {formatTime(note.updatedAt, locale)}
                           {note.favorite && <Icon name="star" size={11} filled />}
-                          {note.isPrivate && <Icon name="lock" size={11} />}
+                          {note.isPrivate && <Icon name={privateUnlocked ? 'unlock' : 'lock'} size={11} />}
                         </span>
                         <span className="timeline-title">{note.title || t('editor.untitled')}</span>
-                        {preview && <span className="timeline-preview">{preview}</span>}
-                        <span className="timeline-tags">
-                          {note.tags.slice(0, 3).map((tag) => (
-                            <span key={tag} className="mini-tag">
-                              #{tag}
+                        {isLocked ? (
+                          <span className="locked-preview-mask compact">
+                            <span className="locked-preview-label">
+                              <Icon name="lock" size={11} />
+                              {t('privacy.contentHidden')}
                             </span>
-                          ))}
+                          </span>
+                        ) : (
+                          preview && <span className="timeline-preview">{preview}</span>
+                        )}
+                        <span className="timeline-tags">
+                          {!isLocked &&
+                            note.tags.slice(0, 3).map((tag) => (
+                              <span key={tag} className="mini-tag">
+                                #{tag}
+                              </span>
+                            ))}
                           {pending > 0 && (
                             <span className="pending-chip">{t('list.pending', { count: pending })}</span>
                           )}

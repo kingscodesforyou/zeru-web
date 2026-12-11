@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type MouseEvent } from 'react';
 import type { DemoNote } from '../types';
 import { useI18n } from '../i18n';
 import { formatDateKey, formatMonthLabel, monthMatrix, toDateKey, weekdayLabels } from '../lib/format';
@@ -10,9 +10,11 @@ interface CalendarViewProps {
   monthAnchor: Date;
   selectedDay: string | null;
   selectedId: string | null;
+  privateUnlocked: boolean;
   onMonthChange: (date: Date) => void;
   onSelectDay: (day: string | null) => void;
   onSelectNote: (id: string) => void;
+  onNoteContextMenu?: (event: MouseEvent, note: DemoNote) => void;
 }
 
 export function CalendarView({
@@ -20,9 +22,11 @@ export function CalendarView({
   monthAnchor,
   selectedDay,
   selectedId,
+  privateUnlocked,
   onMonthChange,
   onSelectDay,
   onSelectNote,
+  onNoteContextMenu,
 }: CalendarViewProps) {
   const { t, locale } = useI18n();
   const year = monthAnchor.getFullYear();
@@ -125,21 +129,37 @@ export function CalendarView({
           ) : (
             <div className="calendar-note-list">
               {dayNotes.map((note) => {
-                const preview = htmlToText(note.content).replace(/\s+/g, ' ').slice(0, 70);
-                const pending = countPendingTasks(note.content);
+                const isLocked = note.isPrivate && !privateUnlocked;
+                const preview = isLocked
+                  ? ''
+                  : htmlToText(note.content).replace(/\s+/g, ' ').slice(0, 70);
+                const pending = isLocked ? 0 : countPendingTasks(note.content);
                 return (
                   <button
                     key={note.id}
                     type="button"
-                    className={`calendar-note${selectedId === note.id ? ' active' : ''}`}
+                    className={`calendar-note${selectedId === note.id ? ' active' : ''}${isLocked ? ' locked-card' : ''}`}
                     onClick={() => onSelectNote(note.id)}
+                    onContextMenu={(event) => {
+                      if (!onNoteContextMenu) return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onNoteContextMenu(event, note);
+                    }}
                   >
                     <span className="calendar-note-title">
                       {note.favorite && <Icon name="star" size={11} filled />}
-                      {note.isPrivate && <Icon name="lock" size={11} />}
+                      {note.isPrivate && <Icon name={privateUnlocked ? 'unlock' : 'lock'} size={11} />}
                       {note.title || t('editor.untitled')}
                     </span>
-                    {preview && <span className="calendar-note-preview">{preview}</span>}
+                    {isLocked ? (
+                      <span className="locked-preview-label">
+                        <Icon name="lock" size={11} />
+                        {t('privacy.contentHidden')}
+                      </span>
+                    ) : (
+                      preview && <span className="calendar-note-preview">{preview}</span>
+                    )}
                     {pending > 0 && (
                       <span className="pending-chip">{t('list.pending', { count: pending })}</span>
                     )}

@@ -15,31 +15,63 @@ interface NoteEditorProps {
   note: DemoNote;
   path: string[];
   allTags: string[];
+  highlighted?: boolean;
   onPatch: (patch: Partial<DemoNote>) => void;
   onAddTag: (tag: string) => void;
   onRemoveTag: (tag: string) => void;
   onToggleFavorite: () => void;
   onTogglePrivate: () => void;
+  onLockPrivate?: () => void;
   onToggleArchive: () => void;
   onDelete: () => void;
+  onDesktopOnly: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 export function NoteEditor({
   note,
   path,
   allTags,
+  highlighted = false,
   onPatch,
   onAddTag,
   onRemoveTag,
   onToggleFavorite,
   onTogglePrivate,
+  onLockPrivate,
   onToggleArchive,
   onDelete,
+  onDesktopOnly,
+  onNotify,
 }: NoteEditorProps) {
   const { t, locale } = useI18n();
   const [tagDraft, setTagDraft] = useState('');
+  const [moreOpen, setMoreOpen] = useState(false);
   const noteIdRef = useRef(note.id);
+  const moreWrapRef = useRef<HTMLDivElement | null>(null);
   const listId = `demo-tags-${note.id}`;
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [note.id]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (moreWrapRef.current && !moreWrapRef.current.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
 
   const editor = useEditor({
     extensions: [
@@ -82,7 +114,7 @@ export function NoteEditor({
   const parentPath = path.slice(0, -1).join(' / ');
 
   return (
-    <div className="editor-pane panel">
+    <div className={`editor-pane panel${highlighted ? ' ai-flash' : ''}`}>
       <div className="editor-topbar">
         <div className="editor-location">
           <Icon name="note" size={14} />
@@ -136,6 +168,18 @@ export function NoteEditor({
       </div>
 
       <div className="editor-scroll">
+        {note.isPrivate && onLockPrivate && (
+          <div className="preview-privacy-banner">
+            <span>
+              <Icon name="unlock" size={14} />
+              {t('privacy.unlockedBanner')}
+            </span>
+            <button type="button" className="btn-soft tiny" onClick={onLockPrivate}>
+              <Icon name="lock" size={12} />
+              {t('privacy.lockNow')}
+            </button>
+          </div>
+        )}
         <input
           className="note-title-input"
           value={note.title}
@@ -230,6 +274,37 @@ export function NoteEditor({
             active={editor.isActive('blockquote')}
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
           />
+          <ToolbarButton
+            label="<>"
+            title={t('editor.code')}
+            active={editor.isActive('code')}
+            onClick={() => editor.chain().focus().toggleCode().run()}
+          />
+          <ToolbarButton
+            label="{ }"
+            title={t('editor.codeBlock')}
+            active={editor.isActive('codeBlock')}
+            onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+          />
+          <ToolbarButton
+            label="―"
+            title={t('editor.divider')}
+            active={false}
+            onClick={() => editor.chain().focus().setHorizontalRule().run()}
+          />
+          <span className="toolbar-sep" />
+          <ToolbarButton
+            label={`🖼 ${t('editor.insertImage')}`}
+            title={t('editor.insertImage')}
+            active={false}
+            onClick={onDesktopOnly}
+          />
+          <ToolbarButton
+            label={`📎 ${t('editor.insertFile')}`}
+            title={t('editor.insertFile')}
+            active={false}
+            onClick={onDesktopOnly}
+          />
           <span className="toolbar-sep" />
           <button
             type="button"
@@ -244,10 +319,142 @@ export function NoteEditor({
         <EditorContent editor={editor} />
 
         <footer className="editor-foot">
-          <span>{t('editor.words', { count: wordTotal })}</span>
-          <span>{t('editor.created')} {formatDate(note.createdAt, locale)}</span>
-          <span>{t('editor.updated')} {formatDate(note.updatedAt, locale, true)}</span>
+          <div className="editor-foot-meta">
+            <span>{t('editor.words', { count: wordTotal })}</span>
+            <span>{t('editor.created')} {formatDate(note.createdAt, locale)}</span>
+            <span>{t('editor.updated')} {formatDate(note.updatedAt, locale, true)}</span>
+          </div>
+          <div className="editor-foot-actions">
+            <button
+              type="button"
+              className="btn-soft tiny"
+              onClick={() => {
+                const full = `${note.title ? `${note.title}\n\n` : ''}${htmlToText(note.content)}`;
+                void navigator.clipboard?.writeText(full).catch(() => {});
+                onNotify?.(t('toast.copied'));
+              }}
+            >
+              {t('editor.copyFull')}
+            </button>
+            <button
+              type="button"
+              className="btn-soft tiny"
+              onClick={() => {
+                void navigator.clipboard?.writeText(htmlToText(note.content)).catch(() => {});
+                onNotify?.(t('toast.copied'));
+              }}
+            >
+              {t('editor.copyPlain')}
+            </button>
+          </div>
         </footer>
+      </div>
+
+      <div className="editor-bottom-actions">
+        <button type="button" className="btn-soft tiny" onClick={onToggleFavorite}>
+          {note.favorite ? t('editor.unfavorite') : t('editor.favorite')}
+        </button>
+        <button type="button" className="btn-soft tiny" onClick={onDesktopOnly}>
+          {t('editor.reminder')}
+        </button>
+        <button type="button" className="btn-soft tiny" onClick={onDesktopOnly}>
+          {t('editor.move')}
+        </button>
+        {note.status !== 'archived' && (
+          <button type="button" className="btn-soft tiny" onClick={onDesktopOnly}>
+            {t('editor.floating')}
+          </button>
+        )}
+        <div className="editor-more-wrap" ref={moreWrapRef}>
+          <button
+            type="button"
+            className={`btn-soft tiny${moreOpen ? ' active' : ''}`}
+            aria-haspopup="menu"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            {t('editor.more')} ▾
+          </button>
+          {moreOpen && (
+            <div className="editor-more-popover" role="menu" aria-label={t('editor.more')}>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onDesktopOnly();
+                }}
+              >
+                {t('editor.appearance')}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onDesktopOnly();
+                }}
+              >
+                {t('editor.history')}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onToggleArchive();
+                }}
+              >
+                {note.status === 'archived' ? t('editor.unarchive') : t('editor.archive')}
+              </button>
+              <div className="ctx-menu-sep" role="separator" />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onTogglePrivate();
+                }}
+              >
+                {note.isPrivate ? t('editor.public') : t('editor.private')}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onDesktopOnly();
+                }}
+              >
+                {t('editor.export')}
+              </button>
+              {note.status !== 'archived' && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    onDesktopOnly();
+                  }}
+                >
+                  {t('editor.embedDesktop')}
+                </button>
+              )}
+              <div className="ctx-menu-sep" role="separator" />
+              <button
+                type="button"
+                role="menuitem"
+                className="danger"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onDelete();
+                }}
+              >
+                {t('editor.delete')}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -255,11 +462,13 @@ export function NoteEditor({
 
 function ToolbarButton({
   label,
+  title,
   active,
   onClick,
   className = '',
 }: {
   label: string;
+  title?: string;
   active: boolean;
   onClick: () => void;
   className?: string;
@@ -267,6 +476,7 @@ function ToolbarButton({
   return (
     <button
       type="button"
+      title={title}
       className={`toolbar-btn ${className}${active ? ' active' : ''}`}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getSeedNotes } from '../data/seedNotes';
-import { applyAiPlan, createAiPlan, undoAiRun } from './aiPlanner';
+import { applyAiPlan, createAiPlan, createDemoShowcasePlan, undoAiRun } from './aiPlanner';
 
 const NOW = new Date('2026-01-10T09:00:00.000Z');
 
@@ -63,5 +63,13 @@ describe('local AI plan loop', () => {
     expect(plan.operations).toHaveLength(1);
     expect(plan.operations[0].after.title).toBe('AI organizing suggestions');
     expect(plan.operations[0].after.content).not.toContain('Sunday');
+  });
+
+  it('builds a combined demo showcase plan excluding private notes', () => {
+    const notes = getSeedNotes('zh-CN');
+    const plan = createDemoShowcasePlan(notes, 'zh-CN', NOW);
+    expect(plan.skippedPrivate).toBe(2);
+    expect(plan.operations.map((op) => op.kind)).toEqual(['create', 'update', 'archive']);
+    expect(plan.operations.some((op) => op.after.isPrivate)).toBe(false);
   });
 });

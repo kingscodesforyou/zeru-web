@@ -4,12 +4,13 @@ import { buildNoteTree, countPendingTasks, extractPendingTasks, getDescendantIds
 import { buildTagTree, tagMatches } from './tags';
 
 describe('note tree helpers', () => {
-  it('builds the nested demo tree and finds descendants', () => {
+  it('builds the nested demo tree without empty folders and finds descendants', () => {
     const notes = getSeedNotes('zh-CN');
+    expect(notes.every((note) => note.content.trim().length > 0)).toBe(true);
     const tree = buildNoteTree(notes);
     const work = tree.find((node) => node.note.id === 'work');
     expect(work).toBeTruthy();
-    expect(work?.children.some((child) => child.note.id === 'work-projects')).toBe(true);
+    expect(work?.children.some((child) => child.note.id === 'work-website')).toBe(true);
     expect(getDescendantIds(notes, 'work').has('meeting')).toBe(true);
     expect(getDescendantIds(notes, 'life').has('private-diary')).toBe(true);
   });
