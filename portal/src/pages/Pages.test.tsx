@@ -32,6 +32,39 @@ describe('Portal pages', () => {
     vi.clearAllMocks();
   });
 
+  it('LoginPage hides email login on CN edition and shows WeChat sign-in only', async () => {
+    globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+      if (url === '/api/v1/account/me') {
+        return jsonResponse({ error: 'unauthorized' }, 401);
+      }
+      if (url === '/api/v1/checkout/config') {
+        return jsonResponse({
+          product_id: 'zeru',
+          product_title: 'Zeru Pro',
+          edition: 'cn',
+          currency: 'CNY',
+          providers: ['alipay'],
+          wechat_login_enabled: true,
+          email_login_enabled: false,
+        });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/login?next=/app/pricing']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name: zh.login.wechatCta })).toBeInTheDocument();
+    });
+    expect(screen.queryByLabelText(zh.login.emailLabel)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: zh.login.sendOtp })).not.toBeInTheDocument();
+    expect(screen.queryByText(zh.login.divider)).not.toBeInTheDocument();
+  });
+
   it('LoginPage disables WeChat login when wechat_login_enabled=false and preserves safe next', async () => {
     globalThis.fetch = vi.fn().mockImplementation((url: string) => {
       if (url === '/api/v1/account/me') {
@@ -45,6 +78,7 @@ describe('Portal pages', () => {
           currency: 'CNY',
           providers: ['alipay'],
           wechat_login_enabled: false,
+          email_login_enabled: false,
         });
       }
       return jsonResponse({}, 404);
@@ -57,7 +91,7 @@ describe('Portal pages', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(zh.login.wechatDisabled)).toBeInTheDocument();
+      expect(screen.getByText(zh.login.wechatDisabledOnly)).toBeInTheDocument();
     });
     const wechatBtn = screen.getByRole('button', { name: zh.login.wechatCta });
     expect(wechatBtn).toBeDisabled();

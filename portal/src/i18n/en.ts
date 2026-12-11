@@ -111,6 +111,8 @@ export const en: ZhDictionary = {
     perpetual_already_active:
       'This device already holds an active Pro Perpetual License; a trial cannot override paid entitlement.',
     email_send_failed: 'Failed to send verification email. Please try again later.',
+    email_login_disabled:
+      'Email sign-in is not available on this site. Please sign in with WeChat.',
     ticket_already_handled: 'This desktop sign-in ticket has already been handled. Start a new request from the desktop app.',
     trial_disabled: 'Trials are currently unavailable.',
     not_logged_in: 'Please sign in to your Zeru Account to claim the Cloud Subscription Trial.',
@@ -130,6 +132,7 @@ export const en: ZhDictionary = {
     wechatDesc: 'Scan with WeChat to sign in or create a Zeru Account.',
     wechatCta: 'Sign in with WeChat',
     wechatDisabled: 'WeChat sign-in is currently disabled; please use email OTP below.',
+    wechatDisabledOnly: 'WeChat sign-in is currently unavailable. Please try again later or contact support.',
     divider: 'Or sign in passwordlessly with email code',
     emailSectionTitle: 'Passwordless Email Verification',
     emailLabel: 'Email address',

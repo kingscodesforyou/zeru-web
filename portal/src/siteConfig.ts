@@ -10,6 +10,7 @@ export interface SiteConfig {
   currency: string;
   smsEnabled: boolean;
   wechatEnabled: boolean;
+  emailLoginEnabled: boolean;
   minCredits: number;
 }
 
@@ -38,6 +39,7 @@ function buildDefaultSiteConfig(): SiteConfig {
       currency: import.meta.env.VITE_CURRENCY || 'USD',
       smsEnabled: parseBoolEnv(import.meta.env.VITE_SMS_ENABLED, false),
       wechatEnabled: parseBoolEnv(import.meta.env.VITE_WECHAT_ENABLED, false),
+      emailLoginEnabled: parseBoolEnv(import.meta.env.VITE_EMAIL_LOGIN_ENABLED, true),
       minCredits: parseIntEnv(import.meta.env.VITE_MIN_CREDITS, 100),
     };
   }
@@ -51,6 +53,7 @@ function buildDefaultSiteConfig(): SiteConfig {
     currency: import.meta.env.VITE_CURRENCY || 'CNY',
     smsEnabled: parseBoolEnv(import.meta.env.VITE_SMS_ENABLED, true),
     wechatEnabled: parseBoolEnv(import.meta.env.VITE_WECHAT_ENABLED, true),
+    emailLoginEnabled: parseBoolEnv(import.meta.env.VITE_EMAIL_LOGIN_ENABLED, false),
     minCredits: parseIntEnv(import.meta.env.VITE_MIN_CREDITS, 10),
   };
 }

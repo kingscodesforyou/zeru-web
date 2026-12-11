@@ -26,6 +26,7 @@ export function LoginPage() {
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [wechatEnabled, setWechatEnabled] = useState(site.wechatEnabled);
+  const [emailLoginEnabled, setEmailLoginEnabled] = useState(site.emailLoginEnabled);
   const [configEdition, setConfigEdition] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -50,6 +51,11 @@ export function LoginPage() {
         setConfigEdition(cfgRes.value.edition);
         if (cfgRes.value.wechat_login_enabled === false || cfgRes.value.edition === 'global') {
           setWechatEnabled(false);
+        }
+        if (typeof cfgRes.value.email_login_enabled === 'boolean') {
+          setEmailLoginEnabled(cfgRes.value.email_login_enabled);
+        } else if (cfgRes.value.edition === 'global') {
+          setEmailLoginEnabled(true);
         }
       }
 
@@ -119,6 +125,7 @@ export function LoginPage() {
 
   const isGlobalEdition = BUILD_IS_GLOBAL || site.edition === 'global' || configEdition === 'global';
   const showWechatSection = !BUILD_IS_GLOBAL && site.wechatEnabled && configEdition !== 'global';
+  const showEmailSection = isGlobalEdition || emailLoginEnabled;
 
   return (
     <PortalLayout>
@@ -172,79 +179,81 @@ export function LoginPage() {
                           {t.login.wechatCta}
                         </button>
                         <p className="field-hint" style={{ color: 'var(--warn-ink)' }}>
-                          {t.login.wechatDisabled}
+                          {showEmailSection ? t.login.wechatDisabled : t.login.wechatDisabledOnly}
                         </p>
                       </>
                     )}
                   </div>
 
-                  <div className="divider">{t.login.divider}</div>
+                  {showEmailSection && <div className="divider">{t.login.divider}</div>}
                 </>
-              ) : (
+              ) : showEmailSection ? (
                 <h2 className="card-title" style={{ marginBottom: 0 }}>
                   {t.login.emailSectionTitle}
                 </h2>
-              )}
+              ) : null}
 
-              <form className="form-stack" onSubmit={handleVerify}>
-                <div className="field">
-                  <label htmlFor="login-email">{t.login.emailLabel}</label>
-                  <div className="input-row">
+              {showEmailSection && (
+                <form className="form-stack" onSubmit={handleVerify}>
+                  <div className="field">
+                    <label htmlFor="login-email">{t.login.emailLabel}</label>
+                    <div className="input-row">
+                      <input
+                        id="login-email"
+                        className="input"
+                        type="email"
+                        autoComplete="email"
+                        placeholder={t.login.emailPlaceholder}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        disabled={sendingOtp || cooldown > 0}
+                        onClick={handleSendOtp}
+                      >
+                        {sendingOtp
+                          ? t.login.sendingOtp
+                          : cooldown > 0
+                            ? t.login.resendAfter(cooldown)
+                            : t.login.sendOtp}
+                      </button>
+                    </div>
+                  </div>
+
+                  {otpSent && (
+                    <div className="alert alert-info" style={{ marginBottom: 0 }}>
+                      <span>{t.login.otpSentNotice}</span>
+                    </div>
+                  )}
+
+                  <div className="field">
+                    <label htmlFor="login-otp">{t.login.otpLabel}</label>
                     <input
-                      id="login-email"
-                      className="input"
-                      type="email"
-                      autoComplete="email"
-                      placeholder={t.login.emailPlaceholder}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      id="login-otp"
+                      className="input mono"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      autoComplete="one-time-code"
+                      placeholder={t.login.otpPlaceholder}
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       required
                     />
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      disabled={sendingOtp || cooldown > 0}
-                      onClick={handleSendOtp}
-                    >
-                      {sendingOtp
-                        ? t.login.sendingOtp
-                        : cooldown > 0
-                          ? t.login.resendAfter(cooldown)
-                          : t.login.sendOtp}
-                    </button>
                   </div>
-                </div>
 
-                {otpSent && (
-                  <div className="alert alert-info" style={{ marginBottom: 0 }}>
-                    <span>{t.login.otpSentNotice}</span>
-                  </div>
-                )}
-
-                <div className="field">
-                  <label htmlFor="login-otp">{t.login.otpLabel}</label>
-                  <input
-                    id="login-otp"
-                    className="input mono"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    autoComplete="one-time-code"
-                    placeholder={t.login.otpPlaceholder}
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn btn-primary btn-block"
-                  disabled={verifying}
-                >
-                  {verifying ? t.login.verifying : t.login.verifyCta}
-                </button>
-              </form>
+                  <button
+                    type="submit"
+                    className="btn btn-primary btn-block"
+                    disabled={verifying}
+                  >
+                    {verifying ? t.login.verifying : t.login.verifyCta}
+                  </button>
+                </form>
+              )}
 
               <p className="field-hint" style={{ textAlign: 'center' }}>
                 {t.login.privacyNote}{' '}

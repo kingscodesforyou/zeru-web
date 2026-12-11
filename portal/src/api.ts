@@ -109,6 +109,7 @@ export interface CheckoutConfigResponse {
   providers: string[];
   plans?: CheckoutPlan[];
   wechat_login_enabled?: boolean;
+  email_login_enabled?: boolean;
   enabled_notify_channels?: string[];
   min_credit_purchase?: number;
   grace_days?: number;
