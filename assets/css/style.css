@@ -470,6 +470,109 @@ section { scroll-margin-top: calc(var(--header-h) + 16px); }
 }
 .feature-card p { font-size: 14px; color: var(--ink-2); line-height: 1.8; }
 
+/* --- v1.1 更新条 --- */
+.whatsnew {
+  margin: 0 0 24px;
+  padding: 24px 26px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 180% at 100% 0%, rgba(0, 167, 252, 0.10), transparent 58%),
+    linear-gradient(180deg, #fffefb, #faf6ef);
+  box-shadow: var(--shadow-sm);
+}
+.wn-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.wn-badge {
+  flex: none;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--grad);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.wn-head b { display: block; font-family: var(--font-display); font-size: 16.5px; }
+.wn-head p { font-size: 13px; color: var(--ink-3); }
+.wn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.wn-item {
+  padding: 14px 15px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.66);
+}
+.wn-item i {
+  display: block;
+  margin-bottom: 5px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent-ink);
+}
+.wn-item b { display: block; font-size: 14px; margin-bottom: 3px; }
+.wn-item p { font-size: 12.5px; color: var(--ink-2); line-height: 1.65; }
+
+/* --- 完整能力清单 --- */
+.cap-block {
+  margin-top: 34px;
+  padding: 30px 30px 26px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+.cap-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.cap-head h3 { font-family: var(--font-display); font-size: 19px; margin: 0; }
+.cap-head span { font-size: 13px; color: var(--ink-3); }
+.cap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.cap-col h4 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.cap-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.cap-col li {
+  position: relative;
+  padding-left: 15px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.cap-col li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.55;
+}
+
+/* --- AI 工具标签 --- */
+.tool-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 22px; }
+.tool-chips-label { font-size: 12px; color: var(--ink-3); margin-right: 2px; }
+.tool-chips code {
+  padding: 4px 9px;
+  border: 1px solid rgba(0, 48, 251, 0.12);
+  border-radius: 999px;
+  background: rgba(0, 48, 251, 0.06);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
 /* ---------- AI 区块 ---------- */
 .ai-band {
   margin-top: 96px;
@@ -1043,6 +1146,8 @@ section { scroll-margin-top: calc(var(--header-h) + 16px); }
   .hero-copy { padding-bottom: 8px; }
   .hero-visual { padding-bottom: 10px; }
   .feature-grid { grid-template-columns: repeat(2, 1fr); }
+  .wn-grid { grid-template-columns: repeat(2, 1fr); }
+  .cap-grid { grid-template-columns: repeat(2, 1fr); }
   .sec-grid { grid-template-columns: repeat(2, 1fr); }
   .channel-grid { grid-template-columns: repeat(3, 1fr); }
   .roadmap-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1089,6 +1194,10 @@ section { scroll-margin-top: calc(var(--header-h) + 16px); }
   .section { padding-top: 72px; }
   .ai-band { margin-top: 72px; padding: 64px 0; }
   .feature-grid { grid-template-columns: 1fr; }
+  .whatsnew { padding: 20px 18px; }
+  .wn-grid { grid-template-columns: 1fr; }
+  .cap-block { padding: 22px 18px; margin-top: 26px; }
+  .cap-grid { grid-template-columns: 1fr; gap: 18px; }
   .sec-grid { grid-template-columns: 1fr; }
   .channel-grid { grid-template-columns: repeat(2, 1fr); }
   .roadmap-grid { grid-template-columns: 1fr; }

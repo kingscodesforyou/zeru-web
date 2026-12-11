@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>泽录 Zeru — 本地优先、可被 AI 托付的桌面便签</title>
-  <meta name="description" content="泽录 Zeru 是一款本地优先的桌面便签：数据只存本机、核心功能免费、买断授权可选；内置可被 AI 托付的操作接口（计划-预览-执行-撤销、三档权限、审计可撤销）。支持 Windows、macOS 与 Linux。">
+  <meta name="description" content="泽录 Zeru 是一款本地优先的桌面便签：浮动便签窗、无限层级树、多级标签、分栏/时间线/日历三态主界面、全文与离线语义搜索、提醒、五种同步通道与零知识私密库；内置 MCP / CLI，让 AI 在计划-预览-执行-撤销的安全边界内替你打理。支持 Windows、macOS 与 Linux。">
   <link rel="canonical" href="https://zeru.cc/zh/">
   <link rel="alternate" hreflang="en" href="https://zeru.cc/">
   <link rel="alternate" hreflang="zh-CN" href="https://zeru.cc/zh/">
@@ -59,7 +59,7 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <span class="eyebrow"><i class="dot"></i>本地优先 · 桌面便签 · AI 可托付</span>
-        <h1>碎念,安放于桌面</h1>
+        <h1>碎念，安放于桌面</h1>
         <p class="hero-sub">轻量、快速、本地优先的桌面便签——并让 AI 替你打理它们。无需注册、断网照用，数据始终归你。</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#download">
@@ -68,7 +68,7 @@
           </a>
           <a class="btn btn-ghost" href="#features">了解功能</a>
         </div>
-        <p class="hero-meta"><span class="ver">v1.0.0</span><span>Windows 10/11 · macOS · Linux</span><span>数据只存本机</span></p>
+        <p class="hero-meta"><span class="ver">v1.1.0</span><span>Windows 10/11 · macOS · Linux</span><span>数据只存本机</span></p>
       </div>
 
       <div class="hero-visual">
@@ -95,7 +95,7 @@
           </div>
 
           <div class="note note-pink">
-            <p class="quote">凡是过去,皆为序章。</p>
+            <p class="quote">凡是过去，皆为序章。</p>
             <div class="tagrow"><i># 摘抄</i><i># 读书</i></div>
           </div>
 
@@ -116,40 +116,143 @@
   <section class="section" id="features">
     <div class="wrap">
       <div class="section-head center reveal">
-        <p class="kicker">Features</p>
-        <h2>轻,但不简单</h2>
-        <p class="lead">快、稳、不越界——这六张卡片就是泽录的全部野心。没有协作套件、没有企业后台，只有一个把「记下来」做到极致的地方。</p>
+        <p class="kicker">Features · v1.1</p>
+        <h2>轻，但已经长全了</h2>
+        <p class="lead">快、稳、不越界。九张卡片覆盖每天的记录与整理，后面的清单再把边角能力一次列全——没有协作套件，也没有企业后台，只有一个把「记下来」做到极致、再交给 AI 打理的地方。</p>
       </div>
+
+      <!-- v1.1 更新 -->
+      <div class="whatsnew reveal">
+        <div class="wn-head">
+          <span class="wn-badge">v1.1</span>
+          <div>
+            <b>新的 v1.1：看得更全，也理得更顺</b>
+            <p>三态主界面、多级标签与全年热力图，都在这一版里。</p>
+          </div>
+        </div>
+        <div class="wn-grid">
+          <div class="wn-item">
+            <i>01 · 主界面</i>
+            <b>分栏 / 时间线 / 日历</b>
+            <p>三种布局随时切换，同一份筛选与搜索结果，换个形态继续看。</p>
+          </div>
+          <div class="wn-item">
+            <i>02 · 日历</i>
+            <b>全年便签热力图</b>
+            <p>哪天写得最多一眼看清，点格子直达当日便签与新建入口。</p>
+          </div>
+          <div class="wn-item">
+            <i>03 · 标签</i>
+            <b>多级标签，选父含子</b>
+            <p>用 / 划分层级；重命名、合并、删除都按整棵标签子树级联。</p>
+          </div>
+          <div class="wn-item">
+            <i>04 · 细节</i>
+            <b>更顺手的小改进</b>
+            <p>便签右键「在文件资源管理器中显示」；编辑器工具栏自动收进「⋯」。</p>
+          </div>
+        </div>
+      </div>
+
       <div class="feature-grid">
         <div class="feature-card reveal">
           <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11l5-5V5a2 2 0 0 0-2-2Z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/></svg></div>
-          <h3>随处可安放的桌面便签</h3>
-          <p>每条便签都是一个独立的浮动窗口，全局快捷键半秒内唤起。置顶、贴边收起、桌面嵌入态，位置与尺寸自动记忆，多显示器也能各归其位。</p>
+          <h3>随处可安放的便签窗</h3>
+          <p>每条便签都是独立的浮动窗口，全局快捷键半秒内唤起。置顶、贴边收起、桌面嵌入态三种形态；位置、尺寸与所属显示器自动记忆，多屏与高 DPI 也各归其位。</p>
         </div>
         <div class="feature-card reveal d1">
           <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.893.53l-3.458.963.963-3.457a2 2 0 0 1 .53-.893z"/></svg></div>
           <h3>顺手不打断的编辑器</h3>
-          <p>轻量 Markdown 富文本：标题、清单、代码块一键复制、行内代码、图片粘贴与本地附件。纯文本粘贴一键净化格式，毫秒级自动保存。</p>
+          <p>轻量 Markdown 富文本：标题、清单、代码块一键复制、行内代码、图片粘贴与本地附件。Ctrl+Shift+V 纯文本粘贴一键净化格式，停止输入约 300ms 即原子落盘，写完就是存完。</p>
         </div>
         <div class="feature-card reveal d2">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg></div>
-          <h3>管理器中的树状便签</h3>
-          <p>无限层级树状结构，拖拽即归位。多维标签组合筛选，收藏、归档、回收站（30 天保留期）一应俱全，智能视图自动聚合待办与近况。</p>
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/></svg></div>
+          <h3>三种看法，同一份便签</h3>
+          <p>分栏专注整理、时间线回看灵感、日历纵览月度节奏——主界面可随时换形态。时间线支持 1 / 2 / 3 列瀑布流与紧凑密度，日历带全年热力图、年月快选与当日抽屉。</p>
         </div>
         <div class="feature-card reveal">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
-          <h3>一搜即达</h3>
-          <p>本地全文索引 + 离线本地语义搜索，千条便签半秒内出结果。支持 <code>tag:</code> / <code>is:</code> / <code>updated:</code> 搜索语法（私密便签默认永不入索引）。</p>
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg></div>
+          <h3>会长出结构的树</h3>
+          <p>无限层级树状便签，拖拽即移动整棵子树，面包屑随时回溯。收藏、归档、智能视图与 30 天回收站（支持子树恢复）一应俱全；删除父便签时，还能选择只删当前、子便签上移一层。</p>
         </div>
         <div class="feature-card reveal d1">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
-          <h3>不会错过的提醒</h3>
-          <p>定时、周期与延迟提醒，到期原生通知并高亮便签；也可选用泽录积分开启邮箱端外提醒渠道（0.5 积分/次）。</p>
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/><path d="M15 5h6"/><path d="M18 2v6"/></svg></div>
+          <h3>多级标签，选父含子</h3>
+          <p>标签用 / 划分层级（如 开发/前端），父标签自动析出、点选即包含整棵子树。重命名、合并、删除都按子树级联；标签还能与便签树、状态、时间做多维交叉筛选。</p>
         </div>
         <div class="feature-card reveal d2">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <h3>一搜即达</h3>
+          <p>本地全文索引 + 离线本地语义搜索，千条便签半秒内出结果。支持 tag: / is: / title: / path: / updated: 等语法、中文拆字模糊召回与语义近似检索（私密便签默认永不入索引）。</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+          <h3>不会错过的提醒</h3>
+          <p>定时、周期与延迟提醒，到期原生通知并高亮便签。稍后提醒、勿扰时段、离线补发全都考虑到了；还可用泽录积分开启邮箱端外提醒（0.5 积分/次），离开电脑也不会漏。</p>
+        </div>
+        <div class="feature-card reveal d1">
           <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div>
           <h3>快过念头的操作</h3>
-          <p>全局快捷键全部可自定义并检测冲突；老板键一键隐藏或恢复全部桌面便签，投屏演示安心无忧。</p>
+          <p>全局快捷键全部可自定义并检测冲突：新建、管理器、搜索、窗口循环切换；老板键一键隐藏或恢复全部便签（含桌面嵌入态），投屏演示也不怕。</p>
+        </div>
+        <div class="feature-card reveal d2">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></div>
+          <h3>装在哪台电脑都能用</h3>
+          <p>Windows 10/11 完整支持，macOS（Apple Silicon / Intel）与 Linux x64 提供核心能力。应用内自动更新带 Ed25519 签名校验；换机时用备份包一键迁移正文、层级、标签与附件。</p>
+        </div>
+      </div>
+
+      <!-- 完整能力清单 -->
+      <div class="cap-block reveal">
+        <div class="cap-head">
+          <h3>完整能力清单</h3>
+          <span>当前版本已提供 · 按使用场景归类</span>
+        </div>
+        <div class="cap-grid">
+          <div class="cap-col">
+            <h4>记录与编辑</h4>
+            <ul>
+              <li>独立浮动便签窗 · 全局快捷键唤起</li>
+              <li>置顶 / 贴边收起 / 桌面嵌入态</li>
+              <li>Markdown 富文本 · 代码块一键复制</li>
+              <li>复选框清单 · 图片粘贴 · 本地附件</li>
+              <li>纯文本粘贴净化 · 毫秒级自动保存</li>
+              <li>退出保存握手 · 崩溃恢复草稿</li>
+            </ul>
+          </div>
+          <div class="cap-col">
+            <h4>组织与回顾</h4>
+            <ul>
+              <li>无限层级树 · 拖拽整棵子树</li>
+              <li>多级标签 · 选父含子 · 组合筛选</li>
+              <li>分栏 / 时间线 / 日历三态布局</li>
+              <li>日历全年热力图 · 当日抽屉</li>
+              <li>收藏 / 归档 / 智能视图</li>
+              <li>回收站 30 天 · 子树恢复</li>
+            </ul>
+          </div>
+          <div class="cap-col">
+            <h4>检索与提醒</h4>
+            <ul>
+              <li>本地全文索引 · 离线语义搜索</li>
+              <li>tag: / is: / title: / path: / updated:</li>
+              <li>中文拆字模糊召回 · 本地搜索历史</li>
+              <li>定时 / 周期 / 延迟提醒</li>
+              <li>稍后提醒 · 免打扰 · 离线补发</li>
+              <li>邮箱端外提醒（积分计费）</li>
+            </ul>
+          </div>
+          <div class="cap-col">
+            <h4>数据与接入</h4>
+            <ul>
+              <li>原子写入 · 自动备份 · 历史快照</li>
+              <li>零知识私密库 · AI 永不可见</li>
+              <li>JSON / Markdown / TXT 导出与导入</li>
+              <li>文件夹 / 局域网 / WebDAV / S3 / 自建云</li>
+              <li>MCP + CLI · 近 40 项工具</li>
+              <li>三档权限 · 审计日志 · 一键撤销</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -190,6 +293,10 @@
             <div><b>定时 AI 工作流，只建不改</b><p>按每日、每周或自定义周期自动汇总待办与近况，遵守「只建不改」原则：结果先进入工作流收件箱待审阅，不静默修改既有便签。</p></div>
           </li>
         </ul>
+        <div class="tool-chips reveal">
+          <span class="tool-chips-label">常用工具</span>
+          <code>search_notes</code><code>create_note</code><code>merge_notes</code><code>move_note</code><code>ask_notes</code><code>suggest_tags_semantic</code><code>rollback_note</code>
+        </div>
       </div>
 
       <div class="ai-mock reveal d1" aria-hidden="true">
@@ -424,6 +531,18 @@
                 <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
               </tr>
               <tr>
+                <td class="feat">多级标签（v1.1：路径层级、选父含子、子树级联）</td>
+                <td><span class="cm-yes" aria-label="包含">✓</span></td>
+                <td><span class="cm-yes" aria-label="包含">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
+              </tr>
+              <tr>
+                <td class="feat">主界面三态布局（v1.1：分栏 / 时间线 / 日历 + 全年热力图）</td>
+                <td><span class="cm-yes" aria-label="包含">✓</span></td>
+                <td><span class="cm-yes" aria-label="包含">✓</span></td>
+                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
+              </tr>
+              <tr>
                 <td class="feat">全文检索 + 本地语义搜索（tag:/is:/updated: 语法）</td>
                 <td><span class="cm-yes" aria-label="包含">✓</span></td>
                 <td><span class="cm-yes" aria-label="包含">✓</span></td>
@@ -533,7 +652,7 @@
       <div class="download-card reveal">
         <div>
           <h2>下载泽录</h2>
-          <p class="dl-sub">当前版本 v1.0.0 · 支持 Windows、macOS 与 Linux。无需注册，安装即用。</p>
+          <p class="dl-sub">当前版本 v1.1.0 · 三态主界面、多级标签与全年热力图已上线。支持 Windows、macOS 与 Linux，无需注册，安装即用。</p>
           <div class="dl-actions">
             <a class="btn btn-primary" data-download-btn="primary" data-url-windows="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-Setup-win-x64.exe" data-url-macos-arm64="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-macos-arm64.dmg" data-url-macos-x64="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-macos-x64.dmg" data-url-linux="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-linux-x64.AppImage" href="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-Global-Setup-win-x64.exe">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
@@ -559,6 +678,10 @@
         <h2>常见问题</h2>
       </div>
       <div class="faq-list">
+        <details class="faq-item reveal">
+          <summary><span class="qmark">Q</span>v1.1 更新了什么？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p class="faq-body">主界面新增「分栏 / 时间线 / 日历」三态布局：分栏适合精细整理，时间线按时间流回看，日历提供月视图、当日抽屉与全年便签热力图。标签升级为多级结构（如 开发/前端），选择父标签会自动包含全部子标签，重命名、合并与删除也会级联整棵子树。另有一些顺手的小改进：便签右键可直接「在文件资源管理器中显示」，编辑器工具栏会按窗口宽度自动收进「⋯」。</p>
+        </details>
         <details class="faq-item reveal">
           <summary><span class="qmark">Q</span>泽录和 Notion 这类在线协作工具比，功能是不是少一些？<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
           <p class="faq-body">它们是很棒的团队协作与知识库工具；泽录做的不是同一件事。泽录是一个装在你自己电脑上的个人便签和 Agent 工作台：本地优先、核心功能永久免费、买断一次可在当前主版本内长期使用，还能通过 MCP / CLI 让 AI 安全地帮你打理。如果你要的是多人协作、在线文档和企业后台，那些工具更适合你；如果你想要的是一个安静、可靠、完全归你的思考角落，泽录正合适。</p>

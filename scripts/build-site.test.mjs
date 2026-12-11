@@ -53,7 +53,7 @@ test('dist-cn contains expected routes, metadata, and synced Zeru_web/app', () =
   assert.match(rootHtml, /server@zhuriver\.com/);
   assert.match(
     rootHtml,
-    /data-download-btn="primary"[^>]*href="https:\/\/gitee\.com\/value-bucm\/zeru-download\/releases\/download\/v1\.0\.0\/Zeru-cn_1\.0\.0_x64-setup\.exe"/,
+    /data-download-btn="primary"[^>]*href="https:\/\/gitee\.com\/value-bucm\/zeru-download\/releases\/download\/v1\.1\.0\/Zeru-cn_1\.1\.0_x64-setup\.exe"/,
   );
   assert.match(rootHtml, /<span data-download-label>下载 Windows 版<\/span>/);
   assert.match(
@@ -69,7 +69,7 @@ test('dist-cn contains expected routes, metadata, and synced Zeru_web/app', () =
   assert.match(enHtml, /<meta name="zeru-site-edition" content="cn">/);
   assert.match(
     enHtml,
-    /data-download-btn="primary"[^>]*href="https:\/\/gitee\.com\/value-bucm\/zeru-download\/releases\/download\/v1\.0\.0\/Zeru-cn_1\.0\.0_x64-setup\.exe"/,
+    /data-download-btn="primary"[^>]*href="https:\/\/gitee\.com\/value-bucm\/zeru-download\/releases\/download\/v1\.1\.0\/Zeru-cn_1\.1\.0_x64-setup\.exe"/,
   );
   assert.match(enHtml, /<span data-download-label>Download for Windows<\/span>/);
   assert.match(enHtml, /Backup Channel/);
