@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zeru UI demo</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #f4f6f2; }
+      #stage { width: var(--zr-w, 1180px); height: var(--zr-h, 760px); display: flex; flex-direction: column; }
+      #stage > * { flex: 1; min-height: 0; }
+      #stage .zr-pointer { position: fixed; opacity: 0; pointer-events: none;
+        transition: transform .45s cubic-bezier(.4,0,.2,1), opacity .2s; z-index: 9; }
+      #stage .zr-pointer.is-visible { opacity: 1; }
+      #stage .zr-pointer svg { width: 18px; height: 18px; fill: #2a2722; stroke: #fff; stroke-width: 1.4; }
+    </style>
+    <script type="module" crossorigin src="../assets/frame.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/frame.css">
+  </head>
+  <body>
+    <div id="stage"></div>
+  </body>
+</html>

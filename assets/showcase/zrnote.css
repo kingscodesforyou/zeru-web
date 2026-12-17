@@ -1,0 +1,148 @@
+/* ==========================================================================
+   泽录 Zeru — 官网「真实界面演示」舞台
+   --------------------------------------------------------------------------
+   这里出现的界面全部由真实产品代码渲染（ZRNote 的 Manager / NoteWindow /
+   SearchWindow 与 styles.css），本文件只负责：
+     1. 把「桌面窗口尺寸」等比缩放进官网卡片的舞台里；
+     2. 套一层和桌面端一致的窗口外壳（圆角、描边、阴影）；
+     3. 自动回放时的指针高亮样式。
+
+   注意：不要在这里覆盖产品组件的内部样式 —— 一旦覆盖，官网看到的效果
+   又会和客户端不一致，正是我们要避免的「货不对版」。
+   ========================================================================== */
+
+.zr-stage {
+  --zr-w: 1180px;       /* 逻辑宽度，由 JS 按演示类型注入 */
+  --zr-h: 760px;        /* 逻辑高度 */
+  --zr-scale: 1;        /* 缩放比例，由 CSS 按舞台宽度算出 */
+  --zr-radius: 12px;
+
+  position: relative;
+  width: 100%;
+  border-radius: var(--zr-radius);
+  overflow: hidden;
+  background: #eef2ec;                     /* 与 demo 底色一致，避免缩放瞬间透白 */
+  border: 1px solid rgba(61, 73, 64, 0.14);
+  box-shadow:
+    0 1px 2px rgba(52, 44, 28, 0.06),
+    0 16px 36px rgba(52, 44, 28, 0.12);
+  isolation: isolate;
+  /* 舞台自身的宽高比 = 逻辑窗口比例，缩放后不留空白 */
+  aspect-ratio: var(--zr-w) / var(--zr-h);
+}
+
+/* 没有 JS / 还在懒加载时给一句静态说明 */
+.zr-stage:not(:has(.zr-frame))::after {
+  content: "产品界面演示";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: #9aa29b;
+  letter-spacing: 0.04em;
+}
+
+.zr-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* 真实窗口：按逻辑尺寸排版，再整体缩放到舞台宽度 */
+.zr-host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--zr-w);
+  height: var(--zr-h);
+  transform: scale(var(--zr-scale));
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: #f4f6f2;
+}
+
+/* 让真实界面的根容器铺满逻辑窗口 */
+.zr-host > * {
+  height: 100%;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 自动回放指针                                                               */
+/* -------------------------------------------------------------------------- */
+
+.zr-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  width: 18px;
+  height: 18px;
+  margin: -2px 0 0 -2px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-999px, -999px);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+  will-change: transform;
+}
+
+.zr-pointer.is-visible { opacity: 1; }
+
+.zr-pointer::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 48, 251, 0.20), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform: scale(0.6);
+}
+
+.zr-pointer.is-press::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.zr-pointer svg {
+  width: 18px;
+  height: 18px;
+  fill: #2a2722;
+  stroke: #fff;
+  stroke-width: 1.4;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+}
+
+.zr-pointer.is-press svg {
+  transform: scale(0.86);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 缩放比例：按舞台实际宽度换算（不依赖 JS 测量）                              */
+/* -------------------------------------------------------------------------- */
+
+.zr-stage {
+  /* 容器宽度 / 逻辑宽度；用 cqw 让缩放随卡片自适应 */
+  container-type: inline-size;
+}
+
+@container (min-width: 0px) {
+  .zr-stage > .zr-frame > .zr-host {
+    --zr-scale: calc(100cqw / var(--zr-w));
+  }
+}
+
+/* 不支持 container query 的极老浏览器：退化为按 640px 设计宽度缩放 */
+@supports not (container-type: inline-size) {
+  .zr-stage > .zr-frame > .zr-host { --zr-scale: 0.55; }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 系统偏好减少动态：不自动播放，指针也不显示                                  */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .zr-pointer { display: none; }
+}
+/*$vite$:1*/

@@ -21,6 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="../assets/img/zeru-icon.svg">
   <link rel="alternate icon" href="../assets/img/zeru-icon.png">
   <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/showcase/stage.css">
 </head>
 <body>
 
@@ -117,7 +118,7 @@
       <div class="section-head center reveal">
         <p class="kicker">Features · v1.1</p>
         <h2>Light, but now complete</h2>
-        <p class="lead">Fast, dependable, and it stays in its lane. Nine cards cover daily capture and organizing; the checklist below fills in the edges — no collaboration suite, no admin console, just one place built to capture thoughts well and hand them to AI safely.</p>
+        <p class="lead">Everything you write down, actually kept in order. Each block below is the product itself — at rest it sits on a real note; move your pointer over it and it works the way you do.</p>
       </div>
 
       <!-- What's new in v1.1 -->
@@ -153,52 +154,125 @@
         </div>
       </div>
 
-      <div class="feature-grid">
-        <div class="feature-card reveal">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11l5-5V5a2 2 0 0 0-2-2Z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/></svg></div>
-          <h3>Sticky notes, everywhere</h3>
-          <p>Every note is its own floating window, summoned in half a second by a global hotkey. Pin it, snap it to an edge, or embed it in the desktop; position, size and monitor are remembered across screens and high-DPI setups.</p>
+      <div class="feature-flow">
+      <div class="feature-row reveal">
+        <div class="feature-figure">
+          <span class="feature-badge"><i class="live-dot"></i>Live UI</span>
+          <div class="zr-stage" data-showcase="views" role="img" aria-label="Three views, one set of notes"><span class="zr-placeholder">Product UI preview</span></div>
+          <span class="feature-hint">Hover to try it</span>
         </div>
-        <div class="feature-card reveal d1">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.893.53l-3.458.963.963-3.457a2 2 0 0 1 .53-.893z"/></svg></div>
-          <h3>An editor that never interrupts</h3>
-          <p>Lightweight Markdown rich text: headings, checklists, copy-ready code blocks, inline code, pasted images and local attachments. Ctrl+Shift+V pastes as plain text; input settles for ~300 ms before an atomic write — done writing means done saving.</p>
-        </div>
-        <div class="feature-card reveal d2">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/></svg></div>
+        <div class="feature-copy">
+          <p class="feature-step"><b>01</b>Manager</p>
           <h3>Three views, one set of notes</h3>
-          <p>Split for focused organizing, Timeline for reviewing ideas in order, Calendar for the month at a glance. Timeline offers 1 / 2 / 3-column masonry and compact density; Calendar adds a year heatmap, month quick-pick and day drawer.</p>
+          <p class="feature-body">Split for focused organizing, Timeline for reviewing ideas in order, Calendar for the month at a glance. Every click here is answered by the real Manager — no recordings, no mock-ups.</p>
+          <ul class="feature-points">
+            <li>Split / Timeline / Calendar</li>
+            <li>Year heatmap in Calendar</li>
+            <li>Switching keeps selection</li>
+          </ul>
         </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg></div>
-          <h3>A tree that grows</h3>
-          <p>Unlimited hierarchy — drag a note to move its whole subtree, with breadcrumbs to keep you oriented. Favorites, archive, smart views and a 30-day trash with subtree restore; deleting a parent can remove the branch or lift its children one level.</p>
+      </div>
+
+      <div class="feature-row is-flipped reveal">
+        <div class="feature-figure">
+          <span class="feature-badge"><i class="live-dot"></i>Live UI</span>
+          <div class="zr-stage" data-showcase="editor" data-note-id="week-todo" role="img" aria-label="An editor that never interrupts"><span class="zr-placeholder">Product UI preview</span></div>
+          <span class="feature-hint">Hover to try it</span>
         </div>
-        <div class="feature-card reveal d1">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/><path d="M15 5h6"/><path d="M18 2v6"/></svg></div>
+        <div class="feature-copy">
+          <p class="feature-step"><b>02</b>Note window</p>
+          <h3>An editor that never interrupts</h3>
+          <p class="feature-body">Lightweight Markdown rich text: headings, checklists, copy-ready code blocks, inline code, pasted images and local attachments. Input settles for ~300 ms before an atomic write.</p>
+          <ul class="feature-points">
+            <li>Headings · checklists · code</li>
+            <li>Ctrl+Shift+V pastes as text</li>
+            <li>Autosaves as you type</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="feature-row reveal">
+        <div class="feature-figure">
+          <span class="feature-badge"><i class="live-dot"></i>Live UI</span>
+          <div class="zr-stage" data-showcase="tag" role="img" aria-label="Hierarchical tags, parent includes children"><span class="zr-placeholder">Product UI preview</span></div>
+          <span class="feature-hint">Hover to try it</span>
+        </div>
+        <div class="feature-copy">
+          <p class="feature-step"><b>03</b>Tags</p>
           <h3>Hierarchical tags, parent includes children</h3>
-          <p>Tags use / for levels (e.g. dev/frontend); parent tags are derived automatically, and selecting one includes the entire subtree. Rename, merge and delete cascade through it; combine tags with tree, status and time filters.</p>
+          <p class="feature-body">Tags use / for levels (e.g. dev/frontend); parent tags are derived automatically and selecting one includes the whole subtree. Renames and merges cascade through it.</p>
+          <ul class="feature-points">
+            <li>Levels split by /</li>
+            <li>Parent includes children</li>
+            <li>Combine with status and time</li>
+          </ul>
         </div>
-        <div class="feature-card reveal d2">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+      </div>
+
+      <div class="feature-row is-flipped reveal">
+        <div class="feature-figure">
+          <span class="feature-badge"><i class="live-dot"></i>Live UI</span>
+          <div class="zr-stage" data-showcase="search" role="img" aria-label="Found in a flash"><span class="zr-placeholder">Product UI preview</span></div>
+          <span class="feature-hint">Hover to try it</span>
+        </div>
+        <div class="feature-copy">
+          <p class="feature-step"><b>04</b>Search</p>
           <h3>Found in a flash</h3>
-          <p>A local full-text index plus offline semantic search returns results across thousands of notes in under half a second, with tag: / is: / title: / path: / updated: syntax, Chinese fuzzy recall and semantic lookup (private notes are never indexed).</p>
+          <p class="feature-body">A local full-text index plus offline semantic search return results across thousands of notes in under half a second, with tag: / is: / title: / path: / updated: syntax.</p>
+          <ul class="feature-points">
+            <li>Full-text + offline semantic</li>
+            <li>tag: / is: / updated: syntax</li>
+            <li>Fuzzy recall for CJK</li>
+          </ul>
         </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
-          <h3>Reminders that don't slip</h3>
-          <p>Scheduled, recurring and delayed reminders fire native notifications and highlight the note. Snooze, do-not-disturb and offline catch-up are built in; email or SMS external reminders can be added via Zeru Credits, so leaving the desk doesn't mean missing it.</p>
+      </div>
+
+      <div class="feature-row reveal">
+        <div class="feature-figure">
+          <span class="feature-badge"><i class="live-dot"></i>Live UI</span>
+          <div class="zr-stage" data-showcase="tree" role="img" aria-label="A tree that grows in the Manager"><span class="zr-placeholder">Product UI preview</span></div>
+          <span class="feature-hint">Hover to try it</span>
         </div>
-        <div class="feature-card reveal d1">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div>
-          <h3>Faster than the thought</h3>
-          <p>Every global shortcut is customizable with conflict detection: new note, Manager, search, window cycling. A boss key hides or restores every note, including desktop-embedded ones — safe for screen sharing.</p>
+        <div class="feature-copy">
+          <p class="feature-step"><b>05</b>Note tree</p>
+          <h3>A tree that grows in the Manager</h3>
+          <p class="feature-body">Unlimited hierarchy — drag a note to move its whole subtree, with breadcrumbs to keep you oriented. Favorites, archive, smart views and a 30-day Trash included.</p>
+          <ul class="feature-points">
+            <li>Unlimited depth, drag subtrees</li>
+            <li>Favorites · archive · smart views</li>
+            <li>30-day Trash, restores subtrees</li>
+          </ul>
         </div>
-        <div class="feature-card reveal d2">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></div>
-          <h3>Runs on the computers you use</h3>
-          <p>Full support on Windows 10/11; core capabilities on macOS (Apple Silicon / Intel) and Linux x64. Signed in-app updates (Ed25519), plus one-shot backup migration for a new machine — text, hierarchy, tags and attachments.</p>
+      </div>
+
+      <div class="feature-band reveal">
+        <div class="band-head">
+          <h3>And the things only a desktop app can do</h3>
+          <p>There is no window to show for these in a browser, so we do not draw stand-ins.</p>
         </div>
+        <ul class="band-grid">
+          <li class="band-item reveal d0">
+            <span class="band-tag">Floating windows</span>
+            <b>One window per note</b>
+            <p>Summoned in half a second; pinned, snapped to an edge, or embedded on the desktop.</p>
+          </li>
+          <li class="band-item reveal d1">
+            <span class="band-tag">Native reminders</span>
+            <b>Notifications on time</b>
+            <p>Scheduled, recurring or delayed, with snooze and do-not-disturb built in.</p>
+          </li>
+          <li class="band-item reveal d2">
+            <span class="band-tag">Global hotkeys</span>
+            <b>A boss key that clears the screen</b>
+            <p>Rebind new note, Manager and search, with conflict detection.</p>
+          </li>
+          <li class="band-item reveal d3">
+            <span class="band-tag">Cross-platform</span>
+            <b>Move to a new machine in one step</b>
+            <p>Full support on Windows; core features on macOS and Linux.</p>
+          </li>
+        </ul>
+      </div>
       </div>
 
       <!-- Full capability list -->
@@ -876,5 +950,6 @@
   </footer>
 
   <script src="../assets/js/main.js"></script>
+  <script defer src="../assets/js/showcase.js"></script>
 </body>
 </html>

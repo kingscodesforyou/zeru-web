@@ -1,0 +1,353 @@
+/* ==========================================================================
+   泽录 Zeru — Features 板块（分节叙事 + 真实产品界面）
+   --------------------------------------------------------------------------
+   结构借鉴 Linear / Stripe 的官网做法：
+     每一节 = 一段标题文案 + 一块真实产品界面，左右交替；
+     桌面端能力不画假界面，收成底部一条紧凑功能带。
+
+   卡片里的界面由真实产品代码渲染（见 assets/showcase/），本文件只管排版与外壳。
+   这个文件由官网仓库维护，pnpm showcase:sync 不会覆盖它。
+   ========================================================================== */
+
+/* ---------- 分节容器 ---------- */
+.feature-flow {
+  display: grid;
+  gap: 92px;
+  margin-top: 8px;
+}
+
+.feature-row {
+  display: grid;
+  grid-template-columns: 1.26fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+
+/* 偶数节左右互换：阅读节奏不会一条线拉到底 */
+.feature-row.is-flipped { grid-template-columns: 1fr 1.26fr; }
+.feature-row.is-flipped .feature-figure { order: 2; }
+.feature-row.is-flipped .feature-copy { order: 1; }
+
+/* ---------- 图 ---------- */
+.feature-figure {
+  position: relative;
+  border-radius: 16px;
+  padding: 16px;
+  background:
+    radial-gradient(120% 130% at 100% 0%, rgba(0, 167, 252, 0.10), transparent 58%),
+    radial-gradient(120% 130% at 0% 100%, rgba(39, 0, 251, 0.09), transparent 58%),
+    linear-gradient(180deg, #fffefb, #f6f1e8);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 1px 2px rgba(52, 44, 28, 0.06),
+    0 22px 48px rgba(52, 44, 28, 0.13);
+  overflow: hidden;
+}
+
+/* 窗口顶部的三颗灯：暗示这是一扇"真的窗口"，不是插画 */
+.feature-figure::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: 26px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f0b6ad;
+  box-shadow: 14px 0 0 #f3d9a4, 28px 0 0 #b9d8b6;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.feature-badge {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent-ink);
+  background: rgba(255, 254, 251, 0.92);
+  border: 1px solid rgba(0, 48, 251, 0.14);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.feature-badge .live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5cb87a;
+  box-shadow: 0 0 0 3px rgba(92, 184, 122, 0.16);
+}
+
+.feature-hint {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 3;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: rgba(42, 39, 34, 0.62);
+  background: rgba(255, 254, 251, 0.88);
+  border: 1px solid var(--line-soft);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.feature-figure:hover .feature-hint { opacity: 1; transform: none; }
+
+/* ---------- 文字 ---------- */
+.feature-copy { max-width: 440px; }
+.feature-row.is-flipped .feature-copy { margin-left: auto; }
+
+.feature-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.feature-step b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+}
+.feature-copy h3 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.3vw, 27px);
+  line-height: 1.35;
+  margin: 0 0 12px;
+}
+.feature-body {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+.feature-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.feature-points li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.feature-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(0, 48, 251, 0.08);
+}
+.feature-points li::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 7.5px;
+  width: 5px;
+  height: 3px;
+  border-left: 1.6px solid var(--accent-ink);
+  border-bottom: 1.6px solid var(--accent-ink);
+  transform: rotate(-45deg);
+}
+
+/* ---------- 舞台：真实窗口等比缩放 ---------- */
+/*
+ * 舞台高度固定为逻辑窗口的高度（--zr-h）。
+ * iframe 按逻辑尺寸排版，再被缩放脚本用 --zr-scale 整体缩小，这样真实界面
+ * 的排版与桌面端完全一致，只是等比变小。
+ */
+.zr-stage {
+  --zr-w: 1180px;
+  --zr-h: 760px;
+  --zr-scale: 1;
+  position: relative;
+  width: 100%;
+  /* 高度跟着宽度等比变化：padding-top 比 aspect-ratio(var()) 兼容性更好 */
+  height: 0;
+  padding-top: calc(var(--zr-h) / var(--zr-w) * 100%);
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f4f6f2;
+  border: 1px solid rgba(61, 73, 64, 0.10);
+}
+
+.zr-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #9aa29b;
+  background: #f4f6f2;
+}
+
+.zr-frame { position: absolute; inset: 0; overflow: hidden; }
+
+/* 真实界面的 iframe：按逻辑尺寸排版，再整体等比缩放到舞台宽度 */
+.zr-iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--zr-w);
+  height: var(--zr-h);
+  border: 0;
+  display: block;
+  background: #f4f6f2;
+  color-scheme: light;
+  transform: scale(var(--zr-scale));
+  transform-origin: 0 0;
+}
+
+.zr-host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--zr-w);
+  height: var(--zr-h);
+  overflow: hidden;
+  background: #f4f6f2;
+  transform: scale(var(--zr-scale));
+  transform-origin: 0 0;
+}
+.zr-host > * { height: 100%; }
+
+/* 回放光标（挂在 body，按屏幕坐标定位） */
+.zr-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  width: 18px;
+  height: 18px;
+  margin: -2px 0 0 -2px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-999px, -999px);
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  will-change: transform;
+}
+.zr-pointer.is-visible { opacity: 1; }
+.zr-pointer::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 48, 251, 0.20), transparent 72%);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.zr-pointer.is-press::before { opacity: 1; transform: scale(1); }
+.zr-pointer svg {
+  width: 18px;
+  height: 18px;
+  fill: #2a2722;
+  stroke: #fff;
+  stroke-width: 1.4;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+}
+
+/* ---------- 桌面端能力：紧凑功能带 ---------- */
+.feature-band {
+  margin-top: 8px;
+  padding: 32px 34px 30px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffefb, #faf6ef);
+  box-shadow: var(--shadow-sm);
+}
+.band-head { margin-bottom: 22px; }
+.band-head h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+.band-head p { margin: 0; font-size: 13.5px; color: var(--ink-3); }
+
+.band-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.band-item {
+  padding: 15px 16px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+}
+.band-tag {
+  display: inline-block;
+  margin-bottom: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.band-item b { display: block; font-size: 14px; margin-bottom: 4px; }
+.band-item p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1020px) {
+  .feature-flow { gap: 66px; }
+  .feature-row,
+  .feature-row.is-flipped {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .feature-row.is-flipped .feature-figure { order: 1; }
+  .feature-row.is-flipped .feature-copy { order: 2; }
+  .feature-copy,
+  .feature-row.is-flipped .feature-copy {
+    max-width: none;
+    margin-left: 0;
+  }
+  .band-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .feature-flow { gap: 54px; }
+  .feature-figure { padding: 10px; border-radius: 14px; }
+  .feature-figure::before { top: 17px; left: 18px; }
+  .feature-badge { top: 14px; right: 16px; font-size: 10px; }
+  .feature-hint { display: none; }
+  .feature-copy h3 { font-size: 21px; }
+  .feature-body { font-size: 14px; }
+  .band-grid { grid-template-columns: 1fr; }
+  .feature-band { padding: 24px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zr-pointer { display: none; }
+  .feature-hint { display: none; }
+}
+
+@media print {
+  .feature-figure { box-shadow: none; }
+}
