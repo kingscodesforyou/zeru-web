@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI 能力 — Zeru 泽录</title>
+  <meta name="description" content="Zeru 的 AI 能力：内置 AI 助手、AI 搜索、智能整理与批量处理，以及通过 MCP、CLI 与外部 AI Agent 协作的权限体系。">
+  <meta name="theme-color" content="#fbfaf7">
+  <link rel="canonical" href="https://zeru.zhuriver.com/ai/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI 能力 — Zeru 泽录">
+  <meta property="og:description" content="在你的授权下，让 AI 搜索、归纳、整理和管理个人信息。">
+  <meta property="og:url" content="https://zeru.zhuriver.com/ai/">
+  <meta property="og:image" content="https://zeru.zhuriver.com/assets/img/zeru-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/zeru-icon.svg">
+  <link rel="stylesheet" href="../assets/css/style.css?v=dev">
+</head>
+<body>
+  <a class="z-skip" href="#main">跳到主要内容</a>
+
+  <header class="z-header" id="site-header">
+    <div class="z-header__inner">
+      <a class="z-brand" href="/" aria-label="Zeru 泽录 首页">
+        <img src="../assets/img/zeru-icon.svg" alt="" width="28" height="28">
+        <span>Zeru</span>
+        <small>泽录</small>
+      </a>
+      <nav class="z-nav" aria-label="主导航">
+        <a href="/features/">产品</a>
+        <a href="/ai/" aria-current="page">AI 能力</a>
+        <a href="/security/">隐私与安全</a>
+        <a href="/pricing/">定价</a>
+        <a href="/docs/">文档</a>
+      </nav>
+      <div class="z-header__actions">
+        <a class="z-header__login" href="/app/login">登录</a>
+        <a class="z-btn z-btn--primary z-btn--sm" href="/#download">下载</a>
+      </div>
+      <button class="z-burger" type="button" id="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="z-mobile" id="mobile-menu" aria-label="移动端导航">
+    <nav>
+      <a href="/features/">产品</a>
+      <a href="/ai/">AI 能力</a>
+      <a href="/security/">隐私与安全</a>
+      <a href="/pricing/">定价</a>
+      <a href="/docs/">文档</a>
+    </nav>
+    <div class="z-mobile__actions">
+      <a class="z-btn z-btn--ghost" href="/app/login">登录</a>
+      <a class="z-btn z-btn--primary" href="/#download">免费下载</a>
+    </div>
+  </div>
+
+  <main id="main">
+    <section class="z-page-hero">
+      <div class="z-wrap">
+        <span class="z-eyebrow">AI 能力</span>
+        <h1>让 AI 帮你整理，而不是替你做主。</h1>
+        <p class="z-lead">Zeru 的 AI 始终在你的授权范围内工作：它可以搜索、归纳和提出整理方案，但任何改动都要先经过你的确认。</p>
+        <nav class="z-page-nav" aria-label="页面内导航">
+          <a href="#assistant">内置助手</a>
+          <a href="#search">AI 搜索</a>
+          <a href="#organize">智能整理</a>
+          <a href="#confirm">确认与记录</a>
+          <a href="#agent">外部 Agent</a>
+          <a href="#workflow">定时工作流</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="z-section z-section--tight" id="assistant">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <h2>内置 AI 助手：两种模式，按需选择</h2>
+          <p class="z-lead">本地模式不需要任何密钥，数据不出本机；在线模式由你提供模型服务，能力更强。</p>
+        </div>
+        <div class="z-grid z-grid--2 z-reveal">
+          <article class="z-card">
+            <h3>本地模式 · 免费版可用</h3>
+            <p>在你的电脑上离线完成处理，不需要 API Key，也不需要联网。</p>
+            <ul class="z-points">
+              <li>摘要与要点提取</li>
+              <li>待办事项提取</li>
+              <li>标签推荐</li>
+              <li>重复内容查重</li>
+              <li>检索定位</li>
+            </ul>
+          </article>
+          <article class="z-card">
+            <h3>在线大模型 · Pro 或订阅</h3>
+            <p>接入你自己配置的第三方模型服务（如 OpenAI、DeepSeek 等），Zeru 不提供大模型服务与调用额度。</p>
+            <ul class="z-points">
+              <li>语义问答与深度润色</li>
+              <li>批量整理与智能分类</li>
+              <li>Agent 语义检索与智能规划</li>
+              <li>定时 AI 工作流</li>
+            </ul>
+          </article>
+        </div>
+        <p class="z-note z-reveal">私密便签不进入索引，AI 始终不可见。</p>
+      </div>
+    </section>
+
+    <section class="z-section z-section--soft" id="search">
+      <div class="z-wrap">
+        <div class="z-block z-block--split z-reveal">
+          <div class="z-block__copy">
+            <span class="z-eyebrow">AI 搜索</span>
+            <h2>用自然语言找到你记得的那件事</h2>
+            <p>除了关键词检索，Zeru 还提供离线语义搜索，让模糊描述也能命中相关便签。接入在线大模型后，可以用自然语言提问，由 AI 在你的便签中检索并归纳答案。</p>
+            <ul class="z-spec">
+              <li><b>全文检索</b><span>标题、正文、标签与代码块，输入即出结果</span></li>
+              <li><b>离线语义搜索</b><span>本地完成语义匹配，不需要联网</span></li>
+              <li><b>自然语言提问</b><span>在线模式下由 AI 检索并归纳，附来源便签</span></li>
+            </ul>
+          </div>
+          <div class="z-block__media">
+            <figure class="z-figure">
+              <div class="z-window">
+                <div class="z-window__bar"><i></i><i></i><i></i><span>搜索</span></div>
+                <img src="../assets/img/product/search.webp" alt="搜索窗口：关键词高亮与筛选条件" width="2360" height="1520" loading="lazy">
+              </div>
+              <figcaption>搜索窗口：可按标签、时间、收藏、归档与语义筛选。</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section" id="organize">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">智能整理与批量处理</span>
+          <h2>计划 → 预览 → 执行 → 撤销</h2>
+          <p class="z-lead">批量整理不会直接改动你的数据。AI 先给出结构化计划，你看过预览并确认后才会执行，执行后仍可一键撤销。</p>
+        </div>
+        <div class="z-grid z-grid--4 z-reveal">
+          <article class="z-card"><h3>1 · 计划</h3><p>AI 根据你的指令生成整理计划，列出将要发生的每一类操作。</p></article>
+          <article class="z-card"><h3>2 · 预览</h3><p>展示受影响的便签与变更内容，尚未改动任何数据。</p></article>
+          <article class="z-card"><h3>3 · 执行</h3><p>你确认后才执行，执行前会进行版本校验，避免覆盖新改动。</p></article>
+          <article class="z-card"><h3>4 · 撤销</h3><p>每次执行都会记录，可一键撤销回到执行前的状态。</p></article>
+        </div>
+        <ul class="z-points z-reveal" style="max-width:760px">
+          <li>支持批量移动目录、批量归档与恢复、批量打标签等操作</li>
+          <li>暂不支持批量删除、自动合并或覆盖正文</li>
+          <li>私密便签默认隔离，不会被批量操作影响</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="z-section z-section--dark" id="confirm">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">执行确认与操作记录</span>
+          <h2>每一步都留下痕迹</h2>
+          <p class="z-lead">无论是内置助手还是外部 Agent，写操作都遵循同一套规则。</p>
+        </div>
+        <div class="z-grid z-grid--3 z-reveal">
+          <article class="z-card" style="background:var(--dark-surface);border-color:var(--dark-line)">
+            <h3 style="color:var(--dark-ink)">先预览再执行</h3>
+            <p style="color:var(--dark-ink-2)">影响条数较多时，会先展示差异对比，确认后才写入。</p>
+          </article>
+          <article class="z-card" style="background:var(--dark-surface);border-color:var(--dark-line)">
+            <h3 style="color:var(--dark-ink)">操作可追溯</h3>
+            <p style="color:var(--dark-ink-2)">每次调用都会写入操作记录，可查看由谁发起、影响了哪些便签。</p>
+          </article>
+          <article class="z-card" style="background:var(--dark-surface);border-color:var(--dark-line)">
+            <h3 style="color:var(--dark-ink)">可撤销</h3>
+            <p style="color:var(--dark-ink-2)">执行结果支持一键撤销，恢复到操作前的状态。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section" id="agent">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">外部 Agent</span>
+          <h2>不只是一个笔记工具，也是 AI Agent 的信息入口</h2>
+          <p class="z-lead">Zeru 提供本地 MCP 与 CLI 接口，外部 AI Agent 可以在你授权的范围内读取和管理便签。</p>
+        </div>
+        <div class="z-arch z-reveal">
+          <div class="z-arch__row">
+            <div class="z-node"><b>外部 AI Agent</b><span>你常用的智能助手或自动化工具</span></div>
+            <div class="z-node z-node--brand"><b>MCP / CLI</b><span>本地接口，Agent 通过它发起调用</span></div>
+            <div class="z-node z-node--sage"><b>Zeru 本地应用</b><span>校验权限、生成预览、等待确认</span></div>
+            <div class="z-node"><b>本地数据</b><span>便签、目录、标签与附件</span></div>
+          </div>
+          <div class="z-arch__row">
+            <div class="z-node"><b>三档权限</b><span>只读 / 读写 / 完全，按连接授权</span></div>
+            <div class="z-node"><b>访问范围</b><span>私密便签始终排除在接口之外</span></div>
+            <div class="z-node"><b>确认机制</b><span>写操作先预览，确认后才执行</span></div>
+            <div class="z-node"><b>操作记录</b><span>调用可追溯，支持一键撤销</span></div>
+          </div>
+        </div>
+        <p class="z-note z-reveal">接口与工具清单属于技术内容，完整说明见 <a href="/docs/">技术文档</a>。</p>
+      </div>
+    </section>
+
+    <section class="z-section z-section--soft" id="workflow">
+      <div class="z-wrap">
+        <div class="z-block z-block--split z-reveal">
+          <div class="z-block__copy">
+            <span class="z-eyebrow">定时工作流</span>
+            <h2>让 AI 定期帮你收件，但只建不改</h2>
+            <p>定时 AI 工作流可以按你设定的时间整理内容，但它只会新建结果，不会直接修改已有便签。所有产出都会进入收件箱，由你审阅后再决定是否采纳。</p>
+            <ul class="z-points">
+              <li>只建不改，结果进入收件箱审阅</li>
+              <li>属于 Pro 与云同步订阅权益</li>
+              <li>需要自行配置第三方模型 API Key</li>
+            </ul>
+          </div>
+          <div class="z-block__media">
+            <div class="z-card">
+              <h3>使用前提</h3>
+              <p>在线 AI 能力需要 Zeru Pro 买断授权或云同步订阅，并自行配置第三方大模型 API Key。模型调用费用由模型服务商收取，Zeru 不提供大模型服务与调用额度。</p>
+              <p style="margin-top:12px">免费版可使用本地模式，无需密钥，数据不出本机。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section z-section--tight">
+      <div class="z-wrap">
+        <div class="z-cta z-reveal">
+          <div>
+            <h2>把整理交给 AI，把决定权留给自己</h2>
+            <p class="z-lead">先免费体验本地模式，再按需解锁在线能力。</p>
+            <div class="z-cta__actions">
+              <a class="z-btn z-btn--primary z-btn--lg" href="/#download">免费下载 Zeru</a>
+              <a class="z-btn z-btn--ghost z-btn--lg" href="/pricing/">查看定价</a>
+            </div>
+          </div>
+          <div class="z-cta__media">
+            <img src="../assets/img/product/note-todo.webp" alt="便签：本周待办" width="920" height="1120" loading="lazy">
+            <img src="../assets/img/product/note-code.webp" alt="便签：代码片段" width="860" height="800" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="z-footer">
+    <div class="z-wrap">
+      <div class="z-footer__grid">
+        <div class="z-footer__brand">
+          <a class="z-brand" href="/">
+            <img src="../assets/img/zeru-icon.svg" alt="" width="28" height="28">
+            <span>Zeru</span>
+            <small>泽录</small>
+          </a>
+          <p>本地优先的个人桌面信息管理工具。让想法留在桌面，整理交给 AI。</p>
+        </div>
+        <div>
+          <h4>产品</h4>
+          <ul>
+            <li><a href="/features/">产品功能</a></li>
+            <li><a href="/ai/">AI 能力</a></li>
+            <li><a href="/security/">隐私与安全</a></li>
+            <li><a href="/pricing/">定价</a></li>
+            <li><a href="/demo/">在线体验</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>资源</h4>
+          <ul>
+            <li><a href="/docs/">文档</a></li>
+            <li><a href="https://github.com/kingscodesforyou/zeru-download/releases" rel="noopener">下载中心（Releases）</a></li>
+            <li><a href="https://gitee.com/value-bucm/zeru-download/releases" rel="noopener">Gitee 镜像</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>账号与支持</h4>
+          <ul>
+            <li><a href="/app/login">登录</a></li>
+            <li><a href="/app/account">账号与授权</a></li>
+            <li><a href="/app/pricing">在线购买</a></li>
+            <li><a href="mailto:server@zhuriver.com">server@zhuriver.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="z-footer__legal">
+        <a href="/terms/">服务条款</a>
+        <a href="/privacy/">隐私政策</a>
+        <a href="/refund/">退款政策</a>
+        <a href="https://beian.miit.gov.cn/" rel="noopener">粤ICP备2026107251号-4</a>
+        <span class="z-copy">© 2026 zhuriver · Zeru 泽录</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=dev" defer></script>
+</body>
+</html>

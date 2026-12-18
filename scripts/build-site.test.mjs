@@ -34,10 +34,20 @@ test('dist-cn contains expected routes, metadata, and synced Zeru_web/app', () =
     'en/index.html',
     'docs/index.html',
     'docs/docs.css',
+    'features/index.html',
+    'ai/index.html',
+    'security/index.html',
+    'pricing/index.html',
+    'privacy/index.html',
+    'terms/index.html',
+    'refund/index.html',
+    'sitemap.xml',
+    'robots.txt',
     'app/index.html',
     'demo/index.html',
     'demo/zeru-icon.svg',
     'assets/css/style.css',
+    'assets/css/legacy.css',
     'assets/js/main.js',
   ];
   for (const rel of requiredFiles) {
@@ -73,6 +83,9 @@ test('dist-cn contains expected routes, metadata, and synced Zeru_web/app', () =
   );
   assert.match(enHtml, /<span data-download-label>Download for Windows<\/span>/);
   assert.match(enHtml, /Backup Channel/);
+  assert.match(enHtml, /assets\/css\/style\.css\?v=[a-f0-9]{8}/);
+  assert.match(enHtml, /assets\/js\/main\.js\?v=[a-f0-9]{8}/);
+  assert.doesNotMatch(enHtml, /assets\/css\/legacy\.css/);
 
   const docsHtml = fs.readFileSync(path.join(DIST_CN, 'docs', 'index.html'), 'utf8');
   assert.match(docsHtml, /<link rel="canonical" href="https:\/\/zeru\.zhuriver\.com\/docs\/">/);
@@ -128,6 +141,10 @@ test('dist-global contains expected routes, hreflang, USD pricing, and legal pag
     /data-download-btn="primary"[^>]*href="https:\/\/github\.com\/kingscodesforyou\/zeru-download\/releases\/latest\/download\/Zeru-Global-Setup-win-x64\.exe"/,
   );
   assert.doesNotMatch(rootHtml, /class="btn btn-primary"[^>]*>(?:(?!<\/a>)[\s\S])*?GitHub Releases(?:(?!<\/a>)[\s\S])*?<\/a>/);
+  assert.match(rootHtml, /assets\/css\/style\.css\?v=[a-f0-9]{8}/);
+  assert.match(rootHtml, /assets\/js\/main\.js\?v=[a-f0-9]{8}/);
+  assert.doesNotMatch(rootHtml, /assets\/css\/legacy\.css/);
+  assert.match(rootHtml, /<span data-download-label>Download for Windows<\/span>/);
 
   const zhHtml = fs.readFileSync(path.join(DIST_GLOBAL, 'zh', 'index.html'), 'utf8');
   assert.match(zhHtml, /<link rel="canonical" href="https:\/\/zeru\.cc\/zh\/">/);
@@ -136,8 +153,17 @@ test('dist-global contains expected routes, hreflang, USD pricing, and legal pag
     zhHtml,
     /data-download-btn="primary"[^>]*href="https:\/\/github\.com\/kingscodesforyou\/zeru-download\/releases\/latest\/download\/Zeru-Global-Setup-win-x64\.exe"/,
   );
-  assert.match(zhHtml, /data-download-btn="primary"(?:(?!<\/a>)[\s\S])*?>\s*(?:<svg[\s\S]*?<\/svg>\s*)?下载\s*<\/a>/);
+  assert.match(zhHtml, /data-download-btn="primary"(?:(?!<\/a>)[\s\S])*?>\s*(?:<svg[\s\S]*?<\/svg>\s*)?(?:<span data-download-label>)?下载(?: Windows 版)?(?:<\/span>)?\s*<\/a>/);
   assert.doesNotMatch(zhHtml, /class="btn btn-primary"[^>]*>(?:(?!<\/a>)[\s\S])*?GitHub Releases(?:(?!<\/a>)[\s\S])*?<\/a>/);
+  assert.match(zhHtml, /assets\/css\/style\.css\?v=[a-f0-9]{8}/);
+  assert.match(zhHtml, /assets\/js\/main\.js\?v=[a-f0-9]{8}/);
+  assert.doesNotMatch(zhHtml, /assets\/css\/legacy\.css/);
+  assert.match(zhHtml, /\$39\.99/);
+  assert.match(zhHtml, /\$29\.99/);
+
+  // 品牌改版后国际站不再分发展示运行时（其 bundle 含 CN-only 文案）
+  assert.ok(!fs.existsSync(path.join(DIST_GLOBAL, 'assets', 'showcase')), 'dist-global must not ship assets/showcase');
+  assert.ok(!fs.existsSync(path.join(DIST_GLOBAL, 'assets', 'js', 'showcase.js')), 'dist-global must not ship the unused showcase loader');
 
   const docsHtml = fs.readFileSync(path.join(DIST_GLOBAL, 'docs', 'index.html'), 'utf8');
   assert.match(docsHtml, /<link rel="canonical" href="https:\/\/zeru\.cc\/docs\/">/);
@@ -145,7 +171,7 @@ test('dist-global contains expected routes, hreflang, USD pricing, and legal pag
 
   const zhDocsHtml = fs.readFileSync(path.join(DIST_GLOBAL, 'zh', 'docs', 'index.html'), 'utf8');
   assert.match(zhDocsHtml, /<link rel="canonical" href="https:\/\/zeru\.cc\/zh\/docs\/">/);
-  assert.match(zhDocsHtml, /\.\.\/\.\.\/assets\/css\/style\.css/);
+  assert.match(zhDocsHtml, /\.\.\/\.\.\/assets\/css\/legacy\.css/);
 
   const portalHtml = fs.readFileSync(path.join(DIST_GLOBAL, 'app', 'index.html'), 'utf8');
   assert.match(portalHtml, /<html lang="en">/);

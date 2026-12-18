@@ -1,957 +1,709 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>泽录 Zeru — 本地优先、可被 AI 托付的桌面便签</title>
-  <meta name="description" content="泽录是一款本地优先的桌面便签：浮动便签窗、无限层级树、多级标签、分栏/时间线/日历三态主界面、全文与离线语义搜索、提醒、五种同步通道与零知识私密库；内置 MCP / CLI，让 AI 在计划-预览-执行-撤销的安全边界内替你打理。支持 Windows、macOS 与 Linux。">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zeru 泽录 — 让想法留在桌面，整理交给 AI</title>
+  <meta name="description" content="Zeru 是一款本地优先的桌面信息管理与 AI 协作软件。随手捕捉灵感，用自己的方式整理，并在你的授权下，让 AI 帮你搜索、归纳与执行。支持 Windows、macOS 与 Linux。">
+  <meta name="theme-color" content="#fbfaf7">
   <link rel="canonical" href="https://zeru.zhuriver.com/">
   <link rel="alternate" hreflang="zh-CN" href="https://zeru.zhuriver.com/">
   <link rel="alternate" hreflang="en" href="https://zeru.zhuriver.com/en/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="泽录 Zeru — 本地优先、可被 AI 托付的桌面便签">
-  <meta property="og:description" content="碎念，安放于桌面，数据归你。本地优先、买断可选、可被 AI 托付的个人便签。">
+  <meta property="og:title" content="Zeru 泽录 — 让想法留在桌面，整理交给 AI">
+  <meta property="og:description" content="Zeru 是一款本地优先的个人桌面信息管理工具。随手捕捉灵感，用自己的方式整理，并在你的授权下，让 AI 帮你搜索、归纳与执行。">
   <meta property="og:url" content="https://zeru.zhuriver.com/">
   <meta property="og:image" content="https://zeru.zhuriver.com/assets/img/zeru-og.png">
-  <meta property="og:site_name" content="泽录 Zeru">
+  <meta property="og:site_name" content="Zeru 泽录">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#f7f4ee">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Zeru 泽录 — 让想法留在桌面，整理交给 AI">
+  <meta name="twitter:description" content="本地优先的个人桌面信息管理工具，支持 AI 协作。">
+  <meta name="twitter:image" content="https://zeru.zhuriver.com/assets/img/zeru-og.png">
   <link rel="icon" type="image/svg+xml" href="assets/img/zeru-icon.svg">
-  <link rel="alternate icon" href="assets/img/zeru-icon.png">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/showcase/stage.css">
+  <link rel="apple-touch-icon" href="assets/img/zeru-icon.png">
+  <link rel="preload" as="image" href="assets/img/product/manager.webp">
+  <link rel="stylesheet" href="assets/css/style.css?v=dev">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Zeru 泽录",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Windows, macOS, Linux",
+    "description": "Zeru 是一款本地优先的桌面信息管理与 AI 协作软件。",
+    "url": "https://zeru.zhuriver.com/",
+    "downloadUrl": "https://gitee.com/value-bucm/zeru-download/releases/latest",
+    "softwareVersion": "1.1.1",
+    "offers": [
+      { "@type": "Offer", "name": "免费本地版", "price": "0", "priceCurrency": "CNY" },
+      { "@type": "Offer", "name": "Zeru Pro 买断版", "price": "98", "priceCurrency": "CNY" },
+      { "@type": "Offer", "name": "云同步订阅（年付）", "price": "90", "priceCurrency": "CNY" }
+    ]
+  }
+  </script>
 </head>
 <body>
+  <a class="z-skip" href="#main">跳到主要内容</a>
 
-  <!-- ========== 顶栏 ========== -->
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="./">
-        <img src="assets/img/zeru-icon.svg" alt="泽录 Zeru logo">
-        泽录<span class="brand-en">ZERU</span>
+  <header class="z-header" id="site-header">
+    <div class="z-header__inner">
+      <a class="z-brand" href="/" aria-label="Zeru 泽录 首页">
+        <img src="assets/img/zeru-icon.svg" alt="" width="28" height="28">
+        <span>Zeru</span>
+        <small>泽录</small>
       </a>
-      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+      <nav class="z-nav" aria-label="主导航">
+        <a href="/features/">产品</a>
+        <a href="/ai/">AI 能力</a>
+        <a href="/security/">隐私与安全</a>
+        <a href="/pricing/">定价</a>
+        <a href="/docs/">文档</a>
+      </nav>
+      <div class="z-header__actions">
+        <a class="z-header__login" href="/app/login">登录</a>
+        <a class="z-btn z-btn--primary z-btn--sm" data-download-btn="primary" data-release-api="https://gitee.com/api/v5/repos/value-bucm/zeru-download/releases/latest" data-url-windows="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64-setup.exe" data-url-macos-arm64="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_aarch64.dmg" data-url-macos-x64="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64.dmg" data-url-linux="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_amd64.AppImage" href="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64-setup.exe">下载</a>
+      </div>
+      <button class="z-burger" type="button" id="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单">
         <span></span><span></span><span></span>
       </button>
-      <nav class="nav-links">
-        <a href="#features">功能</a>
-        <a href="#ai">AI 集成</a>
-        <a href="#security">安全与隐私</a>
-        <a href="#sync">同步</a>
-        <a href="#pricing">定价</a>
-        <a href="#faq">FAQ</a>
-        <a href="docs/">文档</a>
-        <a href="demo/">在线体验</a>
-        <a href="/app/account">账号</a>
-        <a class="lang-switch" href="en/" lang="en" hreflang="en">English</a>
-      </nav>
-      <a class="btn btn-primary btn-sm header-cta" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-        下载
-      </a>
     </div>
   </header>
 
-  <!-- ========== 首屏 ========== -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow"><i class="dot"></i>本地优先 · 桌面便签 · AI 可托付</span>
-        <h1>碎念，安放于桌面</h1>
-        <p class="hero-sub">你的念头，安放在自己的电脑上。无需注册、断网照用；想自己打理就自己打理，想交给 AI 就交给 AI——数据始终归你。</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#download">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            下载泽录
-          </a>
-          <a class="btn btn-ghost" href="#features">了解功能</a>
-        </div>
-        <p class="hero-meta"><span class="ver">v1.1.1</span><span>Windows 10/11 · macOS · Linux</span><span>数据只存本机</span></p>
-      </div>
-
-      <div class="hero-visual">
-        <div class="desk">
-          <div class="desk-dots"><i></i><i></i><i></i></div>
-          <span class="desk-caption">泽录 · 你的桌面</span>
-
-          <div class="note note-yellow">
-            <p class="note-title">周五 · 会议备忘</p>
-            <ul class="todo">
-              <li class="done"><span class="box"></span>整理需求评审结论</li>
-              <li class="done"><span class="box"></span>给设计稿提意见</li>
-              <li><span class="box"></span>写周报</li>
-              <li><span class="box"></span>预订下周会议室</li>
-            </ul>
-          </div>
-
-          <div class="note note-blue">
-            <p class="note-title">代码片段</p>
-            <div class="codechip"><span class="kw">def</span> <span class="fn">retry</span>(fn, times=<span class="str">3</span>):
-    <span class="kw">for</span> i <span class="kw">in</span> range(times):
-        <span class="kw">try</span>: <span class="kw">return</span> fn()
-        <span class="kw">except</span>: time.sleep(<span class="str">2</span>**i)</div>
-          </div>
-
-          <div class="note note-pink">
-            <p class="quote">凡是过去，皆为序章。</p>
-            <div class="tagrow"><i># 摘抄</i><i># 读书</i></div>
-          </div>
-
-          <span class="desk-chip chip-boss">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
-            老板键 · 一键隐藏
-          </span>
-          <span class="desk-chip chip-pin">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
-            已置顶 · 永远在最前
-          </span>
-        </div>
-      </div>
+  <div class="z-mobile" id="mobile-menu" aria-label="移动端导航">
+    <nav>
+      <a href="/features/">产品</a>
+      <a href="/ai/">AI 能力</a>
+      <a href="/security/">隐私与安全</a>
+      <a href="/pricing/">定价</a>
+      <a href="/docs/">文档</a>
+    </nav>
+    <div class="z-mobile__actions">
+      <a class="z-btn z-btn--ghost" href="/app/login">登录</a>
+      <a class="z-btn z-btn--primary" href="#download">免费下载</a>
     </div>
-  </section>
+  </div>
 
-  <!-- ========== 核心功能 ========== -->
-  <section class="section" id="features">
-    <div class="wrap">
-      <div class="section-head center reveal">
-        <p class="kicker">Features · v1.1</p>
-        <h2>轻，但已经长全了</h2>
-        <p class="lead">把记下的东西真的整理好。下面每一块都是产品本身的界面：静态时停在一条真实的便签上，鼠标移上去，它会按你平时的操作动起来。</p>
-      </div>
+  <main id="main">
 
-      <!-- v1.1 更新 -->
-      <div class="whatsnew reveal">
-        <div class="wn-head">
-          <span class="wn-badge">v1.1</span>
-          <div>
-            <b>新的 v1.1：看得更全，也理得更顺</b>
-            <p>三态主界面、多级标签与全年热力图，都在这一版里。</p>
+    <!-- ========== Hero ========== -->
+    <section class="z-hero" id="top">
+      <div class="z-wrap z-hero__grid">
+        <div class="z-hero__copy">
+          <div class="z-hero__tags">
+            <span class="z-tag"><i></i>本地优先</span>
+            <span class="z-tag"><i></i>AI 协作</span>
+            <span class="z-tag"><i></i>免费版无需注册</span>
           </div>
-        </div>
-        <div class="wn-grid">
-          <div class="wn-item">
-            <i>01 · 主界面</i>
-            <b>分栏 / 时间线 / 日历</b>
-            <p>三种布局随时切换，同一份筛选与搜索结果，换个形态继续看。</p>
-          </div>
-          <div class="wn-item">
-            <i>02 · 日历</i>
-            <b>全年便签热力图</b>
-            <p>哪天写得最多一眼看清，点格子直达当日便签与新建入口。</p>
-          </div>
-          <div class="wn-item">
-            <i>03 · 标签</i>
-            <b>多级标签，选父含子</b>
-            <p>用 / 划分层级；重命名、合并、删除都按整棵标签子树级联。</p>
-          </div>
-          <div class="wn-item">
-            <i>04 · 细节</i>
-            <b>更顺手的小改进</b>
-            <p>便签右键「在文件资源管理器中显示」；编辑器工具栏自动收进「⋯」。</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="feature-flow">
-      <div class="feature-row reveal">
-        <div class="feature-figure">
-          <span class="feature-badge"><i class="live-dot"></i>真实界面</span>
-          <div class="zr-stage" data-showcase="views" role="img" aria-label="三种看法，同一份便签"><span class="zr-placeholder">产品界面预览</span></div>
-          <span class="feature-hint">移到图上试一下</span>
-        </div>
-        <div class="feature-copy">
-          <p class="feature-step"><b>01</b>主界面</p>
-          <h3>三种看法，同一份便签</h3>
-          <p class="feature-body">分栏专注整理、时间线回看灵感、日历纵览月度节奏——同一份便签换形态继续看。这里的每次点击都由真实主界面响应，不是录屏，也不是示意图。</p>
-          <ul class="feature-points">
-            <li>分栏 / 时间线 / 日历</li>
-            <li>日历带全年热力图</li>
-            <li>切换不打断当前选中</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="feature-row is-flipped reveal">
-        <div class="feature-figure">
-          <span class="feature-badge"><i class="live-dot"></i>真实界面</span>
-          <div class="zr-stage" data-showcase="editor" data-note-id="week-todo" role="img" aria-label="顺手不打断的编辑器"><span class="zr-placeholder">产品界面预览</span></div>
-          <span class="feature-hint">移到图上试一下</span>
-        </div>
-        <div class="feature-copy">
-          <p class="feature-step"><b>02</b>便签窗</p>
-          <h3>顺手不打断的编辑器</h3>
-          <p class="feature-body">轻量 Markdown 富文本：标题、清单、代码块一键复制、行内代码、粘贴图片与本地附件。停止输入约 300ms 即原子落盘，写完就是存完。</p>
-          <ul class="feature-points">
-            <li>标题 · 清单 · 代码块</li>
-            <li>Ctrl+Shift+V 纯文本粘贴</li>
-            <li>边写边存，崩了也不丢</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="feature-row reveal">
-        <div class="feature-figure">
-          <span class="feature-badge"><i class="live-dot"></i>真实界面</span>
-          <div class="zr-stage" data-showcase="tag" role="img" aria-label="多级标签，选父含子"><span class="zr-placeholder">产品界面预览</span></div>
-          <span class="feature-hint">移到图上试一下</span>
-        </div>
-        <div class="feature-copy">
-          <p class="feature-step"><b>03</b>多级标签</p>
-          <h3>多级标签，选父含子</h3>
-          <p class="feature-body">标签用 / 划分层级（如 开发/前端），父标签自动析出、点选即包含整棵子树。重命名、合并、删除都按子树级联。</p>
-          <ul class="feature-points">
-            <li>用 / 划分层级</li>
-            <li>选父含子，自动汇总</li>
-            <li>与状态、时间组合筛选</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="feature-row is-flipped reveal">
-        <div class="feature-figure">
-          <span class="feature-badge"><i class="live-dot"></i>真实界面</span>
-          <div class="zr-stage" data-showcase="search" role="img" aria-label="一搜即达"><span class="zr-placeholder">产品界面预览</span></div>
-          <span class="feature-hint">移到图上试一下</span>
-        </div>
-        <div class="feature-copy">
-          <p class="feature-step"><b>04</b>搜索</p>
-          <h3>一搜即达</h3>
-          <p class="feature-body">本地全文索引 + 离线语义搜索，千条便签半秒内出结果。支持 tag: / is: / title: / path: / updated: 语法与中文拆字模糊召回。</p>
-          <ul class="feature-points">
-            <li>本地全文 + 离线语义</li>
-            <li>tag: / is: / updated: 语法</li>
-            <li>中文拆字模糊召回</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="feature-row reveal">
-        <div class="feature-figure">
-          <span class="feature-badge"><i class="live-dot"></i>真实界面</span>
-          <div class="zr-stage" data-showcase="tree" role="img" aria-label="会长出结构的树"><span class="zr-placeholder">产品界面预览</span></div>
-          <span class="feature-hint">移到图上试一下</span>
-        </div>
-        <div class="feature-copy">
-          <p class="feature-step"><b>05</b>便签树</p>
-          <h3>会长出结构的树</h3>
-          <p class="feature-body">无限层级树状便签，拖拽即移动整棵子树，面包屑随时回溯。收藏、归档、智能视图与 30 天回收站（支持子树恢复）一应俱全。</p>
-          <ul class="feature-points">
-            <li>无限层级，拖拽整棵子树</li>
-            <li>收藏 · 归档 · 智能视图</li>
-            <li>回收站 30 天，可子树恢复</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="feature-band reveal">
-        <div class="band-head">
-          <h3>还有这些，是桌面端才做得到的事</h3>
-          <p>浏览器里没有对应的窗口，所以不做示意图——下载客户端就能用。</p>
-        </div>
-        <ul class="band-grid">
-          <li class="band-item reveal d0">
-            <span class="band-tag">浮动窗</span>
-            <b>每条便签独立成窗</b>
-            <p>全局快捷键半秒唤起；置顶、贴边收起、桌面嵌入三种形态。</p>
-          </li>
-          <li class="band-item reveal d1">
-            <span class="band-tag">系统提醒</span>
-            <b>到期原生通知</b>
-            <p>定时 / 周期 / 延迟提醒，稍后提醒与免打扰都算好了。</p>
-          </li>
-          <li class="band-item reveal d2">
-            <span class="band-tag">快捷键</span>
-            <b>老板键一键清屏</b>
-            <p>新建、管理器、搜索全部可改键，并自动检测冲突。</p>
-          </li>
-          <li class="band-item reveal d3">
-            <span class="band-tag">跨平台</span>
-            <b>换机一键迁移</b>
-            <p>Windows 完整支持，macOS 与 Linux 提供核心能力。</p>
-          </li>
-        </ul>
-      </div>
-      </div>
-
-      <!-- 完整能力清单 -->
-      <div class="cap-block reveal">
-        <div class="cap-head">
-          <h3>完整能力清单</h3>
-          <span>当前版本已提供 · 按使用场景归类</span>
-        </div>
-        <div class="cap-grid">
-          <div class="cap-col">
-            <h4>记录与编辑</h4>
-            <ul>
-              <li>独立浮动便签窗 · 全局快捷键唤起</li>
-              <li>置顶 / 贴边收起 / 桌面嵌入态</li>
-              <li>Markdown 富文本 · 代码块一键复制</li>
-              <li>复选框清单 · 图片粘贴 · 本地附件</li>
-              <li>纯文本粘贴净化 · 毫秒级自动保存</li>
-              <li>退出保存握手 · 崩溃恢复草稿</li>
-            </ul>
-          </div>
-          <div class="cap-col">
-            <h4>组织与回顾</h4>
-            <ul>
-              <li>无限层级树 · 拖拽整棵子树</li>
-              <li>多级标签 · 选父含子 · 组合筛选</li>
-              <li>分栏 / 时间线 / 日历三态布局</li>
-              <li>日历全年热力图 · 当日抽屉</li>
-              <li>收藏 / 归档 / 智能视图</li>
-              <li>回收站 30 天 · 子树恢复</li>
-            </ul>
-          </div>
-          <div class="cap-col">
-            <h4>检索与提醒</h4>
-            <ul>
-              <li>本地全文索引 · 离线语义搜索</li>
-              <li>tag: / is: / title: / path: / updated:</li>
-              <li>中文拆字模糊召回 · 本地搜索历史</li>
-              <li>定时 / 周期 / 延迟提醒</li>
-              <li>稍后提醒 · 免打扰 · 离线补发</li>
-              <li>邮箱 / 短信端外提醒（积分计费）</li>
-            </ul>
-          </div>
-          <div class="cap-col">
-            <h4>数据与接入</h4>
-            <ul>
-              <li>原子写入 · 自动备份 · 历史快照</li>
-              <li>零知识私密库 · AI 永不可见</li>
-              <li>JSON / Markdown / TXT 导出与导入</li>
-              <li>文件夹 / 局域网 / WebDAV / S3 / 自建云</li>
-              <li>MCP + CLI · 近 40 项工具</li>
-              <li>三档权限 · 审计日志 · 一键撤销</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== AI 集成 ========== -->
-  <section class="ai-band" id="ai">
-    <div class="wrap ai-grid">
-      <div>
-        <div class="section-head reveal" style="margin-bottom:0">
-          <p class="kicker">AI Agent</p>
-          <h2>让 AI 替你打理便签</h2>
-          <p class="lead">不把数据交出去，而是把能力请进来。AI 在泽录里始终是可预览、可撤销、可审计的助手；你的私密便签，它永远看不到。</p>
-        </div>
-        <ul class="ai-points">
-          <li class="reveal">
-            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-            <div><b>本地接入,MCP 与 CLI 双通道</b><p>内置 zeru-mcp 服务器与 zeru-cli，近 40 项工具覆盖搜索、增删改、移动、归档、合并、提醒与回滚；基础接口免费开放，Pro 权益解锁 Agent 语义检索与智能规划能力。</p></div>
-          </li>
-          <li class="reveal d1">
-            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-            <div><b>三档权限，步步有确认</b><p>Read / Write / Full 三档授权;批量操作先预览再执行,Full 档逐次二次确认，绝不先斩后奏。</p></div>
-          </li>
-          <li class="reveal d2">
-            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-            <div><b>审计日志，一键撤销</b><p>每次操作留痕且防篡改，支持一键撤销;乐观锁防止并发覆盖，冲突时返回最新快照。</p></div>
-          </li>
-          <li class="reveal d3">
-            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-            <div><b>私密便签,AI 永不可见</b><p>私密便签及其子树对 AI 完全隐藏，零知识加密，主密码不出本机。</p></div>
-          </li>
-          <li class="reveal d4">
-            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-            <div><b>内置 AI 助手，四步闭环</b><p>伴随窗口随叫随到：语义问答、总结分析、标签推荐、批量整理与智能分类——计划 → 预览 → 执行 → 撤销，每一步都可控。本地模式免费可用（离线摘要、待办、标签与检索定位）；语义问答、批量整理与智能分类需 Zeru Pro。</p></div>
-          </li>
-          <li class="reveal d4">
-            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-            <div><b>定时 AI 工作流，只建不改</b><p>按每日、每周或自定义周期自动汇总待办与近况，遵守「只建不改」原则：仅生成新便签并送入「工作流收件箱」待你审阅，绝不静默修改既有便签。</p></div>
-          </li>
-        </ul>
-        <div class="tool-chips reveal">
-          <span class="tool-chips-label">常用工具</span>
-          <code>search_notes</code><code>create_note</code><code>merge_notes</code><code>move_note</code><code>ask_notes</code><code>suggest_tags_semantic</code><code>rollback_note</code>
-        </div>
-      </div>
-
-      <div class="ai-mock reveal d1" aria-hidden="true">
-        <div class="ai-mock-head">
-          <span class="avatar">AI</span>
-          <b>泽录 AI 助手</b>
-          <span class="status">● 已连接 · 本地</span>
-        </div>
-        <div class="ai-mock-body">
-          <div class="bubble user">帮我把最近的会议便签归到「项目启动」,再打上标签</div>
-          <div class="bubble bot">已生成执行计划，请确认后执行:</div>
-          <div class="plan-card">
-            <div class="plan-steps">
-              <span class="done">计划 ✓</span><span class="now">预览</span><span>执行</span><span>撤销</span>
-            </div>
-            <ul class="plan-list">
-              <li><span class="box checked"></span>移动 3 条便签 → 项目启动</li>
-              <li><span class="box checked"></span>为 3 条便签添加标签「会议」</li>
-              <li><span class="box"></span>设置摘要提醒(明天 09:00)</li>
-            </ul>
-            <div class="plan-foot">
-              <button class="mini" type="button">取消</button>
-              <button class="mini primary" type="button">确认执行</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== 安全与隐私 ========== -->
-  <section class="section" id="security" style="padding-top:88px">
-    <div class="wrap">
-      <div class="section-head center reveal">
-        <p class="kicker">Security &amp; Privacy</p>
-        <h2>数据在你手里，一直都在</h2>
-        <p class="lead">别人把数据搬上云，我们把数据留在你手里——这是泽录和大家不一样的地方。核心功能零网络依赖，断网照用；每一处保存都有兜底。</p>
-      </div>
-      <div class="sec-grid">
-        <div class="sec-card reveal">
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></svg>本地优先</h3>
-          <p>数据只存本机，无需注册登录，默认零配置;核心功能零网络依赖，飞行模式也照用。</p>
-        </div>
-        <div class="sec-card reveal d1">
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>原子写入与自检</h3>
-          <p>每次保存原子落盘，不惧断电与崩溃;启动时自动自检修复，数据状态始终可靠。</p>
-        </div>
-        <div class="sec-card reveal d2">
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>备份与历史快照</h3>
-          <p>自动备份、升级前强制备份、手动备份三重保障;历史快照内容寻址，正文随时回滚。</p>
-        </div>
-        <div class="sec-card reveal">
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>零知识私密库</h3>
-          <p>AES-GCM + Argon2 主密码加密，独立私密库;锁定态下界面与搜索都看不到，更不会进索引。</p>
-        </div>
-        <div class="sec-card reveal d1">
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>开放导出</h3>
-          <p>JSON / Markdown / TXT 全量导出，JSON 数据包与 Markdown 目录导入；数据永远是你的，随时带走。</p>
-        </div>
-        <div class="sec-card reveal d2">
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>安静不越界</h3>
-          <p>无强制联网，无静默数据收集;同步与否、同步到哪，决定权始终在你。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== 同步 ========== -->
-  <section class="sync-band" id="sync">
-    <div class="wrap">
-      <div class="section-head center reveal">
-        <p class="kicker">Sync</p>
-        <h2>同步，按你的方式来</h2>
-        <p class="lead">五种免费通道自己挑，密钥与配对全在本机完成，不强制注册任何账号。想要省心？另有官方托管订阅，开箱即用。</p>
-      </div>
-      <div class="channel-grid">
-        <div class="channel reveal">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></div>
-          <b>本地文件夹</b><span>指向任意目录，放进网盘即可同步</span>
-        </div>
-        <div class="channel reveal d1">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.29a11 11 0 0 1 14 0"/><path d="M8.5 16.43a6 6 0 0 1 7 0"/></svg></div>
-          <b>局域网直连</b><span>TLS 加密，一次性配对码授权设备</span>
-        </div>
-        <div class="channel reveal d2">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></div>
-          <b>WebDAV</b><span>兼容主流网盘与自建服务</span>
-        </div>
-        <div class="channel reveal d3">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></div>
-          <b>S3 对象存储</b><span>兼容 AWS S3 及各类兼容服务</span>
-        </div>
-        <div class="channel reveal d4">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg></div>
-          <b>自建云端</b><span>自建服务端 zeru-cloud，数据完全自持</span>
-        </div>
-      </div>
-      <ul class="sync-notes">
-        <li class="reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>WebDAV 与 S3 可选端到端同步口令，服务端也无法读取内容。</li>
-        <li class="reveal d1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>同步冲突自动生成副本，绝不静默覆盖任何一条便签。</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ========== 定价与权益 ========== -->
-  <section class="section" id="pricing">
-    <div class="wrap">
-      <div class="section-head center reveal">
-        <p class="kicker">Pricing</p>
-        <h2>核心免费，按需扩展</h2>
-        <p class="lead">该免费的都免费：桌面便签、五种同步通道、AI 本地模式，永久可用。付费只买两样——省心的官方托管同步，和在线大模型的接入便利。</p>
-      </div>
-      <div class="pricing-grid">
-        <div class="pricing-card reveal">
-          <span class="pricing-badge">免费本地版</span>
-          <h3>本地优先 · 基础版</h3>
-          <p class="pricing-price">¥0<small>永久免费 · 无需注册</small></p>
-          <p class="pricing-desc">完整桌面便签体验与本地数据主权，打开即用。</p>
-          <ul class="pricing-list">
-            <li>无限桌面便签、树状组织、全文与离线本地语义搜索、提醒</li>
-            <li><span><b>内置 AI 助手本地模式</b>：离线完成摘要、待办、标签、查重与检索定位，不调用大模型、无需密钥，数据不出本机</span></li>
-            <li>零知识加密私密便签,AI 永不可见</li>
-            <li>内置 MCP / CLI 基础接口，本地接入外部 AI Agent</li>
-            <li>5 种免费同步通道:文件夹 / 局域网 / WebDAV / S3 / 自建云端</li>
-          </ul>
-          <div class="pricing-actions">
-            <a class="btn btn-ghost btn-sm" href="#download">免费下载</a>
-          </div>
-        </div>
-
-        <div class="pricing-card reveal d1">
-          <span class="pricing-badge">买断授权</span>
-          <h3>Zeru Pro 买断版</h3>
-          <p class="pricing-price">¥98<small>一次性付费 · 当前主版本内有效</small></p>
-          <p class="pricing-desc">解锁当前主版本（1.x）内接入大模型的完整 AI 能力与无人值守整理工作流；跨主版本升级需另行购买。</p>
-          <ul class="pricing-list">
-            <li>包含免费本地版全部能力</li>
-            <li>内置 AI 助手接入在线大模型：语义问答、深度润色、批量整理与智能分类（计划 → 预览 → 执行 → 撤销）</li>
-            <li>定时 AI 工作流（只建不改、收件箱审阅）与 Agent 语义能力</li>
-            <li>首次联网激活后即可离线使用，当前主版本（1.x）内永久有效（2 台设备换绑；7 天内支持自助全额退）</li>
-          </ul>
-          <p class="pricing-note">AI 功能需自行配置第三方大模型 API（如 OpenAI、DeepSeek 等），本产品不提供大模型服务与调用额度。</p>
-          <div class="pricing-actions">
-            <a class="btn btn-ghost btn-sm" href="/app/pricing?plan=pro_perpetual">购买买断授权</a>
-            <a class="btn btn-ghost btn-sm" href="/app/trial?type=pro">先试用 3 个月</a>
-          </div>
-        </div>
-
-        <div class="pricing-card featured reveal d2">
-          <span class="pricing-badge">云同步订阅 · 推荐</span>
-          <h3>泽录云同步订阅</h3>
-          <p class="pricing-price">¥9<small>/ 月 · 年付 ¥90（省 ¥18，合每月 ¥7.5）</small></p>
-          <p class="pricing-desc">省心官方托管多端实时同步 + 全套 Pro AI 权益。每天不到三毛钱，换回多端同步的省心与全套 Pro AI 权益。</p>
-          <ul class="pricing-list">
-            <li>官方托管多端实时云同步 + 5 GB 云端空间 · 最多 10 台设备</li>
-            <li>每月赠送 20 泽录积分（当期有效），单独购买积分享 9 折优惠</li>
-            <li>订阅期内完整包含全套 Pro AI 权益（含定时工作流与 Agent 语义能力）</li>
-            <li>24 小时冷静期全额退，超期按剩余整天折算退款;不影响已有买断授权</li>
-            <li>7 天订阅宽限期，冻结态数据至少留存 90 天;私密便签始终本地零知识加密</li>
-          </ul>
-          <p class="pricing-note">AI 功能需自行配置第三方大模型 API（如 OpenAI、DeepSeek 等），本产品不提供大模型服务与调用额度。</p>
-          <div class="pricing-actions">
-            <a class="btn btn-primary btn-sm" href="/app/pricing?plan=cloud_yearly">开通云同步订阅</a>
-            <a class="btn btn-ghost btn-sm" href="/app/trial?type=subscription">免费试用 1 个月</a>
-          </div>
-        </div>
-      </div>
-      <p class="pricing-foot reveal">
-        <a href="/app/pricing">查看完整定价与在线购买 →</a>
-        <a href="/app/login">登录泽录账号 →</a>
-      </p>
-
-      <!-- ========== 三版本功能对比 ========== -->
-      <div class="compare-block">
-        <div class="section-head center reveal">
-          <p class="kicker">Compare</p>
-          <h2>三个版本，逐项对比</h2>
-          <p class="lead">基础便签体验与安全隐私三档一致;差别主要在 AI 深度、同步方式与云端权益，按需选择即可。</p>
-        </div>
-        <p class="compare-hint">← 左右滑动查看完整对比 →</p>
-        <div class="compare-wrap">
-          <table class="compare-table">
-            <thead>
-              <tr>
-                <th class="feat">功能 / 权益</th>
-                <th>免费本地版<small>¥0 · 永久免费</small></th>
-                <th>Zeru Pro 买断版<small>¥98 · 一次性</small></th>
-                <th class="rec">云同步订阅<small>¥9/月 · ¥90/年</small></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="compare-group"><th colspan="4">价格与获取</th></tr>
-              <tr>
-                <td class="feat">价格</td>
-                <td>¥0</td>
-                <td>¥98 一次性买断</td>
-                <td class="rec">¥9/月 · ¥90/年（年付省 ¥18）</td>
-              </tr>
-              <tr>
-                <td class="feat">账号与登录</td>
-                <td>无需注册登录</td>
-                <td>无需登录(授权码激活，首次需联网)</td>
-                <td class="rec">需登录泽录账号</td>
-              </tr>
-              <tr>
-                <td class="feat">有效期</td>
-                <td>永久免费</td>
-                <td>当前主版本（1.x）内有效，激活后可离线使用</td>
-                <td class="rec">订阅期内有效</td>
-              </tr>
-
-              <tr class="compare-group"><th colspan="4">核心便签体验</th></tr>
-              <tr>
-                <td class="feat">浮动便签窗 / 置顶 / 桌面嵌入 / 老板键</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">Markdown 编辑、代码块、图片粘贴、本地附件</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">无限层级树状组织、多维标签、收藏、归档与回收站</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">多级标签(v1.1：路径层级、选父含子、子树级联)</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">主界面三态布局(v1.1：分栏 / 时间线 / 日历 + 全年热力图)</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">全文检索 + 离线本地语义搜索(tag:/is:/updated: 语法)</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">定时 / 周期 / 延迟提醒、勿扰时段、离线补发</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">邮箱 / 短信端外提醒（泽录积分按次计费：邮箱 0.5积分 / 短信 1.5积分）</td>
-                <td>登录账号可购积分（¥0.1/积分）</td>
-                <td>登录账号可购积分（¥0.1/积分）</td>
-                <td class="rec">每月赠送 20 积分 · 购积分 9 折</td>
-              </tr>
-              <tr>
-                <td class="feat">全局快捷键自定义、多显示器位置记忆</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">JSON / Markdown / TXT 全量导出；JSON 数据包与 Markdown 目录导入</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-
-              <tr class="compare-group"><th colspan="4">安全与隐私</th></tr>
-              <tr>
-                <td class="feat">本地优先，核心功能零网络依赖</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">零知识私密便签(AES-GCM + Argon2 主密码)</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">私密便签不入索引、AI 永不可见</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">原子写入、自动备份、历史快照回滚</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-
-              <tr class="compare-group"><th colspan="4">AI 助手 · 本地模式</th></tr>
-              <tr>
-                <td class="feat">离线摘要、待办提取、标签推荐、查重与检索定位</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">无需 API Key,数据不出本机</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-
-              <tr class="compare-group"><th colspan="4">AI 助手 · 在线大模型</th></tr>
-              <tr>
-                <td class="feat">语义问答、深度润色</td>
-                <td><span class="cm-no" aria-label="不包含">—</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">批量整理、智能分类(计划 → 预览 → 执行 → 撤销)</td>
-                <td><span class="cm-no" aria-label="不包含">—</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">需自备第三方大模型 API Key</td>
-                <td><span class="cm-no" aria-label="不包含">—</span></td>
-                <td>是</td>
-                <td class="rec">是</td>
-              </tr>
-              <tr>
-                <td class="feat">官方提供大模型调用额度</td>
-                <td>不提供</td>
-                <td>不提供</td>
-                <td class="rec">不提供</td>
-              </tr>
-
-              <tr class="compare-group"><th colspan="4">定时工作流与 Agent</th></tr>
-              <tr>
-                <td class="feat">定时 AI 工作流(只建不改，结果入收件箱审阅)</td>
-                <td><span class="cm-no" aria-label="不包含">—</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">Agent 语义检索与智能规划</td>
-                <td><span class="cm-no" aria-label="不包含">—</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">MCP / CLI 基础接口(近 40 项工具、本地接入)</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">三档权限、审计日志、一键撤销、乐观锁</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-
-              <tr class="compare-group"><th colspan="4">同步与云端</th></tr>
-              <tr>
-                <td class="feat">5 种自建/本地通道(文件夹 / 局域网 / WebDAV / S3 / 自建云端)</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">WebDAV / S3 端到端同步口令</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">冲突自动副本，绝不静默覆盖</td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td><span class="cm-yes" aria-label="包含">✓</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">官方托管多端实时云同步</td>
-                <td><span class="cm-no" aria-label="不包含">—</span></td>
-                <td><span class="cm-no" aria-label="不包含">—</span></td>
-                <td class="rec"><span class="cm-yes" aria-label="包含">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feat">官方云端空间配额</td>
-                <td><span class="cm-no" aria-label="不包含">—</span></td>
-                <td><span class="cm-no" aria-label="不包含">—</span></td>
-                <td class="rec">5 GB</td>
-              </tr>
-              <tr>
-                <td class="feat">可同步设备数</td>
-                <td>取决于自建通道</td>
-                <td>买断授权 2 台(可换绑)</td>
-                <td class="rec">官方云同步 10 台</td>
-              </tr>
-
-              <tr class="compare-group"><th colspan="4">服务与保障</th></tr>
-              <tr>
-                <td class="feat">退款政策</td>
-                <td>不适用</td>
-                <td>7 天内自助全额退</td>
-                <td class="rec">24 小时冷静期全额退，超期按剩余整天折算</td>
-              </tr>
-              <tr>
-                <td class="feat">到期 / 冻结处理</td>
-                <td>永久免费</td>
-                <td>当前主版本内有效</td>
-                <td class="rec">7 天宽限期，冻结态数据至少留存 90 天</td>
-              </tr>
-              <tr>
-                <td class="feat">与已有买断授权的关系</td>
-                <td>不适用</td>
-                <td>本身即买断授权</td>
-                <td class="rec">互不影响</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="compare-note">说明:✓ 表示该版本包含, — 表示不包含。AI 功能均需自行配置第三方大模型 API Key(如 OpenAI、DeepSeek 等),本产品不提供大模型服务与调用额度;本地模式无需 Key、数据不出本机。买断授权在当前主版本（1.x）内永久有效、云同步订阅按期有效，请按需选择。</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== 下载 ========== -->
-  <section class="section" id="download">
-    <div class="wrap">
-      <div class="download-card reveal">
-        <div>
-          <h2>下载泽录</h2>
-          <p class="dl-sub">当前版本 v1.1.1 · 三态主界面、多级标签与全年热力图已上线。支持 Windows、macOS 与 Linux，无需注册，安装即用。</p>
-          <div class="dl-actions">
-            <a class="btn btn-primary" data-download-btn="primary" data-release-api="https://gitee.com/api/v5/repos/value-bucm/zeru-download/releases/latest" data-url-windows="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64-setup.exe" data-url-macos-arm64="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_aarch64.dmg" data-url-macos-x64="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64.dmg" data-url-linux="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_amd64.AppImage" href="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64-setup.exe">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <h1>让想法留在桌面，整理交给 AI。</h1>
+          <p class="z-hero__en">Your thoughts, always within reach.</p>
+          <p class="z-hero__sub">Zeru 是一款本地优先的个人桌面信息管理工具。随手捕捉灵感，用自己的方式整理，并在你的授权下，让 AI 帮你搜索、归纳与执行。</p>
+          <div class="z-hero__actions">
+            <a class="z-btn z-btn--primary z-btn--lg" data-download-btn="primary" data-release-api="https://gitee.com/api/v5/repos/value-bucm/zeru-download/releases/latest" data-url-windows="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64-setup.exe" data-url-macos-arm64="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_aarch64.dmg" data-url-macos-x64="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64.dmg" data-url-linux="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_amd64.AppImage" href="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64-setup.exe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
               <span data-download-label>下载 Windows 版</span>
             </a>
-            <a class="btn btn-ghost" data-download-btn="backup" data-url-windows="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-Setup-win-x64.exe" data-url-macos-arm64="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-macos-arm64.dmg" data-url-macos-x64="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-macos-x64.dmg" data-url-linux="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-linux-x64.AppImage" href="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-Setup-win-x64.exe">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-              备用通道
-            </a>
+            <a class="z-btn z-btn--ghost z-btn--lg" href="/demo/">观看产品演示</a>
           </div>
-          <p class="dl-note">已安装用户可通过应用内自动更新升级(Ed25519 签名校验)。<br>发布物同时包含 zeru-cli、zeru-mcp、zeru-cloud 工具归档，供 AI 接入与自建云端使用。</p>
+          <p class="z-hero__meta">
+            <span>支持 <b>Windows · macOS · Linux</b></span>
+            <span>数据保存在你的电脑</span>
+            <span>当前版本 v1.1.1</span>
+          </p>
         </div>
-        <ul class="dl-platforms">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg><b>Windows</b><span>x64 · EXE / MSI 安装包 · 完整支持</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg><b>macOS</b><span>Apple Silicon / Intel · 核心功能</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg><b>Linux</b><span>x64 · AppImage / deb · 核心功能</span></li>
+
+        <div class="z-desk" id="hero-desk" aria-label="Zeru 桌面便签主视觉：多张便签浮在电脑桌面上">
+          <div class="z-desk__bar"><span>Zeru · 桌面</span><span>周五 09:41</span></div>
+          <figure class="z-desk__win z-desk__win--manager" style="margin:0">
+            <img src="assets/img/product/manager.webp" alt="Zeru 主界面：左侧目录树与标签，中间便签列表，右侧编辑器" width="2360" height="1520" fetchpriority="high">
+          </figure>
+          <figure class="z-desk__note z-desk__note--a z-float" style="margin:0">
+            <img src="assets/img/product/note-todo.webp" alt="浮动便签：本周待办清单" width="920" height="1120">
+          </figure>
+          <figure class="z-desk__note z-desk__note--b z-float z-float--slow" style="margin:0">
+            <img src="assets/img/product/note-review.webp" alt="浮动便签：需求评审结论" width="880" height="940">
+          </figure>
+          <figure class="z-desk__note z-desk__note--c z-float z-float--late" style="margin:0">
+            <img src="assets/img/product/note-reading.webp" alt="浮动便签：读书摘抄" width="800" height="760">
+          </figure>
+          <p class="z-desk__caption">真实界面截图 · Zeru 1.1.1</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 核心体验 ========== -->
+    <section class="z-section" id="features">
+      <div class="z-wrap">
+        <div class="z-head z-head--center z-reveal">
+          <span class="z-eyebrow">产品体验</span>
+          <h2>每一个念头，都有自己的位置。</h2>
+          <p class="z-lead">从快速记录到结构化整理，让散落的信息变成真正有价值的个人资产。</p>
+        </div>
+
+        <!-- 模块 A：桌面常驻 -->
+        <div class="z-module z-module--split z-reveal">
+          <div class="z-module__copy">
+            <span class="z-module__index"><b>01</b>桌面常驻</span>
+            <h3>重要的事情，不应该被遗忘在窗口背后。</h3>
+            <p>把重要的想法、灵感和待办直接放在桌面上。不必反复切换软件，打开电脑就能看到真正重要的信息。</p>
+            <ul class="z-points">
+              <li>浮动便签窗可自由摆放、缩放与置顶，像桌面的一部分</li>
+              <li>每张便签独立设置提醒、标签与外观</li>
+              <li>支持 Markdown、待办清单、代码块、图片与本地附件</li>
+            </ul>
+          </div>
+          <div class="z-module__media">
+            <div class="z-notes-row">
+              <figure>
+                <img src="assets/img/product/note-todo.webp" alt="便签：本周待办" width="920" height="1120" loading="lazy">
+                <figcaption>待办</figcaption>
+              </figure>
+              <figure>
+                <img src="assets/img/product/note-code.webp" alt="便签：代码片段" width="860" height="800" loading="lazy">
+                <figcaption>代码片段</figcaption>
+              </figure>
+              <figure>
+                <img src="assets/img/product/note-shopping.webp" alt="便签：日常清单" width="760" height="720" loading="lazy">
+                <figcaption>日常清单</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模块 B：自由整理 -->
+        <div class="z-module z-module--reverse z-reveal">
+          <div class="z-module__copy">
+            <span class="z-module__index"><b>02</b>自由整理</span>
+            <h3>从一个念头，逐渐形成自己的知识体系。</h3>
+            <p>通过层级、分类、标签和搜索，将散落的内容逐渐组织起来。整理方式由你决定，而不是由软件规定。</p>
+            <ul class="z-points">
+              <li>无限层级的目录树，支持拖拽移动</li>
+              <li>多级标签：选父标签自动包含子标签</li>
+              <li>分栏、时间线、日历三种主界面，随时切换视角</li>
+              <li>收藏、归档与回收站，让主列表保持干净</li>
+            </ul>
+            <div class="z-chips" role="tablist" aria-label="主界面视图切换" data-tabs>
+              <button class="z-chip" type="button" role="tab" aria-selected="true" data-tab="split">分栏</button>
+              <button class="z-chip" type="button" role="tab" aria-selected="false" data-tab="timeline">时间线</button>
+              <button class="z-chip" type="button" role="tab" aria-selected="false" data-tab="tags">标签筛选</button>
+            </div>
+          </div>
+          <div class="z-module__media">
+            <div class="z-window">
+              <div class="z-window__bar"><i></i><i></i><i></i><span>Zeru 主界面</span></div>
+              <img src="assets/img/product/manager.webp" alt="分栏视图：目录树、便签列表与编辑器" width="2360" height="1520" loading="lazy" data-tab-panel="split">
+              <img src="assets/img/product/views.webp" alt="时间线视图：按时间浏览便签" width="2360" height="1520" loading="lazy" data-tab-panel="timeline" hidden>
+              <img src="assets/img/product/tag.webp" alt="标签筛选：按多级标签过滤便签" width="2360" height="1520" loading="lazy" data-tab-panel="tags" hidden>
+            </div>
+            <p class="z-note">三种视图均为 Zeru 1.1.1 真实界面。</p>
+          </div>
+        </div>
+
+        <!-- 模块 C：快速搜索 -->
+        <div class="z-module z-module--stack z-reveal">
+          <div class="z-module__copy" style="max-width:720px">
+            <span class="z-module__index"><b>03</b>快速搜索</span>
+            <h3>记得模糊，也能快速找到。</h3>
+            <p>不必记住每一条信息存放在哪里，用关键词和现有搜索能力快速定位内容。搜索会覆盖标题、正文、标签与代码块。</p>
+            <ul class="z-points">
+              <li>全文检索，支持 tag: / is: / updated: 等筛选语法</li>
+              <li>可按标签、时间、收藏、归档与是否含私密便签筛选</li>
+              <li>可开启语义搜索，让模糊描述也能命中相关便签</li>
+            </ul>
+          </div>
+          <div class="z-module__media">
+            <div class="z-window">
+              <div class="z-window__bar"><i></i><i></i><i></i><span>搜索</span></div>
+              <img src="assets/img/product/search.webp" alt="搜索窗口：输入关键词后即时显示匹配便签" width="2360" height="1520" loading="lazy">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== AI 助手 ========== -->
+    <section class="z-section z-section--dark" id="ai">
+      <div class="z-wrap">
+        <div class="z-ai">
+          <div class="z-reveal">
+            <span class="z-eyebrow">AI 助手</span>
+            <h2>让 AI 帮你整理，而不是替你做主。</h2>
+            <p class="z-lead">在你的授权下，让 AI 搜索、归纳、整理和管理个人信息。</p>
+            <ul class="z-points">
+              <li>内置 AI 助手：离线即可摘要、提取待办、推荐标签、查重与定位</li>
+              <li>接入在线大模型后，可用自然语言提问与语义检索</li>
+              <li>批量修改先给出计划与预览，你确认后才执行</li>
+              <li>每次操作都有记录，可追溯、可一键撤销</li>
+              <li>私密便签不进入索引，AI 始终不可见</li>
+            </ul>
+            <div class="z-ai__steps" role="tablist" aria-label="AI 整理演示步骤" data-ai-demo>
+              <button class="z-ai__step is-active" type="button" role="tab" aria-selected="true" data-step="0"><b>01</b>搜索相关记录</button>
+              <button class="z-ai__step" type="button" role="tab" aria-selected="false" data-step="1"><b>02</b>提取会议内容</button>
+              <button class="z-ai__step" type="button" role="tab" aria-selected="false" data-step="2"><b>03</b>识别项目与待办</button>
+              <button class="z-ai__step" type="button" role="tab" aria-selected="false" data-step="3"><b>04</b>生成整理计划</button>
+              <button class="z-ai__step" type="button" role="tab" aria-selected="false" data-step="4"><b>05</b>展示操作预览</button>
+              <button class="z-ai__step" type="button" role="tab" aria-selected="false" data-step="5"><b>06</b>确认后执行</button>
+              <button class="z-ai__step" type="button" role="tab" aria-selected="false" data-step="6"><b>07</b>整理结果与撤销</button>
+            </div>
+          </div>
+
+          <div class="z-reveal" data-delay="1">
+            <div class="z-ai__panel">
+              <div class="z-ai__bar">
+                <span><b>AI 整理</b> · 计划 → 预览 → 执行 → 撤销</span>
+                <span class="z-ai__badge">演示数据</span>
+              </div>
+              <div class="z-ai__ask">
+                <span>你输入</span>
+                “帮我整理最近三天的会议记录，按项目分类，并提取所有待办事项。”
+              </div>
+              <div class="z-ai__views">
+                <div class="z-ai__view is-active" data-view="0">
+                  <p class="z-ai__title">第一步 · 搜索相关记录</p>
+                  <ul class="z-ai__list">
+                    <li><span><strong>周一 · 产品周会</strong></span><em>会议记录</em></li>
+                    <li><span><strong>周三 · 需求评审</strong></span><em>会议记录</em></li>
+                    <li><span><strong>周五 · 项目同步</strong></span><em>会议记录</em></li>
+                  </ul>
+                  <p class="z-ai__foot"><span>找到 3 条相关便签</span><span>仅在你的授权范围内检索</span></p>
+                </div>
+                <div class="z-ai__view" data-view="1">
+                  <p class="z-ai__title">第二步 · 提取会议内容</p>
+                  <ul class="z-ai__list">
+                    <li><span><strong>产品周会</strong>：确认发布节奏与验收标准</span><em>摘要</em></li>
+                    <li><span><strong>需求评审</strong>：主界面三态保持互不干扰</span><em>摘要</em></li>
+                    <li><span><strong>项目同步</strong>：同步服务进入联调阶段</span><em>摘要</em></li>
+                  </ul>
+                  <p class="z-ai__foot"><span>已提取 3 段会议要点</span><span>原文保持不变</span></p>
+                </div>
+                <div class="z-ai__view" data-view="2">
+                  <p class="z-ai__title">第三步 · 识别项目与待办</p>
+                  <ul class="z-ai__list">
+                    <li><span>项目 <strong>桌面客户端</strong></span><em>2 条记录</em></li>
+                    <li><span>项目 <strong>云同步</strong></span><em>1 条记录</em></li>
+                    <li><span>待办事项 <strong>5 项</strong></span><em>已识别</em></li>
+                  </ul>
+                  <p class="z-ai__foot"><span>识别结果供你核对</span><span>可手动调整</span></p>
+                </div>
+                <div class="z-ai__view" data-view="3">
+                  <p class="z-ai__title">第四步 · 生成整理计划</p>
+                  <ul class="z-ai__list">
+                    <li><span>移动 3 条记录到对应项目目录</span><em>计划</em></li>
+                    <li><span>为每条记录补充项目标签</span><em>计划</em></li>
+                    <li><span>新建 1 条待办便签，汇总 5 项待办</span><em>计划</em></li>
+                  </ul>
+                  <p class="z-ai__foot"><span>计划共 3 类操作</span><span>尚未改动任何内容</span></p>
+                </div>
+                <div class="z-ai__view" data-view="4">
+                  <p class="z-ai__title">第五步 · 展示操作预览</p>
+                  <ul class="z-ai__list">
+                    <li><span>移动 <strong>3</strong> 条 · 补充标签 <strong>3</strong> 处</span><em>预览</em></li>
+                    <li><span>新建待办便签 <strong>1</strong> 条</span><em>预览</em></li>
+                    <li><span>不会删除或覆盖任何已有内容</span><em>预览</em></li>
+                  </ul>
+                  <p class="z-ai__foot"><span>等待你确认</span><span>不会自动执行</span></p>
+                </div>
+                <div class="z-ai__view" data-view="5">
+                  <p class="z-ai__title">第六步 · 确认后执行</p>
+                  <ul class="z-ai__list">
+                    <li><span>已执行 <strong>7</strong> 项操作</span><em>完成</em></li>
+                    <li><span>操作记录已写入审计日志</span><em>可追溯</em></li>
+                    <li><span>每条便签保留修改前状态</span><em>可撤销</em></li>
+                  </ul>
+                  <p class="z-ai__foot"><span class="z-ai__ok">已按你的确认执行</span><span>随时可以撤销</span></p>
+                </div>
+                <div class="z-ai__view" data-view="6">
+                  <p class="z-ai__title">第七步 · 整理结果</p>
+                  <ul class="z-ai__list">
+                    <li><span>3 条会议记录已归入 <strong>2</strong> 个项目</span><em>结果</em></li>
+                    <li><span>待办汇总便签已创建，含 <strong>5</strong> 项待办</span><em>结果</em></li>
+                    <li><span>一键撤销可恢复到执行前</span><em>撤销</em></li>
+                  </ul>
+                  <p class="z-ai__foot"><span class="z-ai__ok">整理完成</span><span>结果由你最终决定</span></p>
+                </div>
+              </div>
+            </div>
+            <p class="z-ai__disclaimer">以上为演示数据，用于示意整理流程，并非实时运行结果。在线大模型能力（语义问答、批量整理、智能分类）需 Zeru Pro 或云同步订阅，并自行配置第三方模型 API Key；免费版内置 AI 助手为本地模式，无需 Key，数据不出本机。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 外部 Agent ========== -->
+    <section class="z-section" id="mcp">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">开放协作</span>
+          <h2>不只是一个笔记工具，也是 AI Agent 的信息入口。</h2>
+          <p class="z-lead">Zeru 支持通过现有 MCP、CLI 等接口与外部 AI Agent 协作，使 Agent 可以在授权范围内读取和管理笔记。</p>
+        </div>
+
+        <div class="z-arch z-reveal">
+          <div class="z-arch__row">
+            <div class="z-node"><b>外部 AI Agent</b><span>你常用的智能助手或自动化工具</span></div>
+            <div class="z-node z-node--brand"><b>MCP / CLI</b><span>本地接口，Agent 通过它发起调用</span></div>
+            <div class="z-node z-node--sage"><b>Zeru 本地应用</b><span>校验权限、生成预览、等待确认</span></div>
+            <div class="z-node"><b>本地数据</b><span>便签、目录、标签与附件</span></div>
+          </div>
+          <div class="z-arch__row">
+            <div class="z-node"><b>权限控制</b><span>只读 / 读写 / 完全三档，按连接授权</span></div>
+            <div class="z-node"><b>数据访问范围</b><span>私密便签始终排除在接口之外</span></div>
+            <div class="z-node"><b>用户确认机制</b><span>写操作先预览，确认后才执行</span></div>
+            <div class="z-node"><b>操作可追溯</b><span>调用写入审计日志，支持一键撤销</span></div>
+          </div>
+          <div class="z-arch__legend">
+            <span><i class="z-line-local"></i>本机调用</span>
+            <span><i class="z-line-net"></i>接口协议</span>
+            <span><i class="z-line-sync"></i>数据读写需授权</span>
+          </div>
+        </div>
+
+        <p class="z-note z-reveal">接口与工具清单属于技术内容，完整说明见 <a href="/docs/">技术文档</a>。</p>
+      </div>
+    </section>
+
+    <!-- ========== 隐私与数据自主 ========== -->
+    <section class="z-section z-section--soft" id="security">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">本地优先</span>
+          <h2>你的想法，始终由你掌控。</h2>
+          <p class="z-lead">Zeru 以本地数据管理为核心，用户可以自主决定如何存储、管理和使用个人信息。下面是数据在什么情况下会离开本机。</p>
+        </div>
+
+        <div class="z-flow z-reveal">
+          <div class="z-flow__item">
+            <div>
+              <b>本地处理</b>
+              <span class="z-flow__tag z-flow__tag--local">不出本机</span>
+            </div>
+            <p>记录、编辑、搜索与整理都在你的电脑上完成，数据存放在本地应用数据目录。核心功能不依赖网络。</p>
+          </div>
+          <div class="z-flow__item">
+            <div>
+              <b>你配置的 AI 服务</b>
+              <span class="z-flow__tag z-flow__tag--net">网络请求</span>
+            </div>
+            <p>只有当你主动使用在线 AI 时，相关便签内容才会发送给你自己配置的模型服务。私密便签不参与，Zeru 不提供大模型服务。</p>
+          </div>
+          <div class="z-flow__item" id="sync">
+            <div>
+              <b>云同步服务</b>
+              <span class="z-flow__tag z-flow__tag--sync">同步</span>
+            </div>
+            <p>开启官方云同步后，普通便签经 HTTPS 传输并存储在云端，附件存放在对象存储；私密便签在本地加密后只同步密文。你也可以改用文件夹、局域网、WebDAV、S3 或自建云端。</p>
+          </div>
+          <div class="z-flow__item">
+            <div>
+              <b>外部 Agent</b>
+              <span class="z-flow__tag z-flow__tag--local">本机接口</span>
+            </div>
+            <p>Agent 通过本机接口在授权范围内访问便签，写操作需要你确认，全部调用都会记录。</p>
+          </div>
+        </div>
+
+        <ul class="z-points z-reveal" style="max-width:760px">
+          <li>零知识私密便签：使用主密码在本地加密，AI 与接口均不可见</li>
+          <li>WebDAV 与 S3 通道可设置端到端同步口令</li>
+          <li>同步冲突自动生成副本，不会静默覆盖任何一条便签</li>
+          <li>支持 JSON / Markdown / TXT 全量导出与导入</li>
         </ul>
-      </div>
-    </div>
-  </section>
 
-  <!-- ========== FAQ ========== -->
-  <section class="section" id="faq">
-    <div class="wrap-narrow">
-      <div class="section-head center reveal">
-        <p class="kicker">FAQ</p>
-        <h2>你可能想问</h2>
+        <p class="z-note z-reveal"><a href="/security/">了解隐私与安全 →</a></p>
       </div>
-      <div class="faq-list">
-        <details class="faq-item reveal">
-          <summary><span class="qmark">Q</span>v1.1 更新了什么?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">主界面新增「分栏 / 时间线 / 日历」三态布局：分栏适合精细整理，时间线按时间流回看，日历提供月视图、当日抽屉与全年便签热力图。标签升级为多级结构（如 开发/前端），选择父标签会自动包含全部子标签，重命名、合并与删除也会级联整棵子树。另有一些顺手的小改进：便签右键可直接「在文件资源管理器中显示」，编辑器工具栏会按窗口宽度自动收进「⋯」。</p>
-        </details>
-        <details class="faq-item reveal">
-          <summary><span class="qmark">Q</span>泽录和 Notion、语雀这类工具比，功能是不是少一些?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">它们是很棒的团队协作与知识库工具；泽录做的不是同一件事。泽录是一个装在你自己电脑上的个人便签和 Agent 工作台：数据默认不出本机、核心功能永久免费、买断一次可在当前主版本内长期使用，还能通过 MCP / CLI 让 AI 安全地帮你打理。如果你要的是多人协作、在线文档和企业后台，那些工具更适合你；如果你想要的是一个安静、可靠、完全归你的思考角落，泽录正合适。</p>
-        </details>
-        <details class="faq-item reveal d1">
-          <summary><span class="qmark">Q</span>我的数据存在哪里?会不会被上传?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">全部数据保存在你自己的电脑上，以原子写入的开放格式存储;核心桌面便签功能无需注册登录、零网络依赖。仅当你主动开启同步或管理官方授权时才按需连接你选定的服务或泽录账号，绝无静默上传。</p>
-        </details>
-        <details class="faq-item reveal d1">
-          <summary><span class="qmark">Q</span>AI 能看到我的私密便签吗?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">不能。私密便签及其子树对 AI 完全隐藏，不进入搜索索引;私密库采用零知识加密(主密码不出本机),锁定态下任何人、任何 AI 都读不到。</p>
-        </details>
-        <details class="faq-item reveal d2">
-          <summary><span class="qmark">Q</span>AI 会不会改坏我的便签?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">不会。AI 操作有三档权限(Read / Write / Full),批量操作先预览再执行,Full 档逐次二次确认;所有操作记入防篡改的审计日志，支持一键撤销，乐观锁保证并发修改不会互相覆盖。</p>
-        </details>
-        <details class="faq-item reveal d3">
-          <summary><span class="qmark">Q</span>免费版能用内置 AI 助手吗?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">可以，但只有本地模式:以离线规则完成摘要、提取待办、推荐已有标签、查重与检索定位，不调用大模型、无需 API Key,数据不出本机。语义问答、深度润色、智能分类与批量整理需要 Zeru Pro(买断授权在当前主版本内有效，或云同步订阅期内可用)。只有接入在线大模型时才需要自行配置第三方 API Key,本产品不提供大模型服务与调用额度。</p>
-        </details>
-        <details class="faq-item reveal d3">
-          <summary><span class="qmark">Q</span>多台设备之间怎么同步?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">可选用 5 种免费自建/本地通道(本地文件夹、局域网直连 TLS 配对、WebDAV、S3、或自部署 zeru-cloud),也可按需开通官方托管「泽录云同步订阅」。私密便签始终在本地零知识加密;冲突自动生成副本，绝不静默覆盖。</p>
-        </details>
-        <details class="faq-item reveal">
-          <summary><span class="qmark">Q</span>支持哪些操作系统?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">Windows 10/11 获得完整支持(桌面嵌入态、老板键等全部能力);macOS(Apple Silicon / Intel)与 Linux x64 提供核心功能。移动端与 Web 端在路线图中。</p>
-        </details>
-        <details class="faq-item reveal d1">
-          <summary><span class="qmark">Q</span>换电脑或卸载后，数据会丢吗?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <p class="faq-body">不会。支持自动备份、升级前强制备份与历史快照回滚;随时可把全量数据导出为 JSON / Markdown / TXT；JSON 数据包与 Markdown 目录可在新电脑导入，数据永远是可迁移的开放格式。</p>
-        </details>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ========== Roadmap ========== -->
-    <!--<section class="section" id="roadmap">
-    <div class="wrap">
-      <div class="section-head center reveal">
-        <p class="kicker">Roadmap</p>
-        <h2>正在长成的泽录</h2>
-        <p class="lead">版本规划(以实际发布为准):</p>
-      </div>
-      <div class="roadmap-grid">
-        <div class="road-card reveal">
-          <span class="status-chip status-done">已发布</span>
-          <p class="stage">V1.0 基础版</p>
-          <h3>便签底座</h3>
-          <p>桌面便签、编辑器、树状组织、全文搜索、提醒与数据安全底座。随 v1.0.0 发布。</p>
+    <!-- ========== 定价 ========== -->
+    <section class="z-section" id="pricing">
+      <div class="z-wrap">
+        <div class="z-head z-head--center z-reveal">
+          <span class="z-eyebrow">定价</span>
+          <h2>从免费开始，按需解锁。</h2>
+          <p class="z-lead">本地核心功能永久免费。付费只买两样：省心的官方托管同步，和接入在线大模型的完整 AI 能力。</p>
         </div>
-        <div class="road-card reveal d1">
-          <span class="status-chip status-done">已提供</span>
-          <p class="stage">V1.1 AI 与提醒</p>
-          <h3>AI Agent 与工作流</h3>
-          <p>MCP / CLI 接入、本地语义搜索、内置 AI 助手、只建不改定时工作流与 Agent 语义能力。已陆续提供。</p>
-        </div>
-        <div class="road-card reveal d2">
-          <span class="status-chip status-plan">规划中</span>
-          <p class="stage">V1.5 效率增强</p>
-          <h3>数据与效率</h3>
-          <p>更丰富的智能视图、批量操作效率与性能打磨。</p>
-        </div>
-        <div class="road-card reveal d3">
-          <span class="status-chip status-plan">规划中</span>
-          <p class="stage">V2.0 多端</p>
-          <h3>云同步与多端</h3>
-          <p>云端服务完善，探索移动端与 Web 端。</p>
-        </div>
-      </div>
-    </div>
-  </section> -->
 
-  <!-- ========== 页脚 ========== -->
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <img src="assets/img/zeru-icon.svg" alt="泽录 Zeru logo">
-          <p class="f-name">泽录<small>ZERU</small></p>
-          <p>本地优先、可被 AI 托付的桌面便签——碎念，安放于桌面，数据归你。</p>
+        <div class="z-price-grid z-reveal">
+          <article class="z-price">
+            <span class="z-price__badge">免费本地版</span>
+            <h3>本地优先 · 基础版</h3>
+            <p class="z-price__amount"><b>¥0</b><span>永久免费 · 无需注册</span></p>
+            <p class="z-price__desc">适合希望体验 Zeru 的用户，完整桌面便签体验与本地数据主权，打开即用。</p>
+            <ul class="z-price__list">
+              <li>无限桌面便签、层级树、多级标签、三态主界面、搜索与提醒</li>
+              <li>内置 AI 助手本地模式：离线摘要、待办提取、标签推荐与查重</li>
+              <li>零知识私密便签，AI 不可见</li>
+              <li>MCP / CLI 基础接口，本地接入外部 Agent</li>
+              <li>5 种自建同步通道：文件夹 / 局域网 / WebDAV / S3 / 自建云端</li>
+            </ul>
+            <div class="z-price__actions">
+              <a class="z-btn z-btn--ghost" href="#download">免费下载</a>
+            </div>
+          </article>
+
+          <article class="z-price">
+            <span class="z-price__badge">买断授权</span>
+            <h3>Zeru Pro 买断版</h3>
+            <p class="z-price__amount"><b>¥98</b><span>一次性付费 · 1.x 版本内有效</span></p>
+            <p class="z-price__desc">解锁接入在线大模型的完整 AI 能力与定时整理工作流，跨主版本升级需另行购买。</p>
+            <ul class="z-price__list">
+              <li>包含免费本地版全部能力</li>
+              <li>语义问答、深度润色、批量整理与智能分类（计划 → 预览 → 执行 → 撤销）</li>
+              <li>定时 AI 工作流：只建不改，结果进入收件箱审阅</li>
+              <li>首次联网激活后可离线使用，2 台设备可换绑</li>
+              <li>7 天内支持自助全额退款</li>
+            </ul>
+            <p class="z-price__note">AI 功能需自行配置第三方大模型 API Key，Zeru 不提供大模型服务与调用额度。</p>
+            <div class="z-price__actions">
+              <a class="z-btn z-btn--ghost" href="/app/pricing?plan=pro_perpetual">购买买断授权</a>
+              <a class="z-btn z-btn--quiet z-btn--sm" href="/app/trial?type=pro">免费试用 3 个月</a>
+            </div>
+          </article>
+
+          <article class="z-price z-price--featured">
+            <span class="z-price__badge">云同步订阅 · 推荐</span>
+            <h3>云同步订阅</h3>
+            <p class="z-price__amount"><b>¥9</b><span>/ 月 · 年付 ¥90（省 ¥18）</span></p>
+            <p class="z-price__desc">官方托管多端实时同步，订阅期内包含全套 Pro AI 权益。</p>
+            <ul class="z-price__list">
+              <li>官方托管多端实时云同步，5 GB 云端空间，最多 10 台设备</li>
+              <li>订阅期内完整包含 Pro AI 权益与定时工作流</li>
+              <li>每月赠送 20 泽录积分，单独购买积分享 9 折</li>
+              <li>24 小时冷静期全额退，超期按剩余整天折算退款</li>
+              <li>7 天订阅宽限期，冻结态数据至少留存 90 天</li>
+            </ul>
+            <p class="z-price__note">AI 功能需自行配置第三方大模型 API Key，Zeru 不提供大模型服务与调用额度。</p>
+            <div class="z-price__actions">
+              <a class="z-btn z-btn--primary" href="/app/pricing?plan=cloud_yearly">开通云同步订阅</a>
+              <a class="z-btn z-btn--quiet z-btn--sm" href="/app/trial?type=subscription">免费试用 1 个月</a>
+            </div>
+          </article>
         </div>
-        <div class="footer-col">
+
+        <details class="z-compare z-reveal">
+          <summary>查看完整功能对照</summary>
+          <div class="z-compare__scroll">
+            <table class="z-table">
+              <thead>
+                <tr>
+                  <th scope="col">功能 / 权益</th>
+                  <th scope="col">免费本地版</th>
+                  <th scope="col">Zeru Pro 买断版</th>
+                  <th scope="col">云同步订阅</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-group"><th colspan="4">价格与获取</th></tr>
+                <tr><th scope="row">价格</th><td>¥0</td><td>¥98 一次性买断</td><td>¥9/月 · ¥90/年（年付省 ¥18）</td></tr>
+                <tr><th scope="row">账号与登录</th><td>无需注册登录</td><td>无需登录，授权码激活，首次需联网</td><td>需登录泽录账号</td></tr>
+                <tr><th scope="row">有效期</th><td>永久免费</td><td>当前主版本（1.x）内有效，激活后可离线使用</td><td>订阅期内有效</td></tr>
+
+                <tr class="is-group"><th colspan="4">核心便签体验</th></tr>
+                <tr><th scope="row">浮动便签窗 / 置顶 / 桌面嵌入 / 老板键</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">Markdown 编辑、代码块、图片粘贴、本地附件</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">无限层级树、多级标签、收藏、归档与回收站</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">主界面三态布局（分栏 / 时间线 / 日历）</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">全文检索 + 离线本地语义搜索</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">定时 / 周期 / 延迟提醒，勿扰时段</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">邮箱 / 短信端外提醒（邮箱 0.5 积分 / 短信 1.5 积分）</th><td>登录账号可购积分（¥0.1/积分）</td><td>登录账号可购积分（¥0.1/积分）</td><td>每月赠送 20 积分，购积分 9 折</td></tr>
+                <tr><th scope="row">全局快捷键自定义、多显示器位置记忆</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">JSON / Markdown / TXT 全量导出与导入</th><td>包含</td><td>包含</td><td>包含</td></tr>
+
+                <tr class="is-group"><th colspan="4">安全与隐私</th></tr>
+                <tr><th scope="row">本地优先，核心功能零网络依赖</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">零知识私密便签（AES-GCM + Argon2 主密码）</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">私密便签不入索引、AI 不可见</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">原子写入、自动备份、历史快照回滚</th><td>包含</td><td>包含</td><td>包含</td></tr>
+
+                <tr class="is-group"><th colspan="4">AI 助手</th></tr>
+                <tr><th scope="row">本地模式：离线摘要、待办提取、标签推荐、查重与定位</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">本地模式无需 API Key，数据不出本机</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">在线大模型：语义问答、深度润色</th><td>—</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">在线大模型：批量整理、智能分类（计划 → 预览 → 执行 → 撤销）</th><td>—</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">需自备第三方大模型 API Key</th><td>—</td><td>是</td><td>是</td></tr>
+                <tr><th scope="row">官方提供大模型调用额度</th><td>不提供</td><td>不提供</td><td>不提供</td></tr>
+                <tr><th scope="row">定时 AI 工作流（只建不改，结果入收件箱审阅）</th><td>—</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">Agent 语义检索与智能规划</th><td>—</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">MCP / CLI 基础接口（本地接入）</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">三档权限、审计日志、一键撤销</th><td>包含</td><td>包含</td><td>包含</td></tr>
+
+                <tr class="is-group"><th colspan="4">同步与云端</th></tr>
+                <tr><th scope="row">5 种自建 / 本地通道（文件夹 / 局域网 / WebDAV / S3 / 自建云端）</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">WebDAV / S3 端到端同步口令</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">冲突自动副本，不静默覆盖</th><td>包含</td><td>包含</td><td>包含</td></tr>
+                <tr><th scope="row">官方托管多端实时云同步</th><td>—</td><td>—</td><td>包含</td></tr>
+                <tr><th scope="row">官方云端空间配额</th><td>—</td><td>—</td><td>5 GB</td></tr>
+                <tr><th scope="row">可同步设备数</th><td>取决于自建通道</td><td>买断授权 2 台（可换绑）</td><td>官方云同步 10 台</td></tr>
+
+                <tr class="is-group"><th colspan="4">服务与保障</th></tr>
+                <tr><th scope="row">退款政策</th><td>不适用</td><td>7 天内自助全额退</td><td>24 小时冷静期全额退，超期按剩余整天折算</td></tr>
+                <tr><th scope="row">到期 / 冻结处理</th><td>永久免费</td><td>当前主版本内有效</td><td>7 天宽限期，冻结态数据至少留存 90 天</td></tr>
+                <tr><th scope="row">与已有买断授权的关系</th><td>不适用</td><td>本身即买断授权</td><td>互不影响</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <p class="z-note z-reveal">价格与权益以 <a href="/app/pricing">在线购买页</a> 为准；<a href="/pricing/">查看定价说明与常见购买问题</a>。</p>
+      </div>
+    </section>
+
+    <!-- ========== FAQ ========== -->
+    <section class="z-section z-section--soft" id="faq">
+      <div class="z-wrap-narrow">
+        <div class="z-head z-head--center z-reveal">
+          <span class="z-eyebrow">常见问题</span>
+          <h2>你可能想知道的</h2>
+        </div>
+
+        <div class="z-faq z-reveal">
+          <details>
+            <summary>Zeru 是什么？</summary>
+            <div class="z-faq__body"><p>Zeru（泽录）是一款本地优先的个人桌面信息管理工具。你可以把灵感、任务和临时信息记成便签，直接放在电脑桌面上，再用目录、标签和搜索把它们整理成自己的知识体系；在你的授权下，AI 可以帮你搜索、归纳与整理。</p></div>
+          </details>
+          <details>
+            <summary>是否需要注册账号？</summary>
+            <div class="z-faq__body"><p>免费本地版不需要注册，安装后即可使用。只有开通云同步订阅、购买积分或使用端外提醒时，才需要登录泽录账号。</p></div>
+          </details>
+          <details>
+            <summary>免费版可以使用哪些功能？</summary>
+            <div class="z-faq__body"><p>免费版包含完整的本地体验：无限桌面便签、层级树、多级标签、三种主界面视图、搜索、提醒、私密便签、5 种自建同步通道，以及内置 AI 助手的本地模式。接入在线大模型的语义问答、批量整理与智能分类属于 Pro 能力。</p></div>
+          </details>
+          <details>
+            <summary>Zeru 的数据保存在哪里？</summary>
+            <div class="z-faq__body"><p>默认保存在你的电脑本地应用数据目录中。只有在你主动开启官方云同步、使用自建同步通道，或发起在线 AI 请求时，相关数据才会离开本机。</p></div>
+          </details>
+          <details>
+            <summary>AI 如何访问我的笔记？</summary>
+            <div class="z-faq__body"><p>本地模式下，AI 助手在你的电脑上完成摘要、待办提取等处理，数据不出本机。接入在线大模型后，只有你发起请求时，相关便签内容才会发送给你配置的模型服务；私密便签始终不参与。</p></div>
+          </details>
+          <details>
+            <summary>是否支持外部 AI Agent？</summary>
+            <div class="z-faq__body"><p>支持。Zeru 提供本地 MCP 与 CLI 接口，外部 Agent 可以在你授权的权限范围内读取和管理便签；写操作会先给出预览，确认后才执行，并留下操作记录。</p></div>
+          </details>
+          <details>
+            <summary>如何备份和迁移数据？</summary>
+            <div class="z-faq__body"><p>可以使用 JSON、Markdown 或 TXT 全量导出，再通过 JSON 数据包或 Markdown 目录导入到另一台设备。应用也会自动备份并保留历史快照。</p></div>
+          </details>
+          <details>
+            <summary>买断版和云同步订阅有什么区别？</summary>
+            <div class="z-faq__body"><p>买断版是一次性付费，在当前主版本（1.x）内永久有效，解锁在线 AI 能力，可绑定 2 台设备。云同步订阅按期付费，提供官方托管的多端实时同步与 5 GB 云端空间，最多 10 台设备，订阅期内同时包含 Pro AI 权益。两者互不影响。</p></div>
+          </details>
+          <details>
+            <summary>是否需要自己提供 AI API Key？</summary>
+            <div class="z-faq__body"><p>本地模式不需要。接入在线大模型时需要自行配置第三方模型 API Key（如 OpenAI、DeepSeek 等），Zeru 不提供大模型服务与调用额度，相关费用由模型服务商收取。</p></div>
+          </details>
+          <details>
+            <summary>支持哪些操作系统？</summary>
+            <div class="z-faq__body"><p>支持 Windows、macOS（Apple 芯片与 Intel）与 Linux，提供对应安装包。</p></div>
+          </details>
+          <details>
+            <summary>如何卸载和删除数据？</summary>
+            <div class="z-faq__body"><p>卸载应用即可停止使用。本地数据保存在应用数据目录中，卸载后如需彻底删除，可手动移除该目录；建议删除前先导出备份。若开通了云同步，可在账号页管理订阅与云端数据。</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 下载 ========== -->
+    <section class="z-section" id="download">
+      <div class="z-wrap">
+        <div class="z-download z-reveal">
+          <div>
+            <span class="z-eyebrow">下载</span>
+            <h2>把 Zeru 放到你的桌面上</h2>
+            <p class="z-lead">当前版本 v1.1.1。支持 Windows、macOS 与 Linux，无需注册，安装即用。</p>
+            <div class="z-download__actions">
+              <a class="z-btn z-btn--primary z-btn--lg" data-download-btn="primary" data-release-api="https://gitee.com/api/v5/repos/value-bucm/zeru-download/releases/latest" data-url-windows="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64-setup.exe" data-url-macos-arm64="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_aarch64.dmg" data-url-macos-x64="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64.dmg" data-url-linux="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_amd64.AppImage" href="https://gitee.com/value-bucm/zeru-download/releases/download/v1.1.1/Zeru-cn_1.1.1_x64-setup.exe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span data-download-label>下载 Windows 版</span>
+              </a>
+              <a class="z-btn z-btn--ghost z-btn--lg" data-download-btn="backup" data-url-windows="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-Setup-win-x64.exe" data-url-macos-arm64="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-macos-arm64.dmg" data-url-macos-x64="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-macos-x64.dmg" data-url-linux="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-linux-x64.AppImage" href="https://github.com/kingscodesforyou/zeru-download/releases/latest/download/Zeru-CN-Setup-win-x64.exe">
+                备用通道（GitHub）
+              </a>
+            </div>
+            <p class="z-note">主通道不可用时，可使用备用通道下载同一版本。</p>
+          </div>
+          <ul class="z-download__platforms">
+            <li><b>Windows</b><span>Windows 10 及以上 · x64 安装包</span></li>
+            <li><b>macOS</b><span>Apple 芯片与 Intel · dmg</span></li>
+            <li><b>Linux</b><span>x64 · AppImage</span></li>
+            <li><b>在线体验</b><span><a href="/demo/">在浏览器中试用真实界面</a></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 最终 CTA ========== -->
+    <section class="z-section z-section--tight">
+      <div class="z-wrap">
+        <div class="z-cta z-reveal">
+          <div>
+            <h2>让每一个想法，都有一个长期安放的地方。</h2>
+            <p class="z-lead">从记录第一个念头开始，建立属于自己的信息空间。</p>
+            <div class="z-cta__actions">
+              <a class="z-btn z-btn--primary z-btn--lg" href="#download">免费下载 Zeru</a>
+              <a class="z-btn z-btn--ghost z-btn--lg" href="/features/">了解产品功能</a>
+            </div>
+          </div>
+          <div class="z-cta__media">
+            <img src="assets/img/product/note-reading.webp" alt="便签：读书摘抄" width="800" height="760" loading="lazy">
+            <img src="assets/img/product/note-review.webp" alt="便签：需求评审结论" width="880" height="940" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="z-footer">
+    <div class="z-wrap">
+      <div class="z-footer__grid">
+        <div class="z-footer__brand">
+          <a class="z-brand" href="/">
+            <img src="assets/img/zeru-icon.svg" alt="" width="28" height="28">
+            <span>Zeru</span>
+            <small>泽录</small>
+          </a>
+          <p>本地优先的个人桌面信息管理工具。让想法留在桌面，整理交给 AI。</p>
+        </div>
+        <div>
+          <h4>产品</h4>
+          <ul>
+            <li><a href="/features/">产品功能</a></li>
+            <li><a href="/ai/">AI 能力</a></li>
+            <li><a href="/security/">隐私与安全</a></li>
+            <li><a href="/pricing/">定价</a></li>
+            <li><a href="/demo/">在线体验</a></li>
+          </ul>
+        </div>
+        <div>
           <h4>资源</h4>
           <ul>
-            <li><a href="https://github.com/kingscodesforyou/zeru-download/releases" rel="noopener">下载中心 (Releases)</a></li>
+            <li><a href="/docs/">文档</a></li>
+            <li><a href="https://github.com/kingscodesforyou/zeru-download/releases" rel="noopener">下载中心（Releases）</a></li>
             <li><a href="https://gitee.com/value-bucm/zeru-download/releases" rel="noopener">Gitee 镜像</a></li>
-            <li><a href="/app/pricing">定价与购买</a></li>
-            <li><a href="/app/account">泽录账号</a></li>
-            <li><a href="docs/">帮助文档</a></li>
-            <li><a href="demo/">在线体验 (Live Demo)</a></li>
-            <li><a href="#features">功能介绍</a></li>
           </ul>
         </div>
-        <div class="footer-col">
-          <h4>联系</h4>
+        <div>
+          <h4>账号与支持</h4>
           <ul>
+            <li><a href="/app/login">登录</a></li>
+            <li><a href="/app/account">账号与授权</a></li>
+            <li><a href="/app/pricing">在线购买</a></li>
             <li><a href="mailto:server@zhuriver.com">server@zhuriver.com</a></li>
-            <li><a href="#faq">常见问题</a></li>
-            <li>微信公众号 · 用户交流群(即将开放)</li>
           </ul>
         </div>
       </div>
-      <div class="footer-legal">
-        <a href="https://beian.miit.gov.cn/" rel="noopener noreferrer" target="_blank">粤ICP备2026107251号-4</a>
-        <a href="https://beian.mps.gov.cn/#/query/webSearch?code=44030002019037" rel="noopener noreferrer" target="_blank">粤公网安备44030002019037号</a>
-        <span class="copy">© 2026 zhuriver · 泽录 Zeru</span>
+      <div class="z-footer__legal">
+        <a href="/terms/">服务条款</a>
+        <a href="/privacy/">隐私政策</a>
+        <a href="/refund/">退款政策</a>
+        <a href="https://beian.miit.gov.cn/" rel="noopener">粤ICP备2026107251号-4</a>
+        <span class="z-copy">© 2026 zhuriver · Zeru 泽录</span>
       </div>
     </div>
   </footer>
 
-  <script src="assets/js/main.js"></script>
-  <script defer src="assets/js/showcase.js"></script>
+  <script src="assets/js/main.js?v=dev" defer></script>
 </body>
 </html>

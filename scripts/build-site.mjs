@@ -71,6 +71,7 @@ function getAssetHashes() {
   return {
     mainJs: computeFileHash(path.join(ROOT_DIR, 'assets', 'js', 'main.js')),
     styleCss: computeFileHash(path.join(ROOT_DIR, 'assets', 'css', 'style.css')),
+    legacyCss: computeFileHash(path.join(ROOT_DIR, 'assets', 'css', 'legacy.css')),
     docsCss: computeFileHash(path.join(ROOT_DIR, 'docs', 'docs.css')),
   };
 }
@@ -84,6 +85,10 @@ function injectAssetVersions(html, assetHashes) {
   out = out.replace(
     /(\bhref="(?:\.\.\/)*assets\/css\/style\.css)(?:\?v=[^"]*)?"/gi,
     `$1?v=${assetHashes.styleCss}"`,
+  );
+  out = out.replace(
+    /(\bhref="(?:\.\.\/)*assets\/css\/legacy\.css)(?:\?v=[^"]*)?"/gi,
+    `$1?v=${assetHashes.legacyCss}"`,
   );
   out = out.replace(
     /(\bhref="docs\.css)(?:\?v=[^"]*)?"/gi,
@@ -356,6 +361,77 @@ function buildCnSite(cnConfig, globalConfig, assetHashes) {
   );
   fs.writeFileSync(path.join(distCn, 'docs', 'index.html'), cnDocsHtml, 'utf8');
 
+  // 独立页面：/features/ /ai/ /security/ /pricing/
+  const cnMarketingPages = ['features', 'ai', 'security', 'pricing'];
+  for (const slug of cnMarketingPages) {
+    ensureDir(path.join(distCn, slug));
+    const pageHtml = rewriteHeadMetadata(
+      fs.readFileSync(path.join(ROOT_DIR, slug, 'index.html'), 'utf8'),
+      {
+        canonicalUrl: `${cnDomain}/${slug}/`,
+        alternates: [
+          { hreflang: 'zh-CN', href: `${cnDomain}/${slug}/` },
+          { hreflang: 'en', href: `${cnDomain}/en/` },
+        ],
+        ogUrl: `${cnDomain}/${slug}/`,
+        ogImage: `${cnDomain}/assets/img/zeru-og.png`,
+        edition: 'cn',
+        cnUrl: cnDomain,
+        globalUrl: globalDomain,
+        assetHashes,
+      },
+    );
+    fs.writeFileSync(path.join(distCn, slug, 'index.html'), pageHtml, 'utf8');
+  }
+
+  // 法律页面：/privacy/ /terms/ /refund/（沿用现有英文法律文本，供账号中心页脚链接使用）
+  const cnLegalPages = [
+    { src: 'privacy.html', slug: 'privacy' },
+    { src: 'terms.html', slug: 'terms' },
+    { src: 'refund.html', slug: 'refund' },
+  ];
+  for (const page of cnLegalPages) {
+    ensureDir(path.join(distCn, page.slug));
+    const rawLegal = fs
+      .readFileSync(path.join(ROOT_DIR, 'legal', page.src), 'utf8')
+      .replace(/\s*<a class="lang-switch"[^>]*>[\s\S]*?<\/a>/i, '');
+    const legalHtml = rewriteHeadMetadata(rawLegal, {
+      canonicalUrl: `${cnDomain}/${page.slug}/`,
+      alternates: [{ hreflang: 'en', href: `${globalDomain}/${page.slug}/` }],
+      ogUrl: `${cnDomain}/${page.slug}/`,
+      ogImage: `${cnDomain}/assets/img/zeru-og.png`,
+      edition: 'cn',
+      cnUrl: cnDomain,
+      globalUrl: globalDomain,
+      assetHashes,
+    });
+    fs.writeFileSync(path.join(distCn, page.slug, 'index.html'), legalHtml, 'utf8');
+  }
+
+  // sitemap.xml / robots.txt
+  const sitemapPaths = [
+    '/',
+    '/features/',
+    '/ai/',
+    '/security/',
+    '/pricing/',
+    '/docs/',
+    '/demo/',
+    '/en/',
+    '/privacy/',
+    '/terms/',
+    '/refund/',
+  ];
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPaths
+    .map((p) => `  <url><loc>${cnDomain}${p}</loc></url>`)
+    .join('\n')}\n</urlset>\n`;
+  fs.writeFileSync(path.join(distCn, 'sitemap.xml'), sitemapXml, 'utf8');
+  fs.writeFileSync(
+    path.join(distCn, 'robots.txt'),
+    `User-agent: *\nAllow: /\nSitemap: ${cnDomain}/sitemap.xml\n`,
+    'utf8',
+  );
+
   // /app/ -> dist-cn/app/ and sync Zeru_web/app/
   buildPortal(cnConfig, cnDomain, globalDomain, '../dist-cn/app');
   const rootAppDir = path.join(ROOT_DIR, 'app');
@@ -371,6 +447,26 @@ function buildCnSite(cnConfig, globalConfig, assetHashes) {
   console.log('[build-site] Synced Zeru_web/demo/ with dist-cn/demo/');
 }
 
+/**
+ * 国际站不再使用展示运行时（assets/showcase）：品牌改版后的 en / global 页面改用
+ * assets/img/product 下的静态真实界面截图，展示运行时 bundle 内含的中文（CN-only）文案
+ * 不应再随 dist-global 分发。源目录 assets/showcase 保持上游生成物原样，仅在构建时排除。
+ */
+function stripGlobalShowcase(distDir) {
+  const showcaseDir = path.join(distDir, 'assets', 'showcase');
+  const showcaseLoader = path.join(distDir, 'assets', 'js', 'showcase.js');
+  let removed = false;
+  if (fs.existsSync(showcaseDir)) {
+    fs.rmSync(showcaseDir, { recursive: true, force: true });
+    removed = true;
+  }
+  if (fs.existsSync(showcaseLoader)) {
+    fs.rmSync(showcaseLoader, { force: true });
+    removed = true;
+  }
+  if (removed) console.log('[build-site] Global showcase runtime excluded from dist-global');
+}
+
 function buildGlobalSite(cnConfig, globalConfig, assetHashes) {
   const distGlobal = path.join(ROOT_DIR, 'dist-global');
   const cnDomain = normalizeDomain(cnConfig.domain);
@@ -378,6 +474,7 @@ function buildGlobalSite(cnConfig, globalConfig, assetHashes) {
 
   cleanDir(distGlobal);
   copyDir(path.join(ROOT_DIR, 'assets'), path.join(distGlobal, 'assets'));
+  stripGlobalShowcase(distGlobal);
 
   const sharedMeta = {
     edition: 'global',

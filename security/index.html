@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>隐私与安全 — Zeru 泽录</title>
+  <meta name="description" content="Zeru 的本地优先架构、数据存储位置、AI 数据访问规则、私密便签、云同步原理、备份恢复与权限管理。">
+  <meta name="theme-color" content="#fbfaf7">
+  <link rel="canonical" href="https://zeru.zhuriver.com/security/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="隐私与安全 — Zeru 泽录">
+  <meta property="og:description" content="你的想法，始终由你掌控。Zeru 以本地数据管理为核心。">
+  <meta property="og:url" content="https://zeru.zhuriver.com/security/">
+  <meta property="og:image" content="https://zeru.zhuriver.com/assets/img/zeru-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/zeru-icon.svg">
+  <link rel="stylesheet" href="../assets/css/style.css?v=dev">
+</head>
+<body>
+  <a class="z-skip" href="#main">跳到主要内容</a>
+
+  <header class="z-header" id="site-header">
+    <div class="z-header__inner">
+      <a class="z-brand" href="/" aria-label="Zeru 泽录 首页">
+        <img src="../assets/img/zeru-icon.svg" alt="" width="28" height="28">
+        <span>Zeru</span>
+        <small>泽录</small>
+      </a>
+      <nav class="z-nav" aria-label="主导航">
+        <a href="/features/">产品</a>
+        <a href="/ai/">AI 能力</a>
+        <a href="/security/" aria-current="page">隐私与安全</a>
+        <a href="/pricing/">定价</a>
+        <a href="/docs/">文档</a>
+      </nav>
+      <div class="z-header__actions">
+        <a class="z-header__login" href="/app/login">登录</a>
+        <a class="z-btn z-btn--primary z-btn--sm" href="/#download">下载</a>
+      </div>
+      <button class="z-burger" type="button" id="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="z-mobile" id="mobile-menu" aria-label="移动端导航">
+    <nav>
+      <a href="/features/">产品</a>
+      <a href="/ai/">AI 能力</a>
+      <a href="/security/">隐私与安全</a>
+      <a href="/pricing/">定价</a>
+      <a href="/docs/">文档</a>
+    </nav>
+    <div class="z-mobile__actions">
+      <a class="z-btn z-btn--ghost" href="/app/login">登录</a>
+      <a class="z-btn z-btn--primary" href="/#download">免费下载</a>
+    </div>
+  </div>
+
+  <main id="main">
+    <section class="z-page-hero">
+      <div class="z-wrap">
+        <span class="z-eyebrow">隐私与安全</span>
+        <h1>你的想法，始终由你掌控。</h1>
+        <p class="z-lead">Zeru 以本地数据管理为核心。在这一页，我们会说明数据保存在哪里、哪些情况下会离开本机，以及在什么授权条件下离开。</p>
+        <nav class="z-page-nav" aria-label="页面内导航">
+          <a href="#local">本地优先架构</a>
+          <a href="#leave">哪些数据会离开本机</a>
+          <a href="#ai">AI 访问规则</a>
+          <a href="#private">私密便签</a>
+          <a href="#sync">云同步原理</a>
+          <a href="#backup">备份与恢复</a>
+          <a href="#permission">权限管理</a>
+          <a href="#boundary">安全边界</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="z-section z-section--tight" id="local">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <h2>本地优先架构</h2>
+          <p class="z-lead">记录、编辑、搜索与整理都在你的电脑上完成，核心功能不依赖网络。</p>
+        </div>
+        <div class="z-arch z-reveal">
+          <div class="z-arch__row">
+            <div class="z-node"><b>你</b><span>记录、编辑、整理与授权</span></div>
+            <div class="z-node z-node--sage"><b>Zeru 本地应用</b><span>所有核心功能在本机运行</span></div>
+            <div class="z-node"><b>本地数据存储</b><span>便签、目录、标签与附件</span></div>
+            <div class="z-node z-node--amber"><b>可选的外部服务</b><span>AI 服务、云同步、外部 Agent</span></div>
+          </div>
+          <div class="z-arch__legend">
+            <span><i class="z-line-local"></i>本地处理</span>
+            <span><i class="z-line-net"></i>网络请求（需你发起）</span>
+            <span><i class="z-line-sync"></i>同步（需你开启）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section z-section--soft" id="leave">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <h2>哪些数据会离开本机</h2>
+          <p class="z-lead">只有在你主动使用相关功能时，数据才会离开本机。</p>
+        </div>
+        <div class="z-window z-window--flat z-reveal">
+          <div class="z-compare__scroll">
+            <table class="z-table">
+              <thead>
+                <tr>
+                  <th scope="col">场景</th>
+                  <th scope="col">是否离开本机</th>
+                  <th scope="col">条件与范围</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">记录、编辑、搜索、整理</th><td>否</td><td>全部在本机完成</td></tr>
+                <tr><th scope="row">AI 助手本地模式</th><td>否</td><td>离线处理，不需要 API Key</td></tr>
+                <tr><th scope="row">在线 AI 请求</th><td>是</td><td>你发起请求时，相关便签内容发送给你配置的模型服务；私密便签不参与</td></tr>
+                <tr><th scope="row">官方云同步</th><td>是</td><td>开启后，普通便签经 HTTPS 传输并存储在云端，附件存放在对象存储；私密便签在本地加密后只同步密文</td></tr>
+                <tr><th scope="row">自建同步通道</th><td>是</td><td>文件夹、局域网、WebDAV、S3 与自建云端，数据只在你自己的通道中流转</td></tr>
+                <tr><th scope="row">外部 Agent 调用</th><td>否</td><td>通过本机接口在授权范围内访问；是否外发取决于 Agent 自身</td></tr>
+                <tr><th scope="row">端外提醒（邮箱 / 短信）</th><td>是</td><td>你设置提醒后，提醒内容会发送到你指定的邮箱或手机号</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section" id="ai">
+      <div class="z-wrap">
+        <div class="z-block z-block--split z-reveal">
+          <div class="z-block__copy">
+            <span class="z-eyebrow">AI 访问规则</span>
+            <h2>AI 能看到什么，由你决定</h2>
+            <p>本地模式下，AI 助手在你的电脑上完成摘要、待办提取、标签推荐、查重与定位，数据不出本机。</p>
+            <p>接入在线大模型后，只有你主动发起请求时，相关便签内容才会发送给你自己配置的模型服务。Zeru 不提供大模型服务，模型服务商如何处理数据取决于其自身政策。</p>
+          </div>
+          <div class="z-block__media">
+            <ul class="z-spec">
+              <li><b>本地模式</b><span>离线处理，无需 API Key，数据不出本机</span></li>
+              <li><b>在线模式</b><span>仅在你发起请求时发送相关内容</span></li>
+              <li><b>私密便签</b><span>不进入索引，不参与任何 AI 请求</span></li>
+              <li><b>模型服务</b><span>由你自行配置，Zeru 不提供调用额度</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section z-section--soft" id="private">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">私密内容访问控制</span>
+          <h2>私密便签：在本地加密，AI 与接口均不可见</h2>
+          <p class="z-lead">私密便签使用主密码在本地加密（AES-GCM + Argon2），不进入搜索索引，也不会出现在 AI 上下文与外部接口的返回结果中。</p>
+        </div>
+        <div class="z-grid z-grid--3 z-reveal">
+          <article class="z-card"><h3>本地加密</h3><p>内容在你的电脑上加密，解密需要主密码。</p></article>
+          <article class="z-card"><h3>不入索引</h3><p>私密便签不参与全文与语义索引，搜索不会返回其内容。</p></article>
+          <article class="z-card"><h3>默认隔离</h3><p>批量操作与外部接口默认排除私密便签。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section" id="sync">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">云同步原理</span>
+          <h2>同步由你开启，方式由你选择</h2>
+        </div>
+        <div class="z-flow z-reveal">
+          <div class="z-flow__item">
+            <div><b>官方云同步</b><span class="z-flow__tag z-flow__tag--sync">订阅服务</span></div>
+            <p>普通便签经 HTTPS 传输并存储在云端，附件存放在对象存储；私密便签在本地加密后只同步密文。订阅到期后有 7 天宽限期，冻结态数据至少留存 90 天。</p>
+          </div>
+          <div class="z-flow__item">
+            <div><b>自建通道</b><span class="z-flow__tag z-flow__tag--local">自己掌控</span></div>
+            <p>文件夹、局域网、WebDAV、S3 与自建云端共 5 种通道，数据只在你自己的环境中流转。WebDAV 与 S3 可设置端到端同步口令。</p>
+          </div>
+          <div class="z-flow__item">
+            <div><b>冲突处理</b><span class="z-flow__tag z-flow__tag--net">不覆盖</span></div>
+            <p>同步冲突会自动生成副本，不会静默覆盖任何一条便签；乐观锁版本校验可防止并发覆盖。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section z-section--soft" id="backup">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">备份与恢复</span>
+          <h2>数据始终是可迁移的开放格式</h2>
+        </div>
+        <div class="z-grid z-grid--2 z-reveal">
+          <article class="z-card">
+            <h3>自动备份与快照</h3>
+            <p>应用按固定周期自动备份，版本升级前强制备份，也支持手动立即备份；可自定义备份目录与保留份数。历史快照记录单条便签的修改，可预览差异并回滚，回滚时保留当前版本。</p>
+          </article>
+          <article class="z-card">
+            <h3>导出与导入</h3>
+            <p>支持 JSON、Markdown、TXT 全量导出，以及 JSON 数据包与 Markdown 目录导入。换电脑或卸载前，都可以先把数据完整导出。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section" id="permission">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">权限管理</span>
+          <h2>外部 Agent 的每一次访问都在授权范围内</h2>
+        </div>
+        <div class="z-grid z-grid--4 z-reveal">
+          <article class="z-card"><h3>三档权限</h3><p>只读、读写、完全三档，按连接分别授权。</p></article>
+          <article class="z-card"><h3>范围限制</h3><p>私密便签始终排除在接口之外。</p></article>
+          <article class="z-card"><h3>写前确认</h3><p>写操作先给出预览，你确认后才执行。</p></article>
+          <article class="z-card"><h3>操作记录</h3><p>调用会写入操作记录，可追溯并支持一键撤销。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section z-section--soft" id="boundary">
+      <div class="z-wrap-narrow">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">安全边界</span>
+          <h2>我们不做没有依据的承诺</h2>
+          <p class="z-lead">为了让描述准确，这里明确列出 Zeru 当前不提供的能力。</p>
+        </div>
+        <div class="z-faq z-reveal">
+          <details open>
+            <summary>官方云同步不是端到端加密</summary>
+            <div class="z-faq__body"><p>普通便签在官方云同步中经 HTTPS 传输并存储在服务端，服务端可以处理这些数据。只有私密便签在本地加密后同步密文；WebDAV 与 S3 通道可另外设置端到端同步口令。</p></div>
+          </details>
+          <details>
+            <summary>AI 并不是完全不可访问你的数据</summary>
+            <div class="z-faq__body"><p>本地模式下 AI 不联网；在线模式下，你发起的请求会把相关内容发送给你配置的模型服务。私密便签始终不参与。</p></div>
+          </details>
+          <details>
+            <summary>我们不提供大模型服务</summary>
+            <div class="z-faq__body"><p>Zeru 不提供大模型调用额度，也不控制模型服务商的数据处理方式。选择哪家模型服务由你决定。</p></div>
+          </details>
+          <details>
+            <summary>操作记录用于追溯，不等同于防篡改审计</summary>
+            <div class="z-faq__body"><p>操作记录用于让你看清发生了什么并支持撤销，但它不是独立的第三方审计系统。</p></div>
+          </details>
+        </div>
+        <p class="z-note z-reveal">完整的技术说明见 <a href="/docs/">技术文档</a>；法律条款见 <a href="/privacy/">隐私政策</a> 与 <a href="/terms/">服务条款</a>。</p>
+      </div>
+    </section>
+
+    <section class="z-section z-section--tight">
+      <div class="z-wrap">
+        <div class="z-cta z-reveal">
+          <div>
+            <h2>放心把想法交给 Zeru</h2>
+            <p class="z-lead">免费版无需注册，数据保存在你的电脑。</p>
+            <div class="z-cta__actions">
+              <a class="z-btn z-btn--primary z-btn--lg" href="/#download">免费下载 Zeru</a>
+              <a class="z-btn z-btn--ghost z-btn--lg" href="/features/">了解产品功能</a>
+            </div>
+          </div>
+          <div class="z-cta__media">
+            <img src="../assets/img/product/note-reading.webp" alt="便签：读书摘抄" width="800" height="760" loading="lazy">
+            <img src="../assets/img/product/note-review.webp" alt="便签：需求评审结论" width="880" height="940" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="z-footer">
+    <div class="z-wrap">
+      <div class="z-footer__grid">
+        <div class="z-footer__brand">
+          <a class="z-brand" href="/">
+            <img src="../assets/img/zeru-icon.svg" alt="" width="28" height="28">
+            <span>Zeru</span>
+            <small>泽录</small>
+          </a>
+          <p>本地优先的个人桌面信息管理工具。让想法留在桌面，整理交给 AI。</p>
+        </div>
+        <div>
+          <h4>产品</h4>
+          <ul>
+            <li><a href="/features/">产品功能</a></li>
+            <li><a href="/ai/">AI 能力</a></li>
+            <li><a href="/security/">隐私与安全</a></li>
+            <li><a href="/pricing/">定价</a></li>
+            <li><a href="/demo/">在线体验</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>资源</h4>
+          <ul>
+            <li><a href="/docs/">文档</a></li>
+            <li><a href="https://github.com/kingscodesforyou/zeru-download/releases" rel="noopener">下载中心（Releases）</a></li>
+            <li><a href="https://gitee.com/value-bucm/zeru-download/releases" rel="noopener">Gitee 镜像</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>账号与支持</h4>
+          <ul>
+            <li><a href="/app/login">登录</a></li>
+            <li><a href="/app/account">账号与授权</a></li>
+            <li><a href="/app/pricing">在线购买</a></li>
+            <li><a href="mailto:server@zhuriver.com">server@zhuriver.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="z-footer__legal">
+        <a href="/terms/">服务条款</a>
+        <a href="/privacy/">隐私政策</a>
+        <a href="/refund/">退款政策</a>
+        <a href="https://beian.miit.gov.cn/" rel="noopener">粤ICP备2026107251号-4</a>
+        <span class="z-copy">© 2026 zhuriver · Zeru 泽录</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=dev" defer></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>产品功能 — Zeru 泽录</title>
+  <meta name="description" content="Zeru 的产品功能：桌面便签、快速记录、分类管理、多级组织、多级标签、搜索、批量操作、归档与自动保存，均以真实界面展示。">
+  <meta name="theme-color" content="#fbfaf7">
+  <link rel="canonical" href="https://zeru.zhuriver.com/features/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="产品功能 — Zeru 泽录">
+  <meta property="og:description" content="从随手记录到结构化整理，Zeru 的每一项功能都结合真实界面说明。">
+  <meta property="og:url" content="https://zeru.zhuriver.com/features/">
+  <meta property="og:image" content="https://zeru.zhuriver.com/assets/img/zeru-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/zeru-icon.svg">
+  <link rel="stylesheet" href="../assets/css/style.css?v=dev">
+</head>
+<body>
+  <a class="z-skip" href="#main">跳到主要内容</a>
+
+  <header class="z-header" id="site-header">
+    <div class="z-header__inner">
+      <a class="z-brand" href="/" aria-label="Zeru 泽录 首页">
+        <img src="../assets/img/zeru-icon.svg" alt="" width="28" height="28">
+        <span>Zeru</span>
+        <small>泽录</small>
+      </a>
+      <nav class="z-nav" aria-label="主导航">
+        <a href="/features/" aria-current="page">产品</a>
+        <a href="/ai/">AI 能力</a>
+        <a href="/security/">隐私与安全</a>
+        <a href="/pricing/">定价</a>
+        <a href="/docs/">文档</a>
+      </nav>
+      <div class="z-header__actions">
+        <a class="z-header__login" href="/app/login">登录</a>
+        <a class="z-btn z-btn--primary z-btn--sm" href="/#download">下载</a>
+      </div>
+      <button class="z-burger" type="button" id="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="z-mobile" id="mobile-menu" aria-label="移动端导航">
+    <nav>
+      <a href="/features/">产品</a>
+      <a href="/ai/">AI 能力</a>
+      <a href="/security/">隐私与安全</a>
+      <a href="/pricing/">定价</a>
+      <a href="/docs/">文档</a>
+    </nav>
+    <div class="z-mobile__actions">
+      <a class="z-btn z-btn--ghost" href="/app/login">登录</a>
+      <a class="z-btn z-btn--primary" href="/#download">免费下载</a>
+    </div>
+  </div>
+
+  <main id="main">
+    <section class="z-page-hero">
+      <div class="z-wrap">
+        <span class="z-eyebrow">产品功能</span>
+        <h1>把信息放回桌面，再慢慢整理成体系。</h1>
+        <p class="z-lead">Zeru 的每一项功能都围绕同一件事：让记录没有负担，让整理有迹可循。下面是当前版本真实支持的能力。</p>
+        <nav class="z-page-nav" aria-label="页面内导航">
+          <a href="#desktop">桌面便签</a>
+          <a href="#capture">快速记录</a>
+          <a href="#organize">分类与层级</a>
+          <a href="#tags">标签</a>
+          <a href="#search">搜索</a>
+          <a href="#batch">批量与归档</a>
+          <a href="#more">更多能力</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="z-section z-section--tight" id="desktop">
+      <div class="z-wrap">
+        <div class="z-block z-block--split z-reveal">
+          <div class="z-block__copy">
+            <span class="z-eyebrow">桌面便签</span>
+            <h2>便签就在桌面上，随时可见</h2>
+            <p>每条便签都可以作为独立窗口浮在桌面上，自由摆放、缩放与置顶。打开电脑就能看到真正重要的信息，不必反复切换软件。</p>
+            <ul class="z-spec">
+              <li><b>窗口形态</b><span>浮动便签窗，可置顶、隐藏与恢复，支持多显示器位置记忆</span></li>
+              <li><b>内容形式</b><span>Markdown、待办清单、代码块、图片粘贴与本地附件</span></li>
+              <li><b>提醒</b><span>定时、周期与延迟提醒，支持勿扰时段与离线补发</span></li>
+              <li><b>启动方式</b><span>支持开机自启，配合全局快捷键随时唤起</span></li>
+            </ul>
+          </div>
+          <div class="z-block__media">
+            <div class="z-notes-row">
+              <figure>
+                <img src="../assets/img/product/note-todo.webp" alt="便签：本周待办清单" width="920" height="1120" loading="lazy">
+                <figcaption>待办清单</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/product/note-code.webp" alt="便签：代码片段" width="860" height="800" loading="lazy">
+                <figcaption>代码片段</figcaption>
+              </figure>
+              <figure>
+                <img src="../assets/img/product/note-shopping.webp" alt="便签：日常清单" width="760" height="720" loading="lazy">
+                <figcaption>日常清单</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="z-block z-block--reverse z-reveal" id="capture">
+          <div class="z-block__copy">
+            <span class="z-eyebrow">快速记录</span>
+            <h2>想到就写，写完再整理</h2>
+            <p>时间线视图顶部就是输入框，随手记一条，首行以 # 开头的内容会自动成为便签标题。记录不需要先选目录，也不需要先起名字。</p>
+            <ul class="z-spec">
+              <li><b>自动保存</b><span>编辑内容自动落盘，状态栏显示“已安全保存”</span></li>
+              <li><b>标题识别</b><span>首行 # 标签会作为便签标题，省去额外操作</span></li>
+              <li><b>快捷键</b><span>全局快捷键可自定义，随时新建与唤起</span></li>
+            </ul>
+          </div>
+          <div class="z-block__media">
+            <figure class="z-figure">
+              <div class="z-window">
+                <div class="z-window__bar"><i></i><i></i><i></i><span>时间线视图</span></div>
+                <img src="../assets/img/product/views.webp" alt="时间线视图顶部的快速记录输入框" width="2360" height="1520" loading="lazy">
+              </div>
+              <figcaption>时间线视图：顶部输入框即快速记录入口。</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="z-block z-block--split z-reveal" id="organize">
+          <div class="z-block__copy">
+            <span class="z-eyebrow">分类与层级</span>
+            <h2>用目录树把内容一层层收好</h2>
+            <p>无限层级的目录树可以按项目、主题或时间组织便签，支持拖拽移动。配合收藏、归档与回收站，主列表始终保持干净。</p>
+            <ul class="z-spec">
+              <li><b>目录树</b><span>无限层级，支持拖拽移动与星标收藏</span></li>
+              <li><b>三种视图</b><span>分栏、时间线、日历，随时切换浏览视角</span></li>
+              <li><b>状态管理</b><span>收藏、归档与回收站，删除后可恢复</span></li>
+            </ul>
+          </div>
+          <div class="z-block__media">
+            <figure class="z-figure">
+              <div class="z-window">
+                <div class="z-window__bar"><i></i><i></i><i></i><span>分栏视图</span></div>
+                <img src="../assets/img/product/manager.webp" alt="分栏视图：目录树、便签列表与编辑器" width="2360" height="1520" loading="lazy">
+              </div>
+              <figcaption>分栏视图：左侧目录树与标签，中间列表，右侧编辑器。</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="z-block z-block--reverse z-reveal" id="tags">
+          <div class="z-block__copy">
+            <span class="z-eyebrow">标签</span>
+            <h2>多级标签，让一条便签属于多个位置</h2>
+            <p>标签支持路径层级，例如 #开发/前端。选中父标签会自动包含子标签，标签还支持按子树级联管理，适合跨项目的横向归类。</p>
+            <ul class="z-spec">
+              <li><b>路径层级</b><span>用 / 建立父子关系，结构清晰</span></li>
+              <li><b>选父含子</b><span>点击父标签即可看到全部子标签内容</span></li>
+              <li><b>标签筛选</b><span>在列表中按标签快速过滤，支持多标签组合</span></li>
+            </ul>
+          </div>
+          <div class="z-block__media">
+            <figure class="z-figure">
+              <div class="z-window">
+                <div class="z-window__bar"><i></i><i></i><i></i><span>标签筛选</span></div>
+                <img src="../assets/img/product/tag.webp" alt="按多级标签筛选便签" width="2360" height="1520" loading="lazy">
+              </div>
+              <figcaption>标签筛选：#开发 展开后可见 #开发/后端 与 #开发/前端。</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="z-block z-block--split z-reveal" id="search">
+          <div class="z-block__copy">
+            <span class="z-eyebrow">搜索</span>
+            <h2>记得模糊，也能找得到</h2>
+            <p>搜索覆盖标题、正文、标签与代码块，输入即出结果。可以按标签、时间、收藏、归档以及是否包含私密便签进一步筛选。</p>
+            <ul class="z-spec">
+              <li><b>全文检索</b><span>支持 tag: / is: / updated: 等筛选语法</span></li>
+              <li><b>离线语义搜索</b><span>本地完成语义匹配，不需要联网</span></li>
+              <li><b>结果操作</b><span>键盘选择、回车打开、复制与关闭</span></li>
+            </ul>
+          </div>
+          <div class="z-block__media">
+            <figure class="z-figure">
+              <div class="z-window">
+                <div class="z-window__bar"><i></i><i></i><i></i><span>搜索</span></div>
+                <img src="../assets/img/product/search.webp" alt="搜索窗口与筛选条件" width="2360" height="1520" loading="lazy">
+              </div>
+              <figcaption>搜索窗口：关键词高亮，筛选条件位于输入框下方。</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section z-section--soft" id="batch">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">批量与归档</span>
+          <h2>整理可以很快，但每一步都可控</h2>
+          <p class="z-lead">批量操作面向重复劳动：选中多条便签后一次完成移动、打标签、归档或删除。</p>
+        </div>
+        <div class="z-grid z-grid--3 z-reveal">
+          <article class="z-card">
+            <h3>批量移动与打标</h3>
+            <p>在列表中进入批量模式，全选或逐条选择后，一次移动到目标目录或补充标签。</p>
+          </article>
+          <article class="z-card">
+            <h3>批量归档</h3>
+            <p>归档前会先确保所有编辑内容落盘；如果有便签未能安全保存，批量归档会中止并提示。</p>
+          </article>
+          <article class="z-card">
+            <h3>批量删除可撤销</h3>
+            <p>删除前需要二次确认，完成后可通过提示一键撤销整批操作。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="z-section" id="more">
+      <div class="z-wrap">
+        <div class="z-head z-reveal">
+          <span class="z-eyebrow">更多能力</span>
+          <h2>日常使用中会遇到的细节</h2>
+        </div>
+        <div class="z-grid z-grid--4 z-reveal">
+          <article class="z-card"><h3>自动保存与备份</h3><p>编辑内容自动落盘，应用自动备份并保留历史快照，可回滚到早期版本。</p></article>
+          <article class="z-card"><h3>私密便签</h3><p>使用主密码在本地加密，不进入搜索索引，AI 与外部接口均不可见。</p></article>
+          <article class="z-card"><h3>导入与导出</h3><p>支持 JSON、Markdown、TXT 全量导出，以及 JSON 数据包与 Markdown 目录导入。</p></article>
+          <article class="z-card"><h3>多设备同步</h3><p>可使用官方云同步，或文件夹、局域网、WebDAV、S3 与自建云端。</p></article>
+        </div>
+        <p class="z-note z-reveal">以上界面均来自 Zeru 1.1.1 真实界面截图。完整说明见 <a href="/docs/">技术文档</a>。</p>
+      </div>
+    </section>
+
+    <section class="z-section z-section--tight">
+      <div class="z-wrap">
+        <div class="z-cta z-reveal">
+          <div>
+            <h2>从第一条便签开始</h2>
+            <p class="z-lead">免费下载，无需注册，安装即用。</p>
+            <div class="z-cta__actions">
+              <a class="z-btn z-btn--primary z-btn--lg" href="/#download">免费下载 Zeru</a>
+              <a class="z-btn z-btn--ghost z-btn--lg" href="/ai/">了解 AI 能力</a>
+            </div>
+          </div>
+          <div class="z-cta__media">
+            <img src="../assets/img/product/note-reading.webp" alt="便签：读书摘抄" width="800" height="760" loading="lazy">
+            <img src="../assets/img/product/note-review.webp" alt="便签：需求评审结论" width="880" height="940" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="z-footer">
+    <div class="z-wrap">
+      <div class="z-footer__grid">
+        <div class="z-footer__brand">
+          <a class="z-brand" href="/">
+            <img src="../assets/img/zeru-icon.svg" alt="" width="28" height="28">
+            <span>Zeru</span>
+            <small>泽录</small>
+          </a>
+          <p>本地优先的个人桌面信息管理工具。让想法留在桌面，整理交给 AI。</p>
+        </div>
+        <div>
+          <h4>产品</h4>
+          <ul>
+            <li><a href="/features/">产品功能</a></li>
+            <li><a href="/ai/">AI 能力</a></li>
+            <li><a href="/security/">隐私与安全</a></li>
+            <li><a href="/pricing/">定价</a></li>
+            <li><a href="/demo/">在线体验</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>资源</h4>
+          <ul>
+            <li><a href="/docs/">文档</a></li>
+            <li><a href="https://github.com/kingscodesforyou/zeru-download/releases" rel="noopener">下载中心（Releases）</a></li>
+            <li><a href="https://gitee.com/value-bucm/zeru-download/releases" rel="noopener">Gitee 镜像</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>账号与支持</h4>
+          <ul>
+            <li><a href="/app/login">登录</a></li>
+            <li><a href="/app/account">账号与授权</a></li>
+            <li><a href="/app/pricing">在线购买</a></li>
+            <li><a href="mailto:server@zhuriver.com">server@zhuriver.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="z-footer__legal">
+        <a href="/terms/">服务条款</a>
+        <a href="/privacy/">隐私政策</a>
+        <a href="/refund/">退款政策</a>
+        <a href="https://beian.miit.gov.cn/" rel="noopener">粤ICP备2026107251号-4</a>
+        <span class="z-copy">© 2026 zhuriver · Zeru 泽录</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=dev" defer></script>
+</body>
+</html>
