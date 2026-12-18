@@ -90,6 +90,21 @@ test('dist-cn contains expected routes, metadata, and synced Zeru_web/app', () =
   const docsHtml = fs.readFileSync(path.join(DIST_CN, 'docs', 'index.html'), 'utf8');
   assert.match(docsHtml, /<link rel="canonical" href="https:\/\/zeru\.zhuriver\.com\/docs\/">/);
 
+  // 中文站各新设计页面必须保留切换到英文站的入口（桌面顶栏 + 移动菜单）
+  for (const page of ['index.html', 'features/index.html', 'ai/index.html', 'security/index.html', 'pricing/index.html']) {
+    const html = fs.readFileSync(path.join(DIST_CN, page), 'utf8');
+    assert.match(
+      html,
+      /class="z-header__login" href="\/en\/" lang="en" hreflang="en"[^>]*>EN<\/a>/,
+      `dist-cn/${page} is missing the English switch in the header`,
+    );
+    assert.match(
+      html,
+      /<a href="\/en\/" lang="en" hreflang="en">English<\/a>/,
+      `dist-cn/${page} is missing the English switch in the mobile menu`,
+    );
+  }
+
   const distCnAppHtml = fs.readFileSync(path.join(DIST_CN, 'app', 'index.html'), 'utf8');
   const rootAppHtml = fs.readFileSync(path.join(ROOT_DIR, 'app', 'index.html'), 'utf8');
   assert.equal(distCnAppHtml, rootAppHtml, 'Zeru_web/app/index.html must match dist-cn/app/index.html');
