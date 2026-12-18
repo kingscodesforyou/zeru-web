@@ -173,7 +173,7 @@ export const zh = {
       aiApiHint:
         'AI 功能需自行配置第三方大模型 API（如 OpenAI、DeepSeek 等），本产品不提供大模型服务与调用额度。',
       cta: '购买买断授权',
-      trialCta: '先试用 3 个月',
+      trialCta: '免费试用 3 个月',
       trialHint: '填写邮箱即可领取 90 天 Pro 试用激活码，到期无损回到免费版。',
     },
     cloudTier: {
@@ -473,7 +473,7 @@ export const zh = {
     },
     trialEntry: {
       hint: '还没决定？可以先免费体验：Pro 提供 90 天试用激活码，云同步订阅提供 30 天试用，到期都会无损回到免费版。',
-      proCta: '先试用 3 个月 Pro',
+      proCta: '免费试用 3 个月 Pro',
       subscriptionCta: '免费试用 1 个月云同步',
     },
     orders: {
